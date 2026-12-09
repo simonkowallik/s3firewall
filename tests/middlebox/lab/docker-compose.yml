@@ -1,0 +1,166 @@
+# Middlebox test lab. Everything runs on the HOST network (127.0.0.1), so the test runner,
+# real CLI clients and an external middlebox (e.g. a BIG-IP VIP) can all reach every listener
+# without DNS or port publishing. Port scheme: see harness/config.py.
+#
+#   docker compose -f lab/docker-compose.yml --profile smoke up -d      # silo + ceph-rgw + taps + null MB
+#   docker compose -f lab/docker-compose.yml --profile full up -d       # all backends + all reference MBs
+#   ./lab/seed.sh                                                        # users, garage layout
+#
+# Profiles: smoke, full, <backend name>, taps, null, haproxy, mutant, faults.
+# Backend images/commands are transcribed from tests/lab/setup (verified there), adapted to host
+# networking (SeaweedFS volume port moved off 8080, s3proxy on 8080). Every backend is configured
+# with the lab domain s3.mb.test so virtual-hosted requests (Host: <bucket>.s3.mb.test) work.
+
+x-py: &py
+  image: python:3.13-slim
+  network_mode: host
+  working_dir: /suite
+  volumes: ["..:/suite:ro"]
+  restart: unless-stopped
+
+services:
+  # ------------------------------------------------------------------ test infrastructure
+  taps:
+    <<: *py
+    container_name: mb-taps
+    profiles: [smoke, full, taps]
+    command: ["python", "lab/launch.py", "taps"]
+    environment:
+      MB_IMPL: ${MB_IMPL:-null}
+      MB_VIA_HOST: ${MB_VIA_HOST:-127.0.0.1}
+      MB_VIA_BASE: ${MB_VIA_BASE:-}
+      BIND: ${BIND:-127.0.0.1}
+
+  mb-null:
+    <<: *py
+    container_name: mb-null
+    profiles: [smoke, full, "null"]
+    command: ["python", "lab/launch.py", "null"]
+
+  mb-haproxy:
+    image: haproxy:3.2
+    container_name: mb-haproxy
+    network_mode: host
+    profiles: [full, haproxy]
+    volumes: ["./middlebox/haproxy:/usr/local/etc/haproxy:ro"]
+    restart: unless-stopped
+
+  mb-mutant:
+    <<: *py
+    container_name: mb-mutant
+    profiles: [full, mutant]
+    command: ["python", "lab/launch.py", "mutant"]
+    environment:
+      MUTANT: ${MUTANT:-none}
+
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.12.0
+    container_name: mb-toxiproxy
+    network_mode: host
+    profiles: [full, faults]
+    command: ["-host", "127.0.0.1", "-port", "8474"]
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------ backends
+  silo:                                       # maintained MinIO-family fork (pgsty)
+    image: docker.io/pgsty/silo:RELEASE.2026-12-07T07-00-00Z
+    container_name: mb-silo
+    network_mode: host
+    profiles: [smoke, full, silo]
+    environment:
+      MINIO_ROOT_USER: AKADMIN0000000000001
+      MINIO_ROOT_PASSWORD: secretadmin000000000000000000000000000001
+      MINIO_DOMAIN: s3.mb.test
+    command: ["server", "/data", "--address", "127.0.0.1:9010", "--console-address", "127.0.0.1:9011"]
+
+  minio:                                      # MinIO CE, frozen last community tag, built from source
+    build:
+      context: ./backends/minio
+      args: {MINIO_TAG: "RELEASE.2025-10-15T17-29-55Z"}
+    image: mbtest/minio-ce:RELEASE.2025-10-15T17-29-55Z
+    container_name: mb-minio
+    network_mode: host
+    profiles: [minio]
+    environment:
+      MINIO_ROOT_USER: AKADMIN0000000000001
+      MINIO_ROOT_PASSWORD: secretadmin000000000000000000000000000001
+      MINIO_DOMAIN: s3.mb.test
+    command: ["server", "/data", "--address", "127.0.0.1:9000", "--console-address", "127.0.0.1:9001"]
+
+  ceph-rgw:
+    image: quay.io/ceph/ceph:v20.2.5          # Tentacle 20.2.5, dbstore (experimental standalone store)
+    container_name: mb-ceph-rgw
+    network_mode: host
+    profiles: [smoke, full, ceph-rgw]
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - >
+        mkdir -p /var/lib/ceph/radosgw /etc/ceph;
+        printf '[global]\nauth_supported=none\n[client]\nrgw_backend_store=dbstore\nrgw_config_store=dbstore\ndbstore_db_dir=/var/lib/ceph/radosgw\nrgw_frontends=beast endpoint=127.0.0.1:7480\nrgw_dns_name=s3.mb.test\nlog_to_stderr=true\nrgw_enable_apis=s3,s3website,admin\n' > /etc/ceph/ceph.conf;
+        exec radosgw -f --no-mon-config -n client.rgw
+
+  garage:
+    image: dxflrs/garage:v2.6.0
+    container_name: mb-garage
+    network_mode: host
+    profiles: [full, garage]
+    volumes:
+      - ./backends/configs/garage.toml:/etc/garage.toml:ro
+    command: ["/garage", "-c", "/etc/garage.toml", "server"]
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.57
+    container_name: mb-seaweedfs
+    network_mode: host
+    profiles: [full, seaweedfs]
+    volumes:
+      - ./backends/configs/seaweed-s3.json:/etc/seaweed/s3.json:ro
+    command: ["server", "-ip=127.0.0.1", "-ip.bind=127.0.0.1", "-s3", "-s3.port=8333", "-s3.config=/etc/seaweed/s3.json", "-s3.domainName=s3.mb.test",
+              "-volume.port=8091", "-volume.max=200", "-master.volumeSizeLimitMB=64", "-master.volumePreallocate=false"]
+
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    container_name: mb-rustfs
+    network_mode: host
+    profiles: [full, rustfs]
+    environment:
+      RUSTFS_ACCESS_KEY: AKADMIN0000000000001
+      RUSTFS_SECRET_KEY: secretadmin000000000000000000000000000001
+      RUSTFS_CONSOLE_ENABLE: "false"
+      RUSTFS_SERVER_DOMAINS: s3.mb.test
+    command: ["--address", "127.0.0.1:9100", "/data"]
+
+  versitygw:
+    image: versity/versitygw:v1.12.0
+    container_name: mb-versitygw
+    network_mode: host
+    profiles: [full, versitygw]
+    environment:
+      ROOT_ACCESS_KEY: AKADMIN0000000000001
+      ROOT_SECRET_KEY: secretadmin000000000000000000000000000001
+    entrypoint: ["/bin/sh", "-c", "mkdir -p /tmp/vgw && exec versitygw --port 127.0.0.1:7070 --virtual-domain s3.mb.test posix /tmp/vgw"]
+
+  cloudserver:
+    image: ghcr.io/scality/cloudserver:9.6.4
+    container_name: mb-cloudserver
+    network_mode: host
+    profiles: [full, cloudserver]
+    environment:
+      S3BACKEND: mem
+      REMOTE_MANAGEMENT_DISABLE: "1"
+      SCALITY_ACCESS_KEY_ID: AKADMIN0000000000001
+      SCALITY_SECRET_ACCESS_KEY: secretadmin000000000000000000000000000001
+
+  s3proxy:
+    image: andrewgaul/s3proxy:4.3.0
+    container_name: mb-s3proxy
+    network_mode: host
+    profiles: [full, s3proxy]
+    environment:
+      S3PROXY_ENDPOINT: http://127.0.0.1:8080
+      S3PROXY_AUTHORIZATION: aws-v2-or-v4
+      S3PROXY_VIRTUALHOST: s3.mb.test
+      S3PROXY_IDENTITY: AKADMIN0000000000001
+      S3PROXY_CREDENTIAL: secretadmin000000000000000000000000000001
+      JCLOUDS_PROVIDER: filesystem
+      JCLOUDS_FILESYSTEM_BASEDIR: /data

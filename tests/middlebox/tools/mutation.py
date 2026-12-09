@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Mutation testing of the suite: run it against the mutant middlebox once per defect.
+
+    python tools/mutation.py [--backends silo] [--mutants a,b] [--tests "tests/test_00_topology.py ..."]
+                             [--docker] [-o results/mutation.md]
+
+For each mutation (lab/middlebox/mutant/mutant.py) the mutant is (re)started with only that defect,
+the selected tests run with MB_IMPL=mutant, and the mutation counts as killed when at least one test
+fails. The control run ("none") must pass. Prints the kill table and the mutation score
+(killed / mutations). Exit status 1 when the control fails or a mutation survives.
+
+By default the mutant runs as a local process (needs only python3); --docker recreates the
+mb-mutant compose service instead.
+"""
+import argparse
+import os
+import re
+import signal
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MUTANTS = ["normalize-path", "decode-path", "merge-dup-headers", "rewrite-host", "add-amz-header", "drop-header",
+           "strip-expect", "drop-100", "reframe", "drop-trailers", "gzip-response", "truncate-response",
+           "cross-wire", "status-rewrite"]
+DEFAULT_TESTS = ["tests/test_00_topology.py", "tests/test_http_framing.py", "tests/test_concurrency.py",
+                 "tests/test_payload_modes.py", "tests/test_dialects.py"]
+# a dialect subset that touches paths, headers, checksums, conditionals and errors (keeps a run short)
+SMOKE_CASES = ("get-key-space,get-key-double-slash,get-key-tilde,put-key-dot-segment,get-key-ctrl-tab,"
+               "get-hdr-dup-meta-headers,put-content-md5,put-checksum-crc32-hdr,put-checksum-crc64-hdr,delobjs-,"
+               "get-range,get-if-none-match-304,head-object,head-missing,listbuckets,list-v2-bare,list-v2-dup-param,"
+               "presign-v4-get,presign-v4-put,sigv2-get,post-object,copy-plain,copy-encoded-key,mpu-uploads-bare")
+
+
+def start_local(mutant):
+    env = dict(os.environ, MUTANT=mutant)
+    p = subprocess.Popen([sys.executable, os.path.join(HERE, "lab", "launch.py"), "mutant"], env=env,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    time.sleep(1.0)
+    return p
+
+
+def stop_local(p):
+    if p and p.poll() is None:
+        os.killpg(p.pid, signal.SIGTERM)
+        p.wait(10)
+
+
+def start_docker(mutant):
+    subprocess.run(["docker", "compose", "-f", os.path.join(HERE, "lab", "docker-compose.yml"), "--profile", "mutant",
+                    "up", "-d", "--force-recreate", "mb-mutant"], env=dict(os.environ, MUTANT=mutant), check=True,
+                   capture_output=True)
+    time.sleep(2.0)
+    return None
+
+
+def run_tests(tests, backends, cases, timeout):
+    env = dict(os.environ, MB_IMPL="mutant", MB_BACKENDS=backends, MB_CASES=cases, MB_LABEL=os.environ.get(
+        "MB_LABEL_PREFIX", "mutant"))
+    t = time.time()
+    p = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rf"] + tests, cwd=HERE, env=env, capture_output=True, text=True, timeout=timeout)
+    out = p.stdout + p.stderr
+    failed = re.findall(r"^FAILED (\S+)", out, re.M)
+    summary = (out.strip().splitlines() or [""])[-1]
+    return p.returncode, failed, summary, time.time() - t
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--backends", default="silo")
+    ap.add_argument("--mutants", default=",".join(MUTANTS))
+    ap.add_argument("--tests", default=" ".join(DEFAULT_TESTS))
+    ap.add_argument("--cases", default=SMOKE_CASES, help="MB_CASES for the dialect/payload suites ('' = all)")
+    ap.add_argument("--docker", action="store_true")
+    ap.add_argument("--timeout", type=int, default=1800)
+    ap.add_argument("-o", "--out")
+    a = ap.parse_args()
+    tests = a.tests.split()
+    rows, survived = [], []
+    for m in ["none"] + [x for x in a.mutants.split(",") if x]:
+        proc = start_docker(m) if a.docker else start_local(m)
+        try:
+            rc, failed, summary, took = run_tests(tests, a.backends, a.cases, a.timeout)
+        finally:
+            if not a.docker:
+                stop_local(proc)
+        killed = bool(failed) or rc not in (0, 5)
+        rows.append((m, killed, failed, summary, took))
+        print(f"{m:20s} {'KILLED' if killed else ('pass' if m == 'none' else 'SURVIVED')}  {len(failed)} failing  "
+              f"({took:.0f}s)  {summary}", flush=True)
+        if m != "none" and not killed:
+            survived.append(m)
+    muts = [r for r in rows if r[0] != "none"]
+    score = sum(1 for r in muts if r[1]) / len(muts) if muts else 0.0
+    control_ok = not rows[0][1]
+    lines = ["# Mutation score", "", f"backends: {a.backends}; tests: {' '.join(tests)}", "",
+             f"control (no mutation): {'pass' if control_ok else 'FAIL — results below are not meaningful'}", "",
+             f"**score: {sum(1 for r in muts if r[1])}/{len(muts)} = {score:.0%}**", "",
+             "| mutation | killed | failing tests | first killers |", "|---|---|---|---|"]
+    for m, killed, failed, summary, took in rows:
+        lines.append(f"| {m} | {'yes' if killed else 'no'} | {len(failed)} | {', '.join(f.split('::', 1)[-1] for f in failed[:4])} |")
+    text = "\n".join(lines)
+    print("\n" + text)
+    if a.out:
+        open(a.out, "w").write(text + "\n")
+    sys.exit(0 if control_ok and not survived else 1)
+
+
+if __name__ == "__main__":
+    main()

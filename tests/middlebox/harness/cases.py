@@ -1,0 +1,110 @@
+"""Raw-request case model and the direct-vs-via runner shared by the corpus tests.
+
+A Case describes one request shape (often a client "dialect"): optional setup done direct with the
+rw identity, the request(s) under test, and a semantic check. The runner executes the case twice,
+in two fresh buckets: once direct to the backend and once through the middlebox. It then
+  1. wire-checks every via request against the backend-side tap (transparency),
+  2. runs the semantic check on both paths (post-state is read back direct),
+  3. compares the two responses (differential),
+  4. classifies: PASS / BACKEND-DEFECT (backend does not support the dialect: a finding, not a
+     middlebox failure) / MB-DEFECT / DIVERGENT,
+  5. appends a record to the session findings file (results/*.jsonl, see tools/report.py).
+"""
+import time
+
+from . import oracle, rawhttp
+from .s3 import S3
+
+
+class Case:
+    def __init__(self, id, request, setup=None, check=None, desc="", source="", tags=(), bucket=True,
+                 compare_body=True, compare_headers=oracle.COMPARE_HEADERS, needs=()):
+        self.id, self.desc, self.source, self.tags = id, desc, source, set(tags)
+        self.setup_fn, self.request_fn, self.check_fn = setup, request, check
+        self.bucket, self.compare_body, self.compare_headers = bucket, compare_body, compare_headers
+        self.needs = set(needs)   # backend features required for the check to be meaningful
+
+    def __repr__(self):
+        return f"<Case {self.id}>"
+
+
+def ok_2xx(resp, s3d, b, ctx):
+    return (200 <= resp.status < 300, resp.short())
+
+
+class Outcome:
+    def __init__(self, **kw):
+        self.__dict__.update(kw)
+
+    def failure_text(self):
+        parts = []
+        if self.wire_diffs:
+            parts.append("wire: " + "; ".join(self.wire_diffs))
+        if self.verdict in (oracle.MB_DEFECT, oracle.DIVERGENT):
+            parts.append(f"{self.verdict}: direct={self.direct} ({self.direct_note}) via={self.via} "
+                         f"({self.via_note}) diffs={self.diffs}")
+        return " | ".join(parts)
+
+
+def _send_steps(s3, steps):
+    resp = None
+    for data in steps:
+        resp = rawhttp.send(s3.ep, data, timeout=120)
+    return resp
+
+
+def run_case(case, backend, s3d, s3v, new_bucket, tap=None, wire=None, findings=None):
+    bd = new_bucket("d") if case.bucket else None
+    bv = new_bucket("v") if case.bucket else None
+    try:
+        ctx_d = case.setup_fn(s3d, bd) if case.setup_fn else {}
+        ctx_v = case.setup_fn(s3d, bv) if case.setup_fn else {}
+    except AssertionError as e:   # the backend refuses the precondition itself (e.g. an illegal key)
+        out = Outcome(case=case.id, backend=backend.name, direct="setup", via="setup",
+                      direct_note=f"setup refused by backend: {e}", via_note="", diffs=[], wire_diffs=[],
+                      verdict=oracle.BACKEND_DEFECT, ok_direct=False, ok_via=False)
+        if findings is not None:
+            findings({"kind": "case", "case": case.id, "source": case.source, "desc": case.desc,
+                      "tags": sorted(case.tags), "backend": backend.name, "direct": "setup-refused",
+                      "via": "not-run", "ok_direct": False, "ok_via": False,
+                      "direct_note": out.direct_note[:300], "via_note": "", "diffs": [], "wire_diffs": [],
+                      "verdict": out.verdict, "t": time.time()})
+        return out
+
+    sd = s3d.with_style(s3v.style)   # the direct request uses the same addressing style as via
+    steps_d = case.request_fn(sd, bd, ctx_d)
+    steps_d = steps_d if isinstance(steps_d, list) else [steps_d]
+    resp_d = _send_steps(sd, steps_d)
+
+    steps_v = case.request_fn(s3v, bv, ctx_v)
+    steps_v = steps_v if isinstance(steps_v, list) else [steps_v]
+    wire_diffs = []
+    resp_v = None
+    for data in steps_v:
+        mark = tap.mark() if (tap and wire) else None
+        resp_v = rawhttp.send(s3v.ep, data, timeout=120)
+        if wire and mark is not None:
+            wire_diffs += wire(data, resp_v, mark)
+
+    check = case.check_fn or ok_2xx
+    ok_d, note_d = check(resp_d, s3d, bd, ctx_d)
+    ok_v, note_v = check(resp_v, s3d, bv, ctx_v)
+    subst = {}
+    if bd:
+        subst.update({bd: "{B}", bv: "{B}"})
+    subst.update({s3d.ep.host_header: "{H}", s3v.ep.host_header: "{H}",
+                  f"{s3d.domain}:{s3d.ep.port}": "{D}", f"{s3v.domain}:{s3v.ep.port}": "{D}"})
+    diffs = oracle.compare(resp_d, resp_v, subst, headers=case.compare_headers, body=case.compare_body)
+    verdict = oracle.classify(ok_d, ok_v, not diffs)
+    if verdict == oracle.DIVERGENT and not ok_d and ok_v:
+        verdict = oracle.DIVERGENT
+    out = Outcome(case=case.id, backend=backend.name, direct=resp_d.short(), via=resp_v.short(),
+                  direct_note=note_d, via_note=note_v, diffs=diffs, wire_diffs=wire_diffs, verdict=verdict,
+                  ok_direct=ok_d, ok_via=ok_v)
+    if findings is not None:
+        findings({"kind": "case", "case": case.id, "source": case.source, "desc": case.desc,
+                  "tags": sorted(case.tags), "backend": backend.name, "direct": out.direct, "via": out.via,
+                  "ok_direct": ok_d, "ok_via": ok_v, "direct_note": str(note_d)[:300],
+                  "via_note": str(note_v)[:300], "diffs": diffs[:10], "wire_diffs": wire_diffs[:10],
+                  "verdict": verdict, "t": time.time()})
+    return out

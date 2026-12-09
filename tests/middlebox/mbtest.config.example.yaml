@@ -1,0 +1,33 @@
+# Copy to mbtest.config.yaml (or point $MB_CONFIG at it). Values here override the built-in lab
+# defaults (harness/config.py); environment variables override this file.
+#
+# Every S3 server has its own representation on the middlebox: one listener / VIP (<ip>:<port>)
+# per backend. "via" is that listener. Swap it for the backend's own address (or run with
+# MB_IMPL=direct) to run the identical suite without the middlebox, then compare runs with
+# tools/compare.py.
+
+identities:
+  rw:  [AKADMIN0000000000001, secretadmin000000000000000000000000000001]
+  alt: [AKREADWRITE00000001, secretrw0000000000000000000000000000000001]
+
+tap_control: 127.0.0.1:29999
+toxiproxy: 127.0.0.1:8474
+
+wire:
+  # headers a transport middlebox may ADD to requests without failing the wire check
+  allow_added_headers: [via, x-forwarded-for, x-forwarded-proto, x-forwarded-host, x-forwarded-port, x-real-ip, forwarded]
+  allow_reframe: false            # true: tolerate Content-Length <-> chunked re-framing
+
+backends:
+  # name:
+  #   direct:      the S3 server itself (setup, post-state checks, the "direct" side of every diff)
+  #   via:         the middlebox listener (VIP) that represents this server
+  #   via_faults:  optional second VIP whose pool member is toxiproxy (fault-injection tests)
+  #   via_tls:     client -> VIP leg uses TLS (ca: CA bundle for it)
+  #   features:    optional capability tags (versioning, object-lock, sigv2, alt, ...)
+  silo:
+    direct: 127.0.0.1:9010
+    via: 10.0.0.10:9010            # e.g. BIG-IP virtual server for SILO; pool member = tapB 20001
+  ceph-rgw:
+    direct: 127.0.0.1:7480
+    via: 10.0.0.10:7480            # pool member = tapB 20002

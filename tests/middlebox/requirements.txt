@@ -1,0 +1,4 @@
+# Runner dependencies. Client tools/SDKs are installed by clients/install.sh (pinned in versions.lock).
+pytest>=8
+pytest-xdist>=3.5
+pyyaml>=6

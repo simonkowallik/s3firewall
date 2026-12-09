@@ -1,0 +1,33 @@
+# Pinned versions for the middlebox suite. clients/install.sh reads this file (KEY=VALUE).
+# Client versions match the lab capture (tests/lab/results/t5-summary.md) where one exists.
+BOTO3=1.44.21
+AWSCLI1=1.46.3
+AWSCLI2=2.43.5
+S3CMD=2.4.0
+RCLONE=1.76.0
+S5CMD=2.3.0
+WARP=1.3.1
+MC_IMAGE=pgsty/mc:RELEASE.2026-12-07T07-00-00Z
+AWS_SDK_GO_V2_S3=v1.117.2
+MINIO_GO=v7.4.1
+AWS_SDK_JS_S3=3.1187.0
+AWS_SDK_JAVA_V2=2.40.10
+AWS_SDK_JAVA_V1=1.12.797
+# backends (see lab/docker-compose.yml)
+SILO=RELEASE.2026-12-07T07-00-00Z
+MINIO_CE=RELEASE.2025-10-15T17-29-55Z
+CEPH=v20.2.5
+GARAGE=v2.6.0
+SEAWEEDFS=4.57
+RUSTFS=1.0.7
+VERSITYGW=v1.12.0
+CLOUDSERVER=9.6.4
+S3PROXY=4.3.0
+HAPROXY=3.2
+TOXIPROXY=2.12.0
+AWS_SDK_GO_V2_MANAGER=v1.23.36
+# download checksums (x86_64); rclone/warp/s5cmd verified against the projects' published checksum files
+SHA256_AWSCLI2_x86_64=79708dd15abac523dbc878ee4354169651b35c3b7590794402ce9bfe01117606
+SHA256_RCLONE_x86_64=b00f00b3266c3764413afe599d3ec316f6f43b3e0ea8a0bc1d186d2133e46df7
+SHA256_S5CMD_x86_64=de0fdbfa3aceae55e069ba81a0fc17b2026567637603734a387b2fca06c299b4
+SHA256_WARP_x86_64=5a84ed6efdd8390f77e5990dc43722868b026c7574f41ffb1b7289795aadb603

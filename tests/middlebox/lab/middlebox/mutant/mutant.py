@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""Mutant middlebox: an HTTP/1.1 forwarding proxy with one switchable transport defect.
+
+It exists to validate the test suite itself (tools/mutation.py): every mutation is a plausible bug
+of a transport-optimizing S3 middlebox and must be detected ("killed") by at least one test.
+
+    mutant.py --listen NAME=BIND:PORT=UP:PORT [...] --mutate NAME[,NAME]      (or MUTANT=NAME)
+
+Mutations:
+  none              correct forwarding (control)
+  normalize-path    collapse '//' and '/./' and decode %2F in the request path
+  decode-path       percent-decode the whole request path (re-encoding only spaces)
+  merge-dup-headers join duplicate request headers into one comma-separated line
+  rewrite-host      replace Host with the upstream address
+  add-amz-header    add an x-amz-meta-* request header
+  drop-header       drop Content-MD5 and x-amz-checksum-* request headers
+  strip-expect      remove Expect: 100-continue and send the body at once
+  drop-100          swallow 100 Continue from the backend (client must time out its wait)
+  reframe           turn a Transfer-Encoding: chunked request body into Content-Length
+  drop-trailers     keep chunking but drop HTTP trailers of request bodies
+  gzip-response     gzip response bodies (Content-Encoding: gzip)
+  truncate-response close the client connection half-way through response bodies > 64 KiB
+  cross-wire        sometimes serve a GET a cached response that belonged to another connection
+  status-rewrite    turn backend 5xx/503 into 500 and 304 into 200 (with an empty body)
+"""
+import argparse
+import asyncio
+import gzip
+import os
+import re
+import sys
+import urllib.parse
+
+MUT = set()
+CACHE = {"last_get": None, "count": 0}
+
+
+class Msg:
+    def __init__(self, start, headers):
+        self.start, self.headers = start, headers   # headers: list of [name, value]
+
+    def get(self, name):
+        n = name.lower()
+        return next((v for k, v in self.headers if k.lower() == n), None)
+
+    def drop(self, *names):
+        ns = {n.lower() for n in names}
+        self.headers = [h for h in self.headers if h[0].lower() not in ns]
+
+    def head_bytes(self):
+        return (self.start + "\r\n" + "".join(f"{k}: {v}\r\n" for k, v in self.headers) + "\r\n").encode("latin1")
+
+
+async def read_head(r):
+    data = await r.readuntil(b"\r\n\r\n")
+    lines = data[:-4].decode("latin1").split("\r\n")
+    hdrs = []
+    for ln in lines[1:]:
+        k, _, v = ln.partition(":")
+        hdrs.append([k, v.strip(" \t")])
+    return Msg(lines[0], hdrs)
+
+
+async def read_chunked(r):
+    """Returns (raw_bytes, payload, trailers)."""
+    raw, payload, trailers = b"", b"", []
+    while True:
+        line = await r.readuntil(b"\r\n")
+        raw += line
+        size = int(line.split(b";")[0].strip() or b"0", 16)
+        if size == 0:
+            while True:
+                t = await r.readuntil(b"\r\n")
+                raw += t
+                if t == b"\r\n":
+                    return raw, payload, trailers
+                trailers.append(t[:-2])
+        chunk = await r.readexactly(size + 2)
+        raw += chunk
+        payload += chunk[:-2]
+
+
+def mutate_request(m, up):
+    method, target, ver = m.start.split(" ", 2)
+    if "normalize-path" in MUT or "decode-path" in MUT:
+        path, sep, query = target.partition("?")
+        if "normalize-path" in MUT:
+            path = re.sub(r"%2[fF]", "/", path)
+            path = re.sub(r"/{2,}", "/", path).replace("/./", "/")
+        else:
+            path = urllib.parse.unquote(path).replace(" ", "%20")
+        target = path + sep + query
+    m.start = f"{method} {target} {ver}"
+    if "merge-dup-headers" in MUT:
+        merged, order = {}, []
+        for k, v in m.headers:
+            lk = k.lower()
+            if lk in merged:
+                merged[lk][1] += "," + v
+            else:
+                merged[lk] = [k, v]
+                order.append(lk)
+        m.headers = [merged[k] for k in order]
+    if "rewrite-host" in MUT:
+        m.drop("host")
+        m.headers.insert(0, ["Host", up])
+    if "add-amz-header" in MUT:
+        m.headers.append(["x-amz-meta-mutant", "1"])
+    if "drop-header" in MUT:
+        m.headers = [h for h in m.headers if h[0].lower() != "content-md5" and not h[0].lower().startswith("x-amz-checksum-")]
+    return method
+
+
+async def pipe_response(br, cw, method, conn_id):
+    """Relay one response (and interim responses). Returns (keep_alive, status)."""
+    while True:
+        resp = await read_head(br)
+        status = int(resp.start.split(" ")[1])
+        if 100 <= status < 200:
+            if not ("drop-100" in MUT and status == 100):
+                cw.write(resp.head_bytes())
+                await cw.drain()
+            if status == 100:
+                return None, 100          # caller sends the body, then calls again
+            continue
+        break
+    te = (resp.get("transfer-encoding") or "").lower()
+    body, raw = b"", b""
+    if method == "HEAD" or status in (204, 304):
+        pass
+    elif "chunked" in te:
+        raw, body, _ = await read_chunked(br)
+    elif resp.get("content-length") is not None:
+        body = raw = await br.readexactly(int(resp.get("content-length")))
+    else:
+        body = raw = await br.read()
+    keep = (resp.get("connection") or "").lower() != "close" and (resp.get("content-length") is not None or "chunked" in te
+                                                                   or method == "HEAD" or status in (204, 304))
+    if "status-rewrite" in MUT and (status >= 500 or status == 304):
+        resp.start = re.sub(r" \d{3} .*$", " 500 Internal Server Error" if status >= 500 else " 200 OK", resp.start)
+    if "cross-wire" in MUT and method == "GET" and status == 200:
+        CACHE["count"] += 1
+        last = CACHE["last_get"]
+        CACHE["last_get"] = (conn_id, resp, raw)
+        if last and last[0] != conn_id and CACHE["count"] % 7 == 0:
+            resp, raw = last[1], last[2]
+    if "gzip-response" in MUT and body and "chunked" not in te:
+        raw = gzip.compress(body)
+        resp.drop("content-length", "content-encoding")
+        resp.headers += [["Content-Encoding", "gzip"], ["Content-Length", str(len(raw))]]
+    cw.write(resp.head_bytes())
+    if "truncate-response" in MUT and len(raw) > 65536:
+        cw.write(raw[: len(raw) // 2])
+        await cw.drain()
+        return False, status
+    cw.write(raw)
+    await cw.drain()
+    return keep, status
+
+
+class Proxy:
+    def __init__(self, name, upstream):
+        self.name, self.upstream = name, upstream
+        self.ids = 0
+
+    async def handle(self, cr, cw):
+        self.ids += 1
+        conn_id = (self.name, self.ids)
+        uh, _, upp = self.upstream.rpartition(":")
+        br = bw = None
+        try:
+            while True:
+                try:
+                    req = await read_head(cr)
+                except (asyncio.IncompleteReadError, ConnectionError):
+                    break
+                if br is None:
+                    br, bw = await asyncio.open_connection(uh, int(upp))
+                method = mutate_request(req, self.upstream)
+                te = (req.get("transfer-encoding") or "").lower()
+                cl = req.get("content-length")
+                expect = (req.get("expect") or "").lower() == "100-continue"
+                # read the request body from the client (raw bytes, de-chunked view for mutations)
+                body_raw, payload, trailers = b"", b"", []
+                if "chunked" in te:
+                    if expect and not ("strip-expect" in MUT):
+                        body_raw = None           # read after the backend's 100 Continue
+                    else:
+                        body_raw, payload, trailers = await read_chunked(cr)
+                elif cl is not None:
+                    if expect and not ("strip-expect" in MUT):
+                        body_raw = None
+                    else:
+                        body_raw = payload = await cr.readexactly(int(cl))
+                if "strip-expect" in MUT:
+                    req.drop("expect")
+                    expect = False
+
+                async def body_bytes(raw, payload, trailers):
+                    if "chunked" in te and ("reframe" in MUT):
+                        req.drop("transfer-encoding")
+                        req.headers.append(["Content-Length", str(len(payload))])
+                        return payload
+                    if "chunked" in te and ("drop-trailers" in MUT) and trailers:
+                        return (b"%x\r\n" % len(payload) + payload + b"\r\n" if payload else b"") + b"0\r\n\r\n"
+                    return raw
+
+                if body_raw is None:      # Expect: 100-continue: head first, body after the interim answer
+                    bw.write(req.head_bytes())
+                    await bw.drain()
+                    try:
+                        keep, status = await asyncio.wait_for(pipe_response(br, cw, method, conn_id), 3)
+                    except asyncio.TimeoutError:
+                        keep, status = None, 100
+                    if status == 100:
+                        if "chunked" in te:
+                            body_raw, payload, trailers = await read_chunked(cr)
+                        else:
+                            body_raw = payload = await cr.readexactly(int(cl))
+                        bw.write(await body_bytes(body_raw, payload, trailers))
+                        await bw.drain()
+                        keep, status = await pipe_response(br, cw, method, conn_id)
+                    else:                 # early final answer: the body is never forwarded
+                        keep = False
+                else:
+                    data = await body_bytes(body_raw, payload, trailers)
+                    bw.write(req.head_bytes() + data)
+                    await bw.drain()
+                    keep, status = await pipe_response(br, cw, method, conn_id)
+                    while status == 100:  # body already sent; skip to the final response
+                        keep, status = await pipe_response(br, cw, method, conn_id)
+                if not keep or (req.get("connection") or "").lower() == "close":
+                    break
+        except (asyncio.IncompleteReadError, ConnectionError, OSError):
+            pass
+        finally:
+            for w in (cw, bw):
+                if w is not None:
+                    try:
+                        w.close()
+                    except Exception:  # noqa: BLE001
+                        pass
+
+
+async def main(a):
+    servers = []
+    for spec in a.listen:
+        name, bind, up = spec.split("=", 2)
+        p = Proxy(name, up)
+        bh, _, bp = bind.rpartition(":")
+        servers.append(await asyncio.start_server(p.handle, bh, int(bp), limit=1 << 20))
+        print(f"mutant[{','.join(sorted(MUT))}] {name} {bind} -> {up}", flush=True)
+    await asyncio.gather(*(s.serve_forever() for s in servers))
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--listen", action="append", default=[])
+    ap.add_argument("--mutate", default=os.environ.get("MUTANT", "none"))
+    args = ap.parse_args()
+    MUT.update(x for x in args.mutate.split(",") if x and x != "none")
+    try:
+        asyncio.run(main(args))
+    except KeyboardInterrupt:
+        sys.exit(0)

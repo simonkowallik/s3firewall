@@ -1,0 +1,6 @@
+results/
+clients/.tools/
+clients/adapters/js/node_modules/
+clients/adapters/java/target/
+mbtest.config.yaml
+__pycache__/
