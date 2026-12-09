@@ -138,9 +138,9 @@ def _mode_check(client, op, modes):
         vh = any(m["host"].startswith(f"{m.get('_bucket', '')}.") for m in modes)
         if not vh:
             miss.append("expected virtual-hosted requests")
-    if "auth" in exp and modes and not any((m["auth"] or "").startswith(exp["auth"].strip()) for m in modes
-                                           if m["auth"] != "presigned"):
-        miss.append(f"expected {exp['auth'].strip()} signatures")
+    signed = [m for m in modes if m["auth"] not in ("presigned", None)]
+    if "auth" in exp and signed and not any(m["auth"] == exp["auth"].strip() for m in signed):
+        miss.append(f"expected {exp['auth'].strip()} signatures, got {sorted({m['auth'] for m in signed})}")
     return miss
 
 

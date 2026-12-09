@@ -86,6 +86,13 @@ def diff_headers(sent, recv, allow_added=(), allow_reframe=False):
     drop = _hop_names(sent) | _hop_names(recv)
     if allow_reframe:
         drop |= {"transfer-encoding", "content-length"}
+    if any(n.lower() == "transfer-encoding" for n, _ in sent):
+        # RFC 9112 6.3: a message with both is framed by Transfer-Encoding, and an intermediary
+        # MUST remove Content-Length before forwarding it. Dropping it is allowed; changing or
+        # adding it is not. (If the client signed Content-Length, the differential oracle sees
+        # the backend reject the signature.)
+        if not any(n.lower() == "content-length" for n, _ in recv):
+            drop |= {"content-length"}
     gs, gr = _group(sent, drop), _group(recv, drop)
     out = []
     for n in sorted(set(gs) | set(gr)):
@@ -107,6 +114,15 @@ def diff_headers(sent, recv, allow_added=(), allow_reframe=False):
     return out
 
 
+def _trailers(rec):
+    """Trailer fields with case-folded names (field names are case-insensitive, RFC 9110 5.1)."""
+    out = []
+    for t in rec.get("trailers") or []:
+        n, _, v = t.partition(":")
+        out.append(n.lower() + ":" + v.strip(" \t"))
+    return out
+
+
 def diff_message(sent, recv, allow_added=(), allow_reframe=False, check_start=True):
     """sent/recv: tap-shaped records. Returns a list of differences (empty = transparent)."""
     out = []
@@ -122,7 +138,7 @@ def diff_message(sent, recv, allow_added=(), allow_reframe=False, check_start=Tr
         out.append(f"framing changed: {fs} -> {fr}")
     if sent.get("payload_sha256") != recv.get("payload_sha256"):
         out.append(f"payload changed: len {sent.get('payload_len')} -> {recv.get('payload_len')}")
-    if (sent.get("trailers") or []) != (recv.get("trailers") or []):
+    if _trailers(sent) != _trailers(recv):
         out.append(f"trailers changed: {sent.get('trailers')} -> {recv.get('trailers')}")
     if recv.get("incomplete"):
         out.append("message incomplete on the far side")
@@ -204,7 +220,7 @@ def wire_mode(req):
     """Summary of how a client framed one request (for the client wire-mode table)."""
     h = req.get("headers") or []
     host = _hget(h, "host")
-    return {"op": req.get("start", "").split(" ", 1)[0], "sha": _hget(h, "x-amz-content-sha256")[:40] or None,
+    return {"op": req.get("start", "").split(" ", 1)[0], "sha": _hget(h, "x-amz-content-sha256")[:80] or None,
             "te": "chunked" in _hget(h, "transfer-encoding").lower(), "cl": bool(_hget(h, "content-length")),
             "expect": _hget(h, "expect") or None, "md5": bool(_hget(h, "content-md5")),
             "checksum": sorted({n.lower() for n, _ in h if n.lower().startswith("x-amz-checksum-")}) or None,

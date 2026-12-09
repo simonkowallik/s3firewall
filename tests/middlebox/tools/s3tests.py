@@ -108,7 +108,8 @@ def run(addr, cfg, backend, tag, files, k, m, n, workdir):
         argv += ["-n", str(n)]
     argv += [os.path.join("s3tests", "functional", f) for f in files]
     env = {x: y for x, y in os.environ.items() if not x.upper().endswith("_PROXY") and not x.startswith("AWS_")}
-    env.update(S3TEST_CONF=path, NO_PROXY="*", no_proxy="*",
+    env.update(S3TEST_CONF=path, NO_PROXY="*", no_proxy="*", AWS_CONFIG_FILE=os.devnull,
+               AWS_SHARED_CREDENTIALS_FILE=os.devnull,
                PYTHONPATH=os.path.join(os.path.dirname(os.path.abspath(__file__)), "s3tests_pytest"))
     t = time.time()
     p = subprocess.run(argv, cwd=SUITE, env=env, capture_output=True, text=True)

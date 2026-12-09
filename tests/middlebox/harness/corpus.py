@@ -84,6 +84,14 @@ def absent(*keys):
     return chk
 
 
+def not_stored(*keys):
+    """Keys do not exist afterwards, whatever the response (for negative cases)."""
+    def chk(resp, s3d, b, ctx):
+        bad = [k for k in keys if s3d.head(b, k).status != 404]
+        return not bad, f"{resp.short()}; stored={bad}"
+    return chk
+
+
 def bucket_exists(want=True):
     def chk(resp, s3d, b, ctx):
         name = ctx.get("newbucket", b)
@@ -516,7 +524,7 @@ def cases():
     add(Case("presign-v4-put-ctype-mismatch",
              lambda s, b, c: presigned(s, "PUT", b, "k", body=DATA, headers=[("Content-Type", "image/png")],
                                        signed_headers=ct),
-             check=all_of(status_in(403), absent("k")), source="negative: signed header changed",
+             check=all_of(status_in(403), not_stored("k")), source="negative: signed header changed",
              desc="presigned PUT, sent Content-Type differs from the signed one", tags={"presign"}))
 
     # --- report C10/F8: operations a backend may not implement -> errors must pass through unchanged

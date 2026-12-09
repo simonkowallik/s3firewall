@@ -2,7 +2,8 @@
 """Generate haproxy.cfg for the reference transport-optimizing middlebox from harness/config.py.
 
 One frontend per backend on 22000+k -> tapB 20000+k, and a faults frontend on 27000+k ->
-toxiproxy 24000+k. Optimizations enabled: client keep-alive, server-side connection reuse
+toxiproxy 24000+k. If lab/tls/gen.sh has written tls/server.pem, also a TLS-offload frontend on
+22100+k -> the same plain backend (client leg TLS 1.2/1.3, backend leg plain; MB_IMPL=haproxy-tls). Optimizations enabled: client keep-alive, server-side connection reuse
 (http-reuse always), TCP keep-alive. Nothing that rewrites requests: no forwardfor, no
 normalize-uri rules, no compression.
 
@@ -10,6 +11,8 @@ normalize-uri rules, no compression.
 """
 import os
 import sys
+
+TLS_PEM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tls", "server.pem")
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 from harness.config import LAB_BACKENDS  # noqa: E402
@@ -34,3 +37,6 @@ for name, (k, _, _, _) in LAB_BACKENDS.items():
     for kind, lport, uport in (("", 22000 + k, 20000 + k), ("f-", 27000 + k, 24000 + k)):
         print(f"frontend fe-{kind}{name}\n    bind 127.0.0.1:{lport}\n    default_backend be-{kind}{name}\n")
         print(f"backend be-{kind}{name}\n    server s1 127.0.0.1:{uport} pool-max-conn 64\n")
+    if os.path.exists(TLS_PEM):
+        print(f"frontend fe-tls-{name}\n    bind 127.0.0.1:{22100 + k} ssl crt /usr/local/etc/haproxy/tls/server.pem "
+              f"alpn http/1.1 ssl-min-ver TLSv1.2\n    default_backend be-{name}\n")

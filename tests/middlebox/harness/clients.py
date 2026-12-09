@@ -61,6 +61,11 @@ class Ctx:
 def _env(extra=None):
     env = {k: v for k, v in os.environ.items() if not k.upper().endswith("_PROXY") and not k.startswith("AWS_")}
     env["NO_PROXY"] = env["no_proxy"] = "*"
+    # The runner's own ~/.aws/config must not leak into client defaults (a host setting such as
+    # s3.payload_signing_enabled=false silently changes every AWS SDK's wire mode). Each client
+    # configuration that needs a config file passes its own AWS_CONFIG_FILE.
+    env["AWS_CONFIG_FILE"] = env["AWS_SHARED_CREDENTIALS_FILE"] = os.devnull
+    env["AWS_EC2_METADATA_DISABLED"] = "true"
     env.update(extra or {})
     return env
 
@@ -226,7 +231,7 @@ class S3cmd(Client):
         elif op == "head":
             argv += ["info", s3u]
         elif op == "list":
-            argv += ["ls", f"s3://{ctx.bucket}/"]
+            argv += ["ls", "--recursive", f"s3://{ctx.bucket}/"]
         elif op == "copy":
             argv += ["cp", f"s3://{ctx.bucket}/{ctx.src_key}", s3u]
         elif op == "delete-many":      # s3cmd uses multi-object delete for --recursive deletes

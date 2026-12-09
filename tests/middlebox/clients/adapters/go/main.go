@@ -341,7 +341,10 @@ func runMinio(ctx context.Context) result {
 			opts.DisableMultipart = true
 		}
 		if *trailing {
+			// AutoChecksum covers multipart parts only; a single PUT streams a checksum trailer
+			// (STREAMING-AWS4-HMAC-SHA256-PAYLOAD-TRAILER over HTTP) only with an explicit Checksum.
 			opts.AutoChecksum = minio.ChecksumCRC32C
+			opts.Checksum = minio.ChecksumCRC32C
 		}
 		_, err := c.PutObject(ctx, *bucket, *key, bytes.NewReader(data), int64(len(data)), opts)
 		if err != nil {

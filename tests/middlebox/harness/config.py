@@ -51,7 +51,10 @@ LAB_BACKENDS = {
 # "direct" = no middlebox: via is the backend itself, reached only through the recording tapB
 # (a byte-exact forwarder), so the identical suite runs with and without a middlebox.
 IMPL_BASE = {"direct": (20000, 24000), "null": (21000, 26000), "haproxy": (22000, 27000),
-             "mutant": (23000, 28000)}
+             "mutant": (23000, 28000),
+             # TLS client leg (TLS offload): haproxy 22100+k, lab CA from lab/tls/gen.sh; no faults listener
+             "haproxy-tls": (22100, None)}
+LAB_CA = os.path.join(HERE, "lab", "tls", "out", "ca.crt")
 DEFAULT_SMOKE = ["silo", "ceph-rgw"]
 # Host header template per backend ({port} = the port the client connects to). s3proxy with a
 # virtual-host domain treats any other Host (an IP, "localhost") as a bucket name, so it must be
@@ -108,7 +111,8 @@ class Config:
                 via_faults=f"127.0.0.1:{fbase + k}" if fbase else None,
                 tapb=f"tapb-{name}", tapc=f"tapc-{name}",
                 toxi_listen=f"127.0.0.1:{24000 + k}", toxi_upstream=f"127.0.0.1:{20000 + k}",
-                features=feats, host_header=LAB_HOST_HEADER.get(name))
+                features=feats, host_header=LAB_HOST_HEADER.get(name),
+                via_tls=self.impl.endswith("-tls"), ca=LAB_CA if self.impl.endswith("-tls") else None)
 
     def _load_file(self):
         path = os.environ.get("MB_CONFIG") or os.path.join(HERE, "mbtest.config.yaml")

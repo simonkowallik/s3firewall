@@ -196,6 +196,9 @@ def test_fragmented_request(s3d, s3v, fb):
 def test_half_close_after_request(s3d, s3v, fb, backend, findings):
     """Client shuts down its write side after the request; the response must still arrive.
     Differential: a backend that treats the half-close as a cancelled request (direct too) is a finding."""
+    if s3v.ep.tls:
+        pytest.skip("TCP half-close under TLS would need close_notify without closing; plain listener only")
+
     def run(s3):
         s = s3.ep.connect(timeout=10)
         s.sendall(s3.build_at("GET", fb, "o2"))
