@@ -459,7 +459,7 @@ Answers given on 2026-12-09, with the consequences for the requirements.
 | SigV4 header auth, all payload modes incl. aws-chunked | Yes | Default of every current client. |
 | SigV4 pre-signed URLs | Yes | Widely used for sharing and browser uploads. |
 | SigV4 POST Object (browser form upload) | Yes | Implemented by MinIO, Ceph and others; used by web applications. |
-| SigV2 (header and query) | Recognise and block by default; allow per backend and identity as an exception | Deprecated by AWS, but still accepted by Ceph, StorageGRID and FlashBlade and still selectable in s3cmd and some older applications. Detecting it is cheap; supporting it fully (incl. verification with HMAC-SHA1) only if a real client needs it. **Please confirm this interpretation.** |
+| SigV2 (header and query) | Recognise and block by default; allow per backend and identity as an exception (confirmed 2026-12-09) | Deprecated by AWS, but still accepted by Ceph, StorageGRID and FlashBlade and still selectable in s3cmd and some older applications. Detecting it is cheap; supporting it fully (incl. verification with HMAC-SHA1) only if a real client needs it. |
 | SigV4A | No | Only used for AWS Multi-Region Access Points. |
 
 **AWS-only features removed from scope.** They are not implemented by the on-prem and open-source stores
@@ -479,6 +479,15 @@ parsing to two forms: path-style and virtual-hosted on configured domains.
 implement the AWS operations under the same names. The operation set the firewall must classify becomes
 the union of what the target backends implement, plus their S3-like extensions (e.g. Ceph append, ECS
 range update). `findings/10` derives this from backend source code.
+
+### 6.1a Further answers (2026-12-09)
+
+| Question | Answer | Consequence |
+|---|---|---|
+| SigV2 handling | Recognise, block by default, per-backend exceptions | As in 6.1. |
+| Commercial backends (StorageGRID, Dell ObjectScale) in the lab | Not available | Lab is open-source only (`findings/09` recommended set). Requirements derived for commercial backends from documentation (e.g. StorageGRID not verifying chunk signatures, ECS range update) stay UNVERIFIED; the firewall must not rely on backend-specific behaviour that the lab cannot confirm. |
+| Product-level qualification of backup software (Veeam etc.) | No | Client coverage is the SDK/tool level of `findings/11`. |
+| Licence review of AGPL test tools (warp, Garage) | No; tools are used internally only, nothing is shipped | No action. |
 
 ### 6.2 D5 explained: the unsigned-trailer upload mode
 
