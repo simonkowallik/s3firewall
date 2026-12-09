@@ -1,0 +1,5 @@
+{"identities":[
+  {"name":"admin","credentials":[{"accessKey":"AKADMIN0000000000001","secretKey":"secretadmin000000000000000000000000000001"}],"actions":["Admin","Read","List","Tagging","Write"]},
+  {"name":"ro","credentials":[{"accessKey":"AKREADONLY000000001","secretKey":"secretro0000000000000000000000000000000001"}],"actions":["Read","List"]},
+  {"name":"rw","credentials":[{"accessKey":"AKREADWRITE00000001","secretKey":"secretrw0000000000000000000000000000000001"}],"actions":["Read","List","Tagging","Write"]}
+]}

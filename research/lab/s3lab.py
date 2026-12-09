@@ -23,6 +23,59 @@ BACKENDS = {
 }
 VERSIONS = {}  # filled by lab notes
 
+
+def _load_config():
+    """Override the built-in defaults so the harness can target other environments
+    (remote backends, or an S3 firewall listener) without editing this file.
+
+    Precedence: built-in defaults < JSON config file < environment variables.
+
+    JSON config (path in $S3LAB_CONFIG, else ./s3lab.config.json beside this file):
+        {"replace_backends": false,
+         "backends": {"name": ["host", port, "region"], ...},
+         "credentials": {"admin": ["AK", "secret"], "ro": [...], "rw": [...]}}
+
+    Quick env overrides (handy for pointing every test at a firewall):
+        S3LAB_TARGET = "host:port[:region]"   -> defines/overrides backend "target"
+        S3LAB_ADMIN / S3LAB_RO / S3LAB_RW = "accesskey:secretkey"
+    """
+    global ADMIN, RO, RW
+    cfgpath = os.environ.get("S3LAB_CONFIG")
+    if not cfgpath:
+        here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "s3lab.config.json")
+        cfgpath = here if os.path.exists(here) else None
+    if cfgpath:
+        with open(cfgpath) as f:
+            cfg = json.load(f)
+        if cfg.get("replace_backends"):
+            BACKENDS.clear()
+        for name, spec in (cfg.get("backends") or {}).items():
+            BACKENDS[name] = (spec[0], int(spec[1]), spec[2] if len(spec) > 2 else "us-east-1")
+        creds = cfg.get("credentials") or {}
+        if creds.get("admin"):
+            ADMIN = tuple(creds["admin"])
+        if creds.get("ro"):
+            RO = tuple(creds["ro"])
+        if creds.get("rw"):
+            RW = tuple(creds["rw"])
+    tgt = os.environ.get("S3LAB_TARGET")
+    if tgt:
+        p = tgt.split(":")
+        BACKENDS["target"] = (p[0], int(p[1]), p[2] if len(p) > 2 else "us-east-1")
+    for env, name in (("S3LAB_ADMIN", "admin"), ("S3LAB_RO", "ro"), ("S3LAB_RW", "rw")):
+        v = os.environ.get(env)
+        if v and ":" in v:
+            ak, sk = v.split(":", 1)
+            if name == "admin":
+                ADMIN = (ak, sk)
+            elif name == "ro":
+                RO = (ak, sk)
+            else:
+                RW = (ak, sk)
+
+
+_load_config()
+
 EMPTY_SHA = hashlib.sha256(b"").hexdigest()
 
 

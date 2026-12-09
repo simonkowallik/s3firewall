@@ -221,6 +221,12 @@ experimental); AWS, StorageGRID and ECS were not testable. Each "success" below 
 effect (object read back and byte-compared, copy target vs source, tag/metadata via read-back), not by a
 status code alone.
 
+The Ceph RGW and MinIO findings are written up as reproducible **firewall re-tests** in
+[`retest-ceph-minio.md`](retest-ceph-minio.md) (request, observed effect, firewall requirement, how to re-run).
+Most are automated in `lab/test_firewall.py`, which runs in `enforce` mode against a firewall listener (a
+dangerous effect getting through = failure) or `observe` mode against a bare backend. The harness is portable
+(`lab/README.md`, `lab/s3lab.config.example.json`) and the backends are reproducible via `lab/setup/`.
+
 ### 2b.1 Confirmed — the governing design facts
 
 1. **Fall-through is real and destructive** (t1, t8). An unrecognised sub-resource executes as the plain
@@ -667,4 +673,6 @@ Still to do:
 Done (section 2b): dispatch/fall-through, parameter case/encoding, auth strictness and the CVE shapes,
 key/path normalisation, XML parser differentials, payload modes and checksums, the non-S3 surface, and the
 real-client wire-format matrix, across nine open-source backends. The harness (`lab/s3lab.py`) is reusable
-for items 2–3 by adding the backend to its table.
+for items 2–3 by adding the backend to its table. The Ceph/MinIO findings are captured as runnable firewall
+re-tests in `retest-ceph-minio.md` + `lab/test_firewall.py`; point them at a firewall listener in `enforce`
+mode to verify an implementation.

@@ -1,0 +1,27 @@
+{
+  "_comment": "Copy to s3lab.config.json (or point $S3LAB_CONFIG at it) to retarget the harness. See README.md.",
+
+  "_backend_mode_example": "All nine backends on the loopback, as the original lab ran them.",
+  "replace_backends": false,
+  "backends": {
+    "ceph-rgw":    ["127.0.0.1", 7480, "us-east-1"],
+    "minio":       ["127.0.0.1", 9000, "us-east-1"],
+    "silo":        ["127.0.0.1", 9010, "us-east-1"],
+    "garage":      ["127.0.0.1", 3900, "garage"],
+    "seaweedfs":   ["127.0.0.1", 8333, "us-east-1"],
+    "rustfs":      ["127.0.0.1", 9100, "us-east-1"],
+    "versitygw":   ["127.0.0.1", 7070, "us-east-1"],
+    "cloudserver": ["127.0.0.1", 8000, "us-east-1"],
+    "s3proxy":     ["127.0.0.1", 8080, "us-east-1"]
+  },
+  "credentials": {
+    "admin": ["AKADMIN0000000000001", "secretadmin000000000000000000000000000001"],
+    "ro":    ["AKREADONLY000000001",  "secretro0000000000000000000000000000000001"],
+    "rw":    ["AKREADWRITE00000001",  "secretrw0000000000000000000000000000000001"]
+  },
+
+  "_firewall_mode_example": "To verify a firewall, instead define a single backend named 'target' that points at the FIREWALL's listener (the firewall proxies on to a real backend), set S3LAB_MODE=enforce, and run pytest. You can also do this purely from the shell with: S3LAB_TARGET=fw.example.com:443:us-east-1 S3LAB_MODE=enforce pytest",
+  "_firewall_backends_example": {
+    "target": ["fw.example.com", 443, "us-east-1"]
+  }
+}

@@ -1,0 +1,9 @@
+# The core harness (s3lab.py, t1/t2/t3/t6/t8 and test_firewall.py) uses only the
+# Python 3.8+ standard library. The extras below are optional.
+
+pytest>=7.0            # runs test_firewall.py (the firewall-verification suite)
+
+# Only needed for the real-client capture tests (t5) and the s3lab.boto() helper:
+boto3>=1.34            # AWS SDK for Python
+# awscli>=1.32         # `aws` CLI v1 (t5 part 1); install separately if you want it
+# s3cmd>=2.4           # t5 part 1

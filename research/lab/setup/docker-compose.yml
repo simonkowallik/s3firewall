@@ -1,0 +1,102 @@
+# S3 lab backends — container-native subset.
+#
+# These are the backends this lab ran that are pullable as images from generally
+# available registries. The commands/env below are transcribed from the exact
+# invocations the lab verified (Ceph RGW dbstore single process; CloudServer mem
+# backend; SeaweedFS with the lab identity file; etc.), re-expressed with explicit
+# port mappings so they work without host networking.
+#
+# Not here (install via setup_backends.sh, which also seeds users and can run these):
+#   - minio  : MinIO CE is archived (no official image for the frozen RELEASE.2025-10-15 tag);
+#              build from source or drop in a digest-checked mirror / dl.min.io binary.
+#   - versitygw : distributed as a release binary (github.com/versity/versitygw).
+#
+# Ports match s3lab's defaults (s3lab.config.example.json):
+#   ceph-rgw 7480  silo 9010  garage 3900  seaweedfs 8333  rustfs 9100  cloudserver 8000  s3proxy 8080
+#
+# Usage:  docker compose -f docker-compose.yml up -d
+#         (then, for garage only, run the one-time bootstrap — see setup_backends.sh garage_bootstrap)
+
+services:
+  ceph-rgw:
+    image: quay.io/ceph/ceph:v20.2.5          # Tentacle 20.2.5
+    container_name: s3lab-ceph-rgw
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - >
+        mkdir -p /var/lib/ceph/radosgw /etc/ceph;
+        printf '[global]\nauth_supported=none\n[client]\nrgw_backend_store=dbstore\nrgw_config_store=dbstore\ndbstore_db_dir=/var/lib/ceph/radosgw\nrgw_frontends=beast port=7480\nlog_to_stderr=true\nrgw_enable_apis=s3,s3website,swift,swift_auth,admin,sts,iam,notifications\n' > /etc/ceph/ceph.conf;
+        exec radosgw -f --no-mon-config -n client.rgw
+    ports: ["7480:7480"]
+    # NOTE: dbstore is the experimental standalone backend. Its ranged-GET integrity bug
+    # (finding X1) is dbstore-specific — re-verify data-plane findings on a RADOS cluster.
+
+  silo:                                        # maintained MinIO-family fork (pgsty)
+    image: docker.io/pgsty/silo:RELEASE.2026-12-07T07-00-00Z
+    container_name: s3lab-silo
+    environment:
+      MINIO_ROOT_USER: AKADMIN0000000000001
+      MINIO_ROOT_PASSWORD: secretadmin000000000000000000000000000001
+    command: ["server", "/data", "--address", "0.0.0.0:9010"]
+    ports: ["9010:9010"]
+
+  garage:
+    image: dxflrs/garage:v2.6.0
+    container_name: s3lab-garage
+    volumes:
+      - ./configs/garage.toml:/etc/garage.toml:ro
+      - garage-meta:/var/lib/garage/meta
+      - garage-data:/var/lib/garage/data
+    command: ["/garage", "-c", "/etc/garage.toml", "server"]
+    ports: ["3900:3900", "3903:3903"]
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.57
+    container_name: s3lab-seaweedfs
+    volumes:
+      - ./configs/seaweed-s3.json:/etc/seaweed/s3.json:ro
+    command:
+      - server
+      - -ip=0.0.0.0
+      - -s3
+      - -s3.port=8333
+      - -s3.config=/etc/seaweed/s3.json
+      - -volume.max=2000
+      - -master.volumeSizeLimitMB=64
+      - -master.volumePreallocate=false
+    ports: ["8333:8333"]
+
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    container_name: s3lab-rustfs
+    environment:
+      RUSTFS_ACCESS_KEY: AKADMIN0000000000001
+      RUSTFS_SECRET_KEY: secretadmin000000000000000000000000000001
+    command: ["--address", "0.0.0.0:9100", "/data"]
+    ports: ["9100:9100"]
+
+  cloudserver:
+    image: ghcr.io/scality/cloudserver:9.6.4
+    container_name: s3lab-cloudserver
+    environment:
+      S3BACKEND: mem
+      REMOTE_MANAGEMENT_DISABLE: "1"
+      SCALITY_ACCESS_KEY_ID: AKADMIN0000000000001
+      SCALITY_SECRET_ACCESS_KEY: secretadmin000000000000000000000000000001
+    ports: ["8000:8000"]
+
+  s3proxy:
+    image: andrewgaul/s3proxy:sha-ba7a164        # pin a digest in your own run
+    container_name: s3lab-s3proxy
+    environment:
+      S3PROXY_ENDPOINT: http://0.0.0.0:80
+      S3PROXY_AUTHORIZATION: aws-v2-or-v4
+      S3PROXY_IDENTITY: AKADMIN0000000000001
+      S3PROXY_CREDENTIAL: secretadmin000000000000000000000000000001
+      JCLOUDS_PROVIDER: filesystem
+      JCLOUDS_FILESYSTEM_BASEDIR: /data
+    ports: ["8080:80"]
+
+volumes:
+  garage-meta:
+  garage-data:
