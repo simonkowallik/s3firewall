@@ -230,7 +230,7 @@ the project's own classification by operation semantics, not AWS's IAM access-le
 | C5 | Closed-world operation classifier per `findings/01` section 5.3; reject unknown, duplicated, case-variant or percent-encoded parameter names, more than one marker, and markers with values. | P1 |
 | C6 | Non-S3 surface (section 3.4) identified before S3 classification and blocked by default: reserved paths and bucket names per backend, vendor query markers, `Action=` calls on `/` (query or form body). Health endpoints reachable by BIG-IP monitors only. | P1 |
 | C7 | Method allow-list GET/HEAD/PUT/POST/DELETE (OPTIONS by dedicated rule). No method-override headers. | P1 |
-| C8 | Model or reject non-generic AWS host forms (access points, MRAP, Object Lambda, S3 Express, website, s3-control). | P2 |
+| C8 | Reject AWS-only host forms (access points, MRAP, Object Lambda, S3 Express, website, s3-control); only path-style and virtual-hosted on configured domains are parsed (decision D4). | P2 |
 
 ### 4.2 Authentication shape (no keys)
 
@@ -331,18 +331,89 @@ Two findings disagree and need a lab answer: `findings/05` requires that the fir
 `100 Continue`, while `findings/08` reports that an iRule that collects a body must send the 100 itself or
 stall. This affects every operation whose body the firewall inspects.
 
-## 6. Decisions needed before design
+## 6. Decisions
 
-| # | Decision | Why it matters |
+Answers given on 2026-12-09, with the consequences for the requirements.
+
+| # | Decision | Answer | Consequence |
+|---|---|---|---|
+| D1 | Auth model | All three, as selectable modes: (a) structural checks, (b) verify only, (c) verify and re-sign | Section 4.2 applies in every mode; section 4.6 applies in (b) and (c). Because the targets are on-prem stores, secret keys are obtainable from the backend's admin side, so (b) and (c) are feasible. Each mode needs its own key store and sync design (design phase). |
+| D2 | Backends and clients for verification | Several open-source / freely available backends; the top 10 client implementations as the basis of a test suite | Research started: `findings/09` (lab backends), `findings/10` (operations implemented per backend), `findings/11` (clients and reusable test suites). |
+| D3 | TMOS version | 21.1 / latest; platform choice not in scope yet | Nothing excluded on platform grounds yet. 21.x has native `JSON::*` commands. |
+| D4 | Signature versions and AWS-specific features | The signature versions currently in use. Focus on S3 as adopted by MinIO, Dell/EMC, NetApp and open source; AWS is not the primary goal | See 6.1. |
+| D5 | Unsigned-trailer upload mode | Unclear | Explained in 6.2 with a recommendation. |
+| D6 | F5's announced S3-native iRules | Ignore for now | Removed from scope. |
+| D7 | Object content inspection | Via ICAP, depending on transport feasibility | Research started: `findings/12`. |
+| D8 | Direction | Ingress only: protect the S3 storage system | Egress requirements (destination allow-lists, bucket-owner checks against squatting) dropped. |
+
+### 6.1 Scope after D4
+
+**Signature versions.** "Currently in use" is interpreted as:
+
+| Scheme | In scope | Reason |
 |---|---|---|
-| D1 | Auth model: (a) signature-transparent, structural checks only; (b) verify signatures with secret keys; (c) verify and re-sign. | (a) is feasible everywhere but identity is a claim. (b)/(c) need the secrets on the BIG-IP, are impossible for AWS-issued and STS credentials, and (c) is the only model that permits rewriting requests. Changes about 15 requirements. |
-| D2 | Target backends and versions. | Drives the profiles and the lab matrix. Community MinIO and Ceph before 19.2.6/20.2.4 depend on firewall rules for open CVEs. ECS needs vendor docs. |
-| D3 | Target TMOS version and modules (LTM only, or with Advanced WAF; iRules LX allowed?). | XML validation, `JSON::*`, HTTP/2 and any native S3 commands depend on it. |
-| D4 | Scope exclusions: SigV2, SigV4A, S3 Express, Object Lambda, access points, website endpoints, POST Object, Select. | Excluding S3 Express and Object Lambda removes about 50 headers; each exclusion removes parser surface. |
-| D5 | Default for `STREAMING-UNSIGNED-PAYLOAD-TRAILER`. | Blocking mitigates three MinIO CVEs but breaks default-configured SDKs released since January 2025. |
-| D6 | Relationship to F5's announced S3-native iRules. | Build on them, wait for them, or stay independent of them. |
-| D7 | Is object content inspection (AV/DLP) in scope? | If yes it is a separate ICAP workstream with known evasion gaps. |
-| D8 | Deployment direction: in front of own storage only, or also egress control for clients of external S3. | Egress needs destination allow-lists and bucket-owner checks instead. |
+| SigV4 header auth, all payload modes incl. aws-chunked | Yes | Default of every current client. |
+| SigV4 pre-signed URLs | Yes | Widely used for sharing and browser uploads. |
+| SigV4 POST Object (browser form upload) | Yes | Implemented by MinIO, Ceph and others; used by web applications. |
+| SigV2 (header and query) | Recognise and block by default; allow per backend and identity as an exception | Deprecated by AWS, but still accepted by Ceph, StorageGRID and FlashBlade and still selectable in s3cmd and some older applications. Detecting it is cheap; supporting it fully (incl. verification with HMAC-SHA1) only if a real client needs it. **Please confirm this interpretation.** |
+| SigV4A | No | Only used for AWS Multi-Region Access Points. |
+
+**AWS-only features removed from scope.** They are not implemented by the on-prem and open-source stores
+(to be confirmed by `findings/10`); requests for them are rejected as unknown operations:
+
+- **S3 Express One Zone / directory buckets**: an AWS storage class introduced in 2023 for low-latency
+  workloads. Buckets live in a single availability zone, use a separate zonal endpoint and naming scheme
+  (`name--zone-id--x-s3`), and authenticate with a short-lived session token from a `CreateSession` call
+  instead of signing every request. Not part of the S3 API that other vendors adopted.
+- Object Lambda, Multi-Region Access Points, access points, S3 Outposts, website endpoints, S3 Control,
+  metadata tables, object annotations, bucket ABAC, torrent.
+
+This removes about 50 headers from the allow-lists (S3 Express and Object Lambda alone) and simplifies host
+parsing to two forms: path-style and virtual-hosted on configured domains.
+
+**Effect on the catalog.** The botocore catalog stays the vocabulary for operation names, because vendors
+implement the AWS operations under the same names. The operation set the firewall must classify becomes
+the union of what the target backends implement, plus their S3-like extensions (e.g. Ceph append, ECS
+range update). `findings/10` derives this from backend source code.
+
+### 6.2 D5 explained: the unsigned-trailer upload mode
+
+**What it is.** Every SigV4 request carries `x-amz-content-sha256`, which states how the body is protected.
+In the mode `STREAMING-UNSIGNED-PAYLOAD-TRAILER` the body is sent in `aws-chunked` framing and ends with a
+checksum (e.g. CRC32) in a trailer. The signature covers the headers, but not the body and not the
+checksum. Integrity rests on TLS plus the checksum, which anyone can recompute.
+
+**Who uses it.** Since January 2025 the AWS SDKs (boto3 1.36, AWS CLI 2.23, Java 2.30, Go S3 1.73, JS 3.729)
+use it by default for streamed uploads over HTTPS. Clients of the S3-compatible ecosystem built on these
+SDKs therefore send it unless configured with `WHEN_REQUIRED` checksum calculation. Several backends
+reject it (ONTAP S3, older Ceph, StorageGRID before 11.9) — those deployments have already configured
+their clients to avoid it.
+
+**Why it matters.** MinIO's handling of this mode has had three signature-bypass vulnerabilities, all
+allowing writes without knowing the secret key:
+
+| CVE | Request shape | Blocked without blocking the mode? |
+|---|---|---|
+| CVE-2026-41145 | Credential only in the query string, no `Authorization` header | Yes: A1/A2 reject an incomplete pre-signed parameter set and streaming modes on query auth |
+| CVE-2026-40344 | Combined with header `x-amz-meta-snowball-auto-extract` | Yes: H4 rejects that header |
+| CVE-2025-31489 | Normal header auth; the signature is not actually validated | Only by verifying the signature at the firewall (D1 mode b/c) or by blocking the mode |
+
+The upstream advisories state that the fixes for the 2026 issues ship only in MinIO's commercial AIStor;
+the archived community edition stays affected.
+
+**Options.**
+
+| Option | Effect |
+|---|---|
+| Always allow | Compatible with all current clients. Unpatched MinIO backends stay exposed to CVE-2025-31489. |
+| Always block | Mitigates all three. Default-configured current AWS-SDK-based clients fail on streamed uploads until reconfigured to `WHEN_REQUIRED`. |
+| Per backend profile (recommended) | Block only for backends known to be affected and only while the firewall is not verifying signatures; allow otherwise. A1, A2 and H4 still apply everywhere. |
+
+**Recommendation.** Make it a backend-profile setting, defaulting to "allow" for backends not known to be
+affected and to "block" for community MinIO when the firewall runs in structural mode (a). In verify modes
+(b) and (c) the firewall checks the signature itself, so the mode can be allowed. The requirement that
+remains in every mode: the firewall must parse the `aws-chunked` framing correctly (decoded length,
+trailer names), otherwise it breaks current clients.
 
 ## 7. Lab tests required before design freeze
 
