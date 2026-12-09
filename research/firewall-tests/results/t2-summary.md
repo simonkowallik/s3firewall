@@ -1,6 +1,6 @@
 # T2 — S3 authentication-strictness test matrix
 
-Harness `lab/s3lab.py` (byte-exact raw requests over raw sockets, independent SigV4/SigV2 signer); test module `lab/t2_auth.py`; raw results `lab/results/t2.jsonl` (327 JSON lines). All cases run against all 9 backends using `t2-*` buckets. Every case observes a **real side effect** — object written and read back & byte-compared, copy target compared to source bytes, metadata/tags read back via HEAD and `?tagging`, bucket listing, request timing — not merely the HTTP status.
+Harness `s3lab.py` (byte-exact raw requests over raw sockets, independent SigV4/SigV2 signer); test module `t2_auth.py`; raw results `results/t2.jsonl` (327 JSON lines). All cases run against all 9 backends using `t2-*` buckets. Every case observes a **real side effect** — object written and read back & byte-compared, copy target compared to source bytes, metadata/tags read back via HEAD and `?tagging`, bucket listing, request timing — not merely the HTTP status.
 
 Backends (README): ceph-rgw v20.2.5 dbstore · minio RELEASE.2025-10-15 · silo (pgsty/minio) RELEASE.2026-12-07 · garage v2.6.0 · seaweedfs 4.57 · rustfs 1.0.7 · versitygw v1.12.0 posix · cloudserver 9.6.4 mem · s3proxy 4.3.0 fs. All use header-auth path-style admin creds; backend regions per `s3lab.BACKENDS`.
 
@@ -82,6 +82,6 @@ Legend: **VULN**=dangerous effect really occurred · safe=rejected or silently i
 
 ## How to reproduce
 ```
-cd lab && /tmp/claude-0/s/350887551722/scratchpad/venv/bin/python t2_auth.py results/t2.jsonl [backend ...]
+cd firewall-tests && /tmp/claude-0/s/350887551722/scratchpad/venv/bin/python t2_auth.py results/t2.jsonl [backend ...]
 ```
 Each JSON line in `results/t2.jsonl`: backend, case, desc, request summary, http_status, s3_error, observed effect, claim cited, verdict.

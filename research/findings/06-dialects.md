@@ -151,7 +151,6 @@ Source: https://github.com/minio/minio/blob/master/internal/http/headers.go, `cm
 | Missing | `x-amz-id-2`; AWS analytics/inventory/metrics/intelligent-tiering/accelerate configs (UNVERIFIED); S3 Select present only as an optional feature (UNVERIFIED). | same |
 | Limits | Min part 5 MiB (`rgw_multipart_min_part_size`); others configurable (`rgw_max_put_size`, `rgw_multipart_part_upload_limit` — values UNVERIFIED). | config-ref |
 | Checksums | Flexible checksums and trailers present in current releases; SHA256 trailer failure REPORTED; older releases (pre-Squid, UNVERIFIED boundary) rejected the 2025 SDK defaults. | bugzilla links in §1.4 |
-| Recent security note | Squid 19.2.6 release notes list a SigV4 verifier flaw allowing injection of arbitrary `x-amz-*` headers (CVE-2026-54330) and an STS token flaw (CVE-2026-39944). Relevant: the backend's own signature check is not a guarantee. | https://docs.ceph.com/en/latest/releases/squid/ |
 
 **Non-S3 surface on the same frontend port.** Default `rgw_enable_apis` = `s3, s3control, s3website, swift, swift_auth, admin, sts, iam, notifications, s3vectors` (config-ref). So, unless disabled, one listener serves:
 

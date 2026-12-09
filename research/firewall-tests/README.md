@@ -7,7 +7,7 @@ firewall blocks each dangerous request, or point at a bare backend and character
 
 This folder is **self-contained**: it carries its own vendored copy of the harness
 (`s3lab.py`) and depends only on the Python standard library plus `pytest`. It does not
-import or run any of the exploratory lab scripts in `../lab/` (t1–t8).
+import or run the exploratory lab scripts that remain in `../lab/` (t1, t3, t5, t6, t8).
 
 ## Contents
 
@@ -15,8 +15,10 @@ import or run any of the exploratory lab scripts in `../lab/` (t1–t8).
 |---|---|
 | `REPORT.md` | security report: lab-verified CVE reproductions, weaknesses, admin-surface CVEs, the single-request CVE checks, the unsigned-trailer deep-dive |
 | `retest-ceph-minio.md` | per-finding re-test catalogue (request, observed effect, firewall requirement, how to re-run) |
-| `findings/03,04,06,07` | the authentication, payload, dialect and attack-surface research (moved here from `../findings/`) |
+| `findings/03,04,07` | the authentication, payload and attack-surface research (moved here from `../findings/`) |
 | `test_firewall.py` | the pytest suite (MinIO CVEs, Ceph auth/transport/XML, fall-through, unsigned-payload) |
+| `t2_auth.py` | the exploratory auth-strictness matrix (21 cases × 9 backends); run `python3 t2_auth.py results/t2.jsonl`. Uses the vendored `s3lab.py` |
+| `results/t2.jsonl`, `results/t2-summary.md` | raw results and summary of the auth-strictness run |
 | `conftest.py` | puts this folder on `sys.path` and prints the resolved mode/target |
 | `s3lab.py` | vendored harness: independent SigV4 signer + raw-socket request builder |
 | `s3lab.config.example.json` | copy to `s3lab.config.json` to choose the target |

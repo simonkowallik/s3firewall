@@ -16,7 +16,7 @@ security module `firewall-tests/`** — see `firewall-tests/REPORT.md` and `fire
 | `firewall-tests/findings/03-authentication.md` | SigV4/SigV4A/SigV2, pre-signed URLs, POST policy | 40 |
 | `firewall-tests/findings/04-payloads.md` | XML/JSON/form bodies, parser hazards, block responses | 35 |
 | `findings/05-data-transfer.md` | Uploads, aws-chunked, multipart, downloads, HTTP layer | 31 |
-| `firewall-tests/findings/06-dialects.md` | 23 server dialects, ~40 clients, common core | 40 |
+| `findings/06-dialects.md` | 23 server dialects, ~40 clients, common core | 40 |
 | `firewall-tests/findings/07-attack-surface.md` | Threat catalogue, ATT&CK mapping, P1–P3 | 40 |
 | `findings/08-bigip-platform.md` | TMOS capabilities and hard limits | 16 constraints |
 | `findings/09-lab-backends.md` | Runnable open-source and evaluation backends, lab matrix | — |
@@ -292,14 +292,14 @@ CloudServer `response-*` reproductions, each proven by the actual side effect). 
 
 The lab refuted or corrected these source-only claims (findings files left as-is; this list governs):
 
-1. "Unsigned-trailer mode only over TLS" (firewall-tests/findings/06 §1.3) — **false**: CLI v2, JS v3 and Java v2 use it
+1. "Unsigned-trailer mode only over TLS" (findings/06 §1.3) — **false**: CLI v2, JS v3 and Java v2 use it
    over plain HTTP.
 2. "Plain `Transfer-Encoding: chunked` without `x-amz-decoded-content-length` → 411 everywhere"
    (findings/05 §2.1) — holds on only 5/9; RGW, Garage, SeaweedFS and s3proxy accept it.
 3. "MinIO rejects a trailing slash in a key" (findings/01 §4.4) — this build stored `a/`.
 4. "1024-byte key cap" — not universal; Garage stored a 1025-byte key and a NUL byte.
 5. Java default is the **signed-trailer** form, not plain signed chunks; Java sends no `x-amz-checksum-mode`
-   on GET (firewall-tests/findings/06 §3.1).
+   on GET (findings/06 §3.1).
 6. CLI v2 uses the CRT client by default, not only on EC2 (findings/05 §2.7).
 7. The old Ceph RGW unsigned-trailer breakage is **not** present on 20.2.5.
 8. `STREAMING-AWS4-HMAC-SHA256-PAYLOAD-TRAILER` (signed trailer) is rejected by Garage and CloudServer,
@@ -367,7 +367,7 @@ Consequences:
 - Default is block. Health endpoints are reachable by BIG-IP monitors only. If STS is needed it gets its
   own listener or rule class, not the S3 policy.
 - Several of the worst backend CVEs sit here (MinIO bootstrap disclosure and IAM import; Ceph STS). They
-  are listed in `firewall-tests/REPORT.md` section 3, with detail in `firewall-tests/findings/06` section
+  are listed in `firewall-tests/REPORT.md` section 3, with detail in `findings/06` section
   2.25 and `firewall-tests/findings/07` sections 2.5 and 2.8.
 
 ## 4. Requirements

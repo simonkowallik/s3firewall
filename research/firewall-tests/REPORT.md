@@ -68,7 +68,7 @@ classification; default is block. Several of the worst backend CVEs sit here:
 - MinIO: CVE-2023-28432 (bootstrap disclosure), CVE-2024-55949 (IAM import).
 - Ceph: CVE-2024-48916 and CVE-2026-39944 (STS).
 
-Detail in `findings/06` section 2.25 and `findings/07` sections 2.5 and 2.8. The non-S3
+Detail in `../findings/06` section 2.25 and `findings/07` sections 2.5 and 2.8. The non-S3
 surface observed live in the lab (STS on `POST /`, MinIO/RustFS admin APIs, unauthenticated
 health/metrics, Garage answering `PATCH`/`POST /` as ListBuckets) is in `../REPORT.md`
 section 2b.3.

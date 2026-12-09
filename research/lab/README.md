@@ -17,7 +17,6 @@ except the optional `boto3` extra (used by the t5 client-capture tests).
 | `s3lab.py` | the harness: independent SigV4 signer, raw-socket request builder (`req`, `raw`, `presign_query`, `sign_headers`, `aws_chunked_unsigned`), backend table and credentials |
 | `s3lab.config.example.json` | copy to `s3lab.config.json` to retarget backends/credentials |
 | `t1_dispatch.py` | operation dispatch / fall-through (unknown sub-resource → destructive op) |
-| `t2_auth.py` | auth strictness: unsigned headers, presign abuses, SigV2, scope checks (the MinIO CVEs live here) |
 | `t3_keys_xml.py` | key normalisation and XML-parser differentials (Ceph entity expansion) |
 | `t5_part2.py`, `t5_proxy.py`, `t5_part1.py` | payload/wire modes and real-client capture (signed-chunk cases: P7b, P14) |
 | `t6_nons3.py` | non-S3 surface on the S3 port (admin/STS/health) |
@@ -48,7 +47,8 @@ python3 t1_dispatch.py results/t1.jsonl              # all backends, or pass nam
 python3 t6_nons3.py ceph-rgw minio
 python3 t8_catalog.py
 ```
-`t2`/`t3`/`t5` are run the same way; see their module docstrings.
+`t3`/`t5` are run the same way; see their module docstrings. The auth-strictness test (`t2_auth.py`) and its
+results now live in the security module `../firewall-tests/` (with its vendored harness); run it from there.
 
 ## Stand up the backends
 

@@ -1,7 +1,7 @@
 # 11 — S3 client implementations and reusable test suites
 
 Date: 2026-12-09. Scope: which client code bases to drive through the firewall, which existing suites to
-reuse, and how to structure the firewall test suite. Wire behaviour per client is in `../firewall-tests/findings/06-dialects.md` §3 and
+reuse, and how to structure the firewall test suite. Wire behaviour per client is in `06-dialects.md` §3 and
 is not repeated; this file adds verification, popularity evidence, harness recipes and test design.
 
 Method and limits:
