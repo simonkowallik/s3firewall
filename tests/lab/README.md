@@ -6,9 +6,9 @@ surface across nine backends. Everything here uses only the Python 3.8+ standard
 except the optional `boto3` extra (used by the t5 client-capture tests).
 
 > **The security-relevant firewall-verification suite lives in its own isolated folder,
-> [`../firewall-tests/`](../firewall-tests/).** It is self-contained (its own vendored
+> [`../../research/firewall-tests/`](../../research/firewall-tests/).** It is self-contained (its own vendored
 > `s3lab.py`, pytest only) and does not depend on anything here. Use it to verify a firewall
-> implementation. This `lab/` folder is the research harness those findings came from.
+> implementation. This `lab/` folder is the exploratory harness those findings came from.
 
 ## Layout
 
@@ -25,7 +25,7 @@ except the optional `boto3` extra (used by the t5 client-capture tests).
 | `setup/` | `docker-compose.yml`, `setup_backends.sh`, backend config files |
 
 The findings these tests verify are documented, one re-test per finding, in
-[`../firewall-tests/retest-ceph-minio.md`](../firewall-tests/retest-ceph-minio.md).
+[`../../research/firewall-tests/retest-ceph-minio.md`](../../research/firewall-tests/retest-ceph-minio.md).
 
 ## Configure the target
 
@@ -48,7 +48,7 @@ python3 t6_nons3.py ceph-rgw minio
 python3 t8_catalog.py
 ```
 `t3`/`t5` are run the same way; see their module docstrings. The auth-strictness test (`t2_auth.py`) and its
-results now live in the security module `../firewall-tests/` (with its vendored harness); run it from there.
+results now live in the security module `../../research/firewall-tests/` (with its vendored harness); run it from there.
 
 ## Stand up the backends
 

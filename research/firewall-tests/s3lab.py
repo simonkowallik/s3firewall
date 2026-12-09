@@ -1,6 +1,6 @@
 """Minimal S3 lab harness: byte-exact raw requests with an independent SigV4 signer.
 
-VENDORED COPY. This file is a verbatim copy of research/lab/s3lab.py, kept here so the
+VENDORED COPY. This file is a verbatim copy of tests/lab/s3lab.py, kept here so the
 firewall-verification suite is fully self-contained and has no dependency on the
 exploratory lab (t1-t8). If you change one copy, mirror the change in the other.
 

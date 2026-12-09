@@ -1,9 +1,9 @@
 """T3: object key / path / addressing handling (Part 1) and XML/JSON body parsing (Part 2).
 
 Verifies claims in:
-  findings/01-addressing.md  sections 1.3, 1.4, 4, 6, 7
-  ../firewall-tests/findings/04-payloads.md    sections 2, 5, 6
-  ../firewall-tests/findings/07-attack-surface.md section 2.9 (FW-D rows)
+  ../../research/findings/01-addressing.md  sections 1.3, 1.4, 4, 6, 7
+  ../../research/firewall-tests/findings/04-payloads.md    sections 2, 5, 6
+  ../../research/firewall-tests/findings/07-attack-surface.md section 2.9 (FW-D rows)
 
 For each key case: PUT raw path, ListObjectsV2(encoding-type=url) to read stored key bytes, GET by raw path.
 For each XML case: use a tagging/versioning/delete/object-tagging vehicle, then read the applied result back.

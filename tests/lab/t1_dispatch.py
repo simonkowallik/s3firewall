@@ -1,4 +1,4 @@
-"""T1: operation dispatch / fall-through tests. Verifies findings/10 and the FW-D rows of ../firewall-tests/findings/07.
+"""T1: operation dispatch / fall-through tests. Verifies ../../research/findings/10 and the FW-D rows of ../../research/firewall-tests/findings/07.
 For each case: send one signed request, then observe the side effect (bucket deleted/created, object
 overwritten/deleted, which response document came back)."""
 import sys, json, random, string

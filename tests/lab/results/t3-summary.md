@@ -1,7 +1,7 @@
 # T3 — keys / paths / addressing + XML/JSON body parsing
 
-Area: `t3`. Module: `lab/t3_keys_xml.py` (writes `lab/results/t3.jsonl`, 9 backends × 48 cases = 432 rows).
-Harness: `lab/s3lab.py` (byte-exact raw requests, independent SigV4 signer; canonical URI = raw path).
+Area: `t3`. Module: `../t3_keys_xml.py` (writes `t3.jsonl`, 9 backends × 48 cases = 432 rows).
+Harness: `../s3lab.py` (byte-exact raw requests, independent SigV4 signer; canonical URI = raw path).
 Backends: ceph-rgw(7480, dbstore), minio(9000, 2025-10-15), silo(9010, pgsty 2026-12-07), garage(2.6.0),
 seaweedfs(4.57), rustfs(1.0.7), versitygw(1.12.0, posix), cloudserver(9.6.4, mem), s3proxy(4.3.0, filesystem).
 

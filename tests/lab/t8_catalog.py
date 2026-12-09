@@ -1,5 +1,5 @@
 """T8: send a minimal request for each of the 119 catalog operations to each backend and classify what the
-backend did; compare with catalog/backend_support.json (source reading)."""
+backend did; compare with ../../research/catalog/backend_support.json (source reading)."""
 import sys, json, random, string
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from s3lab import *

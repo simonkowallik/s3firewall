@@ -51,7 +51,7 @@ must not reach the backend just because no S3 rule matched it.
 - **A lab round then tested the backend claims against nine real servers** (section 2b): Ceph RGW 20.2.5,
   MinIO (last community release), SILO, Garage 2.6.0, SeaweedFS 4.57, RustFS 1.0.7, Versity 1.12.0,
   Scality CloudServer 9.6.4 and s3proxy 4.3.0, driven by a byte-exact raw-HTTP harness with an independent
-  SigV4 signer and by ten real client stacks. Harness and results are in `lab/`. This verified the core
+  SigV4 signer and by ten real client stacks. Harness and results are in `../tests/lab/`. This verified the core
   dispatch, auth-strictness, key/path, XML and payload-mode claims, refuted several, and found new issues.
   Where section 2b and a findings file disagree, **section 2b is the measured truth**; the findings files
   are left as first-round source analysis.
@@ -213,10 +213,10 @@ below the scanner's size limit.** Everything else needs scanning after upload pl
 
 ## 2b. Lab verification (9 backends, 2026-12-09)
 
-Tested with a byte-exact raw-HTTP harness (`lab/s3lab.py`, independent SigV4 signer) and ten real client
+Tested with a byte-exact raw-HTTP harness (`../tests/lab/s3lab.py`, independent SigV4 signer) and ten real client
 stacks. Backends: Ceph RGW 20.2.5 (dbstore), MinIO `RELEASE.2025-10-15`, SILO `2026-12-07`, Garage 2.6.0,
 SeaweedFS 4.57, RustFS 1.0.7, Versity 1.12.0, CloudServer 9.6.4, s3proxy 4.3.0. Scripts and raw results:
-`lab/` (`t1` dispatch, `t2` auth, `t3` keys/XML, `t5` payload/clients, `t6` non-S3, `t8` full catalog).
+`../tests/lab/` (`t1` dispatch, `t2` auth, `t3` keys/XML, `t5` payload/clients, `t6` non-S3, `t8` full catalog).
 Caveat: these are open-source backends and in some cases non-default lab setups (RGW dbstore is
 experimental); AWS, StorageGRID and ECS were not testable. Each "success" below was proven by a side
 effect (object read back and byte-compared, copy target vs source, tag/metadata via read-back), not by a
@@ -227,8 +227,8 @@ The Ceph RGW and MinIO findings are written up as reproducible **firewall re-tes
 firewall requirement, how to re-run); the CVE reproductions and weaknesses are in `firewall-tests/REPORT.md`.
 Most are automated in the isolated, self-contained suite `firewall-tests/` (`firewall-tests/test_firewall.py`),
 which runs in `enforce` mode against a firewall listener (a dangerous effect getting through = failure) or
-`observe` mode against a bare backend. The exploratory research harness (`lab/`, with its own `s3lab.py`,
-`t1`–`t8` and `lab/setup/`) reproduces the backends; `firewall-tests/` carries a vendored `s3lab.py` and
+`observe` mode against a bare backend. The exploratory research harness (`../tests/lab/`, with its own `s3lab.py`,
+`t1`–`t8` and `../tests/lab/setup/`) reproduces the backends; `firewall-tests/` carries a vendored `s3lab.py` and
 depends on none of it.
 
 ### 2b.1 Confirmed — the governing design facts
@@ -626,7 +626,7 @@ so the mode can be allowed. The requirement that remains in every mode: the fire
 
 ## 7. Lab tests — status
 
-The backend lab tests of the first list are **done** (section 2b, `lab/`). What remains needs hardware or
+The backend lab tests of the first list are **done** (section 2b, `../tests/lab/`). What remains needs hardware or
 systems not in this container:
 
 Still to do:
@@ -643,7 +643,7 @@ Still to do:
 
 Done (section 2b): dispatch/fall-through, parameter case/encoding, auth strictness and the signature-bypass shapes,
 key/path normalisation, XML parser differentials, payload modes and checksums, the non-S3 surface, and the
-real-client wire-format matrix, across nine open-source backends. The harness (`lab/s3lab.py`) is reusable
+real-client wire-format matrix, across nine open-source backends. The harness (`../tests/lab/s3lab.py`) is reusable
 for items 2–3 by adding the backend to its table. The Ceph/MinIO findings are captured as runnable firewall
 re-tests in `retest-ceph-minio.md` + the isolated `firewall-tests/` suite; point them at a firewall listener in `enforce`
 mode to verify an implementation.

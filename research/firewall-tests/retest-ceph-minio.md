@@ -9,7 +9,7 @@ Most cases are automated in [`test_firewall.py`](test_firewall.py) in this folde
 `enforce` mode against the firewall listener (a dangerous effect getting through = failure) or `observe`
 mode against a bare backend (findings reported as skips). See [`README.md`](README.md). The
 `pytest -k <name>` handles below select individual cases. Cases that need the signed-chunk machinery point
-at the exploratory `../lab/t*.py` script and case id instead. The CVE background for these findings is in
+at the exploratory `../../tests/lab/t*.py` script and case id instead. The CVE background for these findings is in
 [`REPORT.md`](REPORT.md).
 
 ## Systems under test
@@ -82,15 +82,15 @@ frozen build is what many sites run.
 
 | ID | Finding | Re-test |
 |---|---|---|
-| C1 | dbstore ranged GET returns wrong bytes silently (integrity) | `../lab/results/t5-summary.md` §X1 (`../lab/results/t5.jsonl`) — observe only; re-verify on RADOS |
-| C2 | `Expect: 100-continue` early-reject, then body executed as pipelined requests | `pytest -k expect_100_body_smuggling` (full: `../lab/t5_part2.py` P14) |
-| C3 | Final 0-byte chunk signature not verified | `../lab/t5_part2.py` P7b |
+| C1 | dbstore ranged GET returns wrong bytes silently (integrity) | `../../tests/lab/results/t5-summary.md` §X1 (`../../tests/lab/results/t5.jsonl`) — observe only; re-verify on RADOS |
+| C2 | `Expect: 100-continue` early-reject, then body executed as pipelined requests | `pytest -k expect_100_body_smuggling` (full: `../../tests/lab/t5_part2.py` P14) |
+| C3 | Final 0-byte chunk signature not verified | `../../tests/lab/t5_part2.py` P7b |
 | C4 | Credential `service` not enforced (`s3x`/`sts` accepted); region & scope-date lax | `pytest -k wrong_service_scope` (full: `t2_auth.py` A12) |
 | C5 | Future-dated presigned URL accepted (no not-yet-valid check) | `pytest -k future_dated_presign` |
 | C6 | Mixed auth carriers accepted (valid header + junk presign query) | `t2_auth.py` A6 |
-| C7 | XML parser: internal DTD entity expansion, DOCTYPE/UTF-16 honoured, first-wins dups | `pytest -k xml_internal_entity` (more: `../lab/t3_keys_xml.py` X2/X3/X10) |
+| C7 | XML parser: internal DTD entity expansion, DOCTYPE/UTF-16 honoured, first-wins dups | `pytest -k xml_internal_entity` (more: `../../tests/lab/t3_keys_xml.py` X2/X3/X10) |
 | C8 | Plain `Transfer-Encoding: chunked` without aws-chunked accepted | `pytest -k plain_te_chunked` |
-| C9 | Multi-range GET → first range only; `?partNumber` ignored (dbstore) | `../lab/t5_part2.py` P16/P17 |
+| C9 | Multi-range GET → first range only; `?partNumber` ignored (dbstore) | `../../tests/lab/t5_part2.py` P16/P17 |
 
 ### C1 — dbstore ranged-GET integrity bug (data plane) — observe only
 - **Observed:** a `206` for `Range: bytes=10-19` carried correct `Content-Range`/`Content-Length`
@@ -187,4 +187,4 @@ These are the governing design facts; both backends exhibit them, so the firewal
 Ceph RGW multiplexes Swift, the admin API, STS and IAM on the S3 port
 (`rgw_enable_apis=...`); MinIO exposes `/minio/admin/v3`, health and metrics. These are not S3
 operations and must be classified and blocked separately from S3 policy. Probes and results:
-[`../lab/t6_nons3.py`](../lab/t6_nons3.py), `../lab/results/t6.jsonl`.
+[`../../tests/lab/t6_nons3.py`](../../tests/lab/t6_nons3.py), `../../tests/lab/results/t6.jsonl`.

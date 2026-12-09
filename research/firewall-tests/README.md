@@ -7,7 +7,7 @@ firewall blocks each dangerous request, or point at a bare backend and character
 
 This folder is **self-contained**: it carries its own vendored copy of the harness
 (`s3lab.py`) and depends only on the Python standard library plus `pytest`. It does not
-import or run the exploratory lab scripts that remain in `../lab/` (t1, t3, t5, t6, t8).
+import or run the exploratory lab scripts that remain in `../../tests/lab/` (t1, t3, t5, t6, t8).
 
 ## Contents
 
@@ -50,7 +50,7 @@ suite fails every case by design — that failing list is the backlog the firewa
 
 Reports each finding as a skip (`REPRODUCED …` / `not reproduced …`), never a failure —
 useful to confirm a backend version is vulnerable before/after patching, or to re-verify a
-finding on a different build. Stand up loopback backends with `../lab/setup` if needed.
+finding on a different build. Stand up loopback backends with `../../tests/lab/setup` if needed.
 
 ```
 S3LAB_TARGET=127.0.0.1:9000:us-east-1 S3LAB_MODE=observe pytest   # e.g. a bare MinIO
@@ -63,9 +63,9 @@ the defaults in `s3lab.py`.
 ## Scope
 
 Transport/chunk-signing cases that need the signed-chunk machinery (final-chunk signature
-P7b; the full 119-request Expect/body-smuggling P14) are driven by `../lab/t5_part2.py`; a
+P7b; the full 119-request Expect/body-smuggling P14) are driven by `../../tests/lab/t5_part2.py`; a
 lightweight smuggling probe is included here. See `retest-ceph-minio.md` for the full
 per-finding catalogue and which script covers each.
 
-> Vendored harness: `s3lab.py` here is a copy of `../lab/s3lab.py`. Keep the two in sync if
+> Vendored harness: `s3lab.py` here is a copy of `../../tests/lab/s3lab.py`. Keep the two in sync if
 > you change either.

@@ -1,5 +1,5 @@
 __pycache__/
 *.pyc
-research/lab/run/
-research/lab/s3lab.config.json
+tests/lab/run/
+tests/lab/s3lab.config.json
 research/firewall-tests/s3lab.config.json

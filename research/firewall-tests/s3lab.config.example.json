@@ -10,7 +10,7 @@
     "admin": ["AKID-THE-FIREWALL-ACCEPTS", "SECRET-THE-FIREWALL-ACCEPTS"]
   },
 
-  "_observe_mode": "To CHARACTERIZE bare backends instead (findings reported as skips), set replace_backends=false and list the backends directly, then run: S3LAB_MODE=observe pytest. These match the loopback lab in ../lab/setup.",
+  "_observe_mode": "To CHARACTERIZE bare backends instead (findings reported as skips), set replace_backends=false and list the backends directly, then run: S3LAB_MODE=observe pytest. These match the loopback lab in ../../tests/lab/setup.",
   "_observe_backends_example": {
     "minio":    ["127.0.0.1", 9000, "us-east-1"],
     "ceph-rgw": ["127.0.0.1", 7480, "us-east-1"]
