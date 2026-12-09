@@ -5,11 +5,13 @@ Purpose: a reproducible record of the Ceph RGW and MinIO behaviours the lab veri
 every finding: the request, the effect observed on the bare backend, the resulting firewall
 requirement (the pass criterion), and how to re-test it.
 
-Most cases are automated in [`lab/test_firewall.py`](lab/test_firewall.py); run it in
-`enforce` mode against the firewall listener (a dangerous effect getting through = failure)
-or `observe` mode against a bare backend (findings reported as skips). See
-[`lab/README.md`](lab/README.md). Cases that need the signed-chunk machinery point at the
-`lab/t*.py` script and case id instead.
+Most cases are automated in the isolated suite
+[`firewall-tests/test_firewall.py`](firewall-tests/test_firewall.py); run `pytest` from the
+`firewall-tests/` folder in `enforce` mode against the firewall listener (a dangerous effect
+getting through = failure) or `observe` mode against a bare backend (findings reported as
+skips). See [`firewall-tests/README.md`](firewall-tests/README.md). The `pytest -k <name>`
+handles below select individual cases. Cases that need the signed-chunk machinery point at
+the exploratory `lab/t*.py` script and case id instead.
 
 ## Systems under test
 
@@ -32,8 +34,8 @@ frozen build is what many sites run.
 | M1 | Unsigned `x-amz-*` header honoured | CVE-2026-54330 | `pytest -k unsigned_amz_header` |
 | M2 | Presigned (host-only) PUT + unsigned `x-amz-copy-source` → server-side copy | CVE-2026-97731 | `pytest -k presigned_unsigned_copy_source` |
 | M3 | `STREAMING-UNSIGNED-PAYLOAD-TRAILER` + query `X-Amz-Credential`, no signature → write | CVE-2026-41145 | `pytest -k unsigned_trailer_query_credential` |
-| M4 | Wrong-secret unsigned-trailer write / snowball auto-extract | CVE-2025-31489 / CVE-2026-40344 | `t2_auth.py` A8/A9 — **not reproduced** on this build |
-| M5 | Credential scope laxity (scope-date ≠ `x-amz-date`; region ignored) | — | `t2_auth.py` A12 |
+| M4 | Wrong-secret unsigned-trailer write / snowball auto-extract | CVE-2025-31489 / CVE-2026-40344 | `lab/t2_auth.py` A8/A9 — **not reproduced** on this build |
+| M5 | Credential scope laxity (scope-date ≠ `x-amz-date`; region ignored) | — | `lab/t2_auth.py` A12 |
 
 ### M1 — unsigned `x-amz-*` header honoured (CVE-2026-54330)
 - **Request:** header-auth `PUT /bucket/obj` whose SignedHeaders omits `x-amz-meta-foo` and
@@ -81,15 +83,15 @@ frozen build is what many sites run.
 
 | ID | Finding | Re-test |
 |---|---|---|
-| C1 | dbstore ranged GET returns wrong bytes silently (integrity) | `results/t5-summary.md` §X1 (`results/t5.jsonl`) — observe only; re-verify on RADOS |
-| C2 | `Expect: 100-continue` early-reject, then body executed as pipelined requests | `pytest -k expect_100_body_smuggling` (full: `t5_part2.py` P14) |
-| C3 | Final 0-byte chunk signature not verified | `t5_part2.py` P7b |
-| C4 | Credential `service` not enforced (`s3x`/`sts` accepted); region & scope-date lax | `pytest -k wrong_service_scope` (full: `t2_auth.py` A12) |
+| C1 | dbstore ranged GET returns wrong bytes silently (integrity) | `lab/results/t5-summary.md` §X1 (`lab/results/t5.jsonl`) — observe only; re-verify on RADOS |
+| C2 | `Expect: 100-continue` early-reject, then body executed as pipelined requests | `pytest -k expect_100_body_smuggling` (full: `lab/t5_part2.py` P14) |
+| C3 | Final 0-byte chunk signature not verified | `lab/t5_part2.py` P7b |
+| C4 | Credential `service` not enforced (`s3x`/`sts` accepted); region & scope-date lax | `pytest -k wrong_service_scope` (full: `lab/t2_auth.py` A12) |
 | C5 | Future-dated presigned URL accepted (no not-yet-valid check) | `pytest -k future_dated_presign` |
-| C6 | Mixed auth carriers accepted (valid header + junk presign query) | `t2_auth.py` A6 |
-| C7 | XML parser: internal DTD entity expansion, DOCTYPE/UTF-16 honoured, first-wins dups | `pytest -k xml_internal_entity` (more: `t3_keys_xml.py` X2/X3/X10) |
+| C6 | Mixed auth carriers accepted (valid header + junk presign query) | `lab/t2_auth.py` A6 |
+| C7 | XML parser: internal DTD entity expansion, DOCTYPE/UTF-16 honoured, first-wins dups | `pytest -k xml_internal_entity` (more: `lab/t3_keys_xml.py` X2/X3/X10) |
 | C8 | Plain `Transfer-Encoding: chunked` without aws-chunked accepted | `pytest -k plain_te_chunked` |
-| C9 | Multi-range GET → first range only; `?partNumber` ignored (dbstore) | `t5_part2.py` P16/P17 |
+| C9 | Multi-range GET → first range only; `?partNumber` ignored (dbstore) | `lab/t5_part2.py` P16/P17 |
 
 ### C1 — dbstore ranged-GET integrity bug (data plane) — observe only
 - **Observed:** a `206` for `Range: bytes=10-19` carried correct `Content-Range`/`Content-Length`

@@ -1,9 +1,14 @@
-# S3 firewall lab & re-test harness
+# S3 lab — exploratory test harness
 
-A byte-exact raw-HTTP harness for S3-compatible backends, plus a pytest suite that
-re-tests the Ceph RGW and MinIO findings so you can **verify a firewall implementation**
-in any environment. Everything here uses only the Python 3.8+ standard library except the
-optional `pytest`/`boto3` extras.
+A byte-exact raw-HTTP harness for driving S3-compatible backends, with the exploratory
+matrices (t1–t8) that mapped out dispatch, auth, keys/XML, payload modes and the non-S3
+surface across nine backends. Everything here uses only the Python 3.8+ standard library
+except the optional `boto3` extra (used by the t5 client-capture tests).
+
+> **The security-relevant firewall-verification suite lives in its own isolated folder,
+> [`../firewall-tests/`](../firewall-tests/).** It is self-contained (its own vendored
+> `s3lab.py`, pytest only) and does not depend on anything here. Use it to verify a firewall
+> implementation. This `lab/` folder is the research harness those findings came from.
 
 ## Layout
 
@@ -11,7 +16,6 @@ optional `pytest`/`boto3` extras.
 |---|---|
 | `s3lab.py` | the harness: independent SigV4 signer, raw-socket request builder (`req`, `raw`, `presign_query`, `sign_headers`, `aws_chunked_unsigned`), backend table and credentials |
 | `s3lab.config.example.json` | copy to `s3lab.config.json` to retarget backends/credentials |
-| `test_firewall.py` + `conftest.py` | **the firewall-verification suite** (pytest) |
 | `t1_dispatch.py` | operation dispatch / fall-through (unknown sub-resource → destructive op) |
 | `t2_auth.py` | auth strictness: unsigned headers, presign abuses, SigV2, scope checks (the MinIO CVEs live here) |
 | `t3_keys_xml.py` | key normalisation and XML-parser differentials (Ceph entity expansion) |
@@ -34,26 +38,7 @@ Precedence: built-in defaults < `s3lab.config.json` < environment variables.
   export S3LAB_TARGET=fw.example.com:443:us-east-1     # becomes backend "target"
   export S3LAB_ADMIN=AKID:secret                        # creds the firewall/backend accepts
   ```
-  When a backend named `target` exists, the pytest suite sends **every** case to it.
-
-## Run the firewall-verification suite
-
-```
-pip install -r requirements.txt
-```
-
-- **Characterize a bare backend** (no firewall) — findings print as skips, never failures:
-  ```
-  S3LAB_MODE=observe pytest -rs
-  ```
-- **Verify the firewall** — point `target` at the firewall and assert it blocks each
-  dangerous request (a side effect getting through = test failure):
-  ```
-  S3LAB_TARGET=fw.example.com:443:us-east-1 S3LAB_MODE=enforce pytest
-  ```
-
-`enforce` is the default. With nothing in front, enforce **fails every case by design** —
-that failing list is exactly the backlog the firewall must clear.
+  The scripted tests below read this table, so overriding it retargets them too.
 
 ## Run the scripted tests (full matrices)
 

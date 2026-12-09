@@ -1,0 +1,4 @@
+# The firewall-verification suite is pure standard library plus pytest.
+# (The vendored s3lab.py imports boto3 only lazily inside its unused boto() helper,
+#  so no third-party package other than pytest is needed to run these tests.)
+pytest>=7.0

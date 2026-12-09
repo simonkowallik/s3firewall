@@ -223,9 +223,11 @@ status code alone.
 
 The Ceph RGW and MinIO findings are written up as reproducible **firewall re-tests** in
 [`retest-ceph-minio.md`](retest-ceph-minio.md) (request, observed effect, firewall requirement, how to re-run).
-Most are automated in `lab/test_firewall.py`, which runs in `enforce` mode against a firewall listener (a
-dangerous effect getting through = failure) or `observe` mode against a bare backend. The harness is portable
-(`lab/README.md`, `lab/s3lab.config.example.json`) and the backends are reproducible via `lab/setup/`.
+Most are automated in the isolated, self-contained suite `firewall-tests/` (`firewall-tests/test_firewall.py`),
+which runs in `enforce` mode against a firewall listener (a dangerous effect getting through = failure) or
+`observe` mode against a bare backend. The exploratory research harness (`lab/`, with its own `s3lab.py`,
+`t1`–`t8` and `lab/setup/`) reproduces the backends; `firewall-tests/` carries a vendored `s3lab.py` and
+depends on none of it.
 
 ### 2b.1 Confirmed — the governing design facts
 
@@ -674,5 +676,5 @@ Done (section 2b): dispatch/fall-through, parameter case/encoding, auth strictne
 key/path normalisation, XML parser differentials, payload modes and checksums, the non-S3 surface, and the
 real-client wire-format matrix, across nine open-source backends. The harness (`lab/s3lab.py`) is reusable
 for items 2–3 by adding the backend to its table. The Ceph/MinIO findings are captured as runnable firewall
-re-tests in `retest-ceph-minio.md` + `lab/test_firewall.py`; point them at a firewall listener in `enforce`
+re-tests in `retest-ceph-minio.md` + the isolated `firewall-tests/` suite; point them at a firewall listener in `enforce`
 mode to verify an implementation.
