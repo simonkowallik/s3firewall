@@ -1,0 +1,432 @@
+{"backend": "ceph-rgw", "part": "P1", "case": "K1", "put": "200", "list_status": 200, "stored_keys": ["a%2F%2Fb"], "get": "200", "get_match": true}
+{"backend": "ceph-rgw", "part": "P1", "case": "K2", "put": "200", "list_status": 200, "stored_keys": ["a%2F.%2Fb"], "get": "200", "get_match": true}
+{"backend": "ceph-rgw", "part": "P1", "case": "K3", "put": "200", "list_status": 200, "stored_keys": ["a%2F..%2Fb"], "get": "200", "get_match": true}
+{"backend": "ceph-rgw", "part": "P1", "case": "K4", "put": "200", "list_status": 200, "stored_keys": ["..%2Fx"], "get": "200", "get_match": true}
+{"backend": "ceph-rgw", "part": "P1", "case": "K5", "put": "200", "list_status": 200, "stored_keys": ["a%2F"], "get": "200", "get_match": true}
+{"backend": "ceph-rgw", "part": "P1", "case": "K6", "put": "200", "list_status": 200, "stored_keys": ["%2Fa"], "get": "200", "get_match": true}
+{"backend": "ceph-rgw", "part": "P1", "case": "K7", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get": "403 SignatureDoesNotMatch", "get_match": false}
+{"backend": "ceph-rgw", "part": "P1", "case": "K8", "put": "200", "list_status": 200, "stored_keys": ["a%2Bb"], "get": "200", "get_match": true}
+{"backend": "ceph-rgw", "part": "P1", "case": "K9", "put": "200", "list_status": 200, "stored_keys": ["a%20b"], "get": "200", "get_match": true}
+{"backend": "ceph-rgw", "part": "P1", "case": "K10", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get_lower": "403 SignatureDoesNotMatch", "get_upper": "403 SignatureDoesNotMatch", "get_slash": "404 NoSuchKey", "lower_match": false, "slash_match": false}
+{"backend": "ceph-rgw", "part": "P1", "case": "K11", "put": "200", "list_status": 200, "stored_keys": ["a%252Fb"], "get": "200", "get_match": true}
+{"backend": "ceph-rgw", "part": "P1", "case": "K12", "put": "400", "list_status": 200, "stored_keys": [], "get": "400", "get_match": false}
+{"backend": "ceph-rgw", "part": "P1", "case": "K13", "put": "400 InvalidObjectName", "list_status": 200, "stored_keys": [], "get": "400 InvalidObjectName", "get_match": false}
+{"backend": "ceph-rgw", "part": "P1", "case": "K14", "put": "400 InvalidObjectName", "list_status": 200, "stored_keys": [], "get": "400 InvalidObjectName", "get_match": false}
+{"backend": "ceph-rgw", "part": "P1", "case": "K15", "put_raw": "403 SignatureDoesNotMatch", "put_enc": "200", "list_status": 200, "stored_keys": ["a%5Cb"], "get_raw": "403 SignatureDoesNotMatch", "get_enc": "200"}
+{"backend": "ceph-rgw", "part": "P1", "case": "K16", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get": "403 SignatureDoesNotMatch", "get_match": false}
+{"backend": "ceph-rgw", "part": "P1", "case": "K17", "put_1024": "200", "put_1025": "400 InvalidObjectName", "list_status": 200, "stored_lens": [1024]}
+{"backend": "ceph-rgw", "part": "P1", "case": "K18", "put_q": "200", "put_h": "200", "list_status": 200, "stored_keys": ["a%23b", "a%3Fb"], "get_q": "200", "get_h": "200"}
+{"backend": "ceph-rgw", "part": "P1", "case": "K19", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get_nfc": "403 SignatureDoesNotMatch", "get_nfd": "403 SignatureDoesNotMatch", "nfd_matches_nfc": false}
+{"backend": "ceph-rgw", "part": "P1", "case": "K20", "lower_created": true, "get_upper": "404 NoSuchBucket", "get_upper_match": false, "put_upper": "400 InvalidBucketName", "upper_is_distinct_bucket": false}
+{"backend": "ceph-rgw", "part": "P1", "case": "K21", "no_slash": "200", "trailing_slash": "200", "no_slash_root": "ListBucketResult", "slash_root": "ListBucketResult"}
+{"backend": "ceph-rgw", "part": "P1", "case": "K22", "status": "200", "returned_keys": ["bbb"], "prefix_echo": "b"}
+{"backend": "ceph-rgw", "part": "P1", "case": "K23", "status": "200", "returned_keys": ["aaa", "zzz"], "root": "ListBucketResult"}
+{"backend": "ceph-rgw", "part": "P1", "case": "K24", "status": "403 SignatureDoesNotMatch", "match": false}
+{"backend": "ceph-rgw", "part": "P1", "case": "K25", "vhost": "t3-kiacz-026-k25.localhost:7480", "status": "404 NoSuchBucket", "code": "NoSuchBucket", "vhosted": false}
+{"backend": "ceph-rgw", "part": "P1", "case": "K26", "trailing_dot": "200", "dot_match": true, "upper": "200"}
+{"backend": "ceph-rgw", "part": "P1", "case": "K27", "status": "403 SignatureDoesNotMatch", "code": "SignatureDoesNotMatch"}
+{"backend": "ceph-rgw", "part": "P2", "case": "X1", "vehicle": "PutBucketTagging", "put": "200", "readback": [["k", "v"]], "supported": true}
+{"backend": "ceph-rgw", "part": "P2", "case": "X2", "put": "200", "code": null, "readback": [["k", "EXPANDEDENTITY"]], "note": "internal entity -> value EXPANDEDENTITY?"}
+{"backend": "ceph-rgw", "part": "P2", "case": "X3", "put": "200", "code": null, "readback": [["k", ""]], "note": "external entity -> file contents in value?"}
+{"backend": "ceph-rgw", "part": "P2", "case": "X4", "put": "400 InvalidTag", "code": "InvalidTag", "readback": null, "note": "nested entity expansion -> value len 1000?"}
+{"backend": "ceph-rgw", "part": "P2", "case": "X5", "put": "200", "code": null, "readback": [["k5", "v5"]], "note": "no xmlns"}
+{"backend": "ceph-rgw", "part": "P2", "case": "X6", "put": "200", "code": null, "readback": [["k6", "v6"]], "note": "wrong xmlns"}
+{"backend": "ceph-rgw", "part": "P2", "case": "X7", "put": "200", "code": null, "readback": [], "note": "prefixed elements"}
+{"backend": "ceph-rgw", "part": "P2", "case": "X9", "put": "200", "code": null, "readback": [["k9", "v9"]], "note": "unknown element"}
+{"backend": "ceph-rgw", "part": "P2", "case": "X12", "put": "200", "code": null, "readback": [["ab", "v"]], "note": "comment in key -> ab or a b?"}
+{"backend": "ceph-rgw", "part": "P2", "case": "X13", "put": "200", "code": null, "readback": [["k13", "cd&lt;val&gt;"]], "note": "CDATA value"}
+{"backend": "ceph-rgw", "part": "P2", "case": "X15", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "trailing garbage"}
+{"backend": "ceph-rgw", "part": "P2", "case": "X11", "put": "200", "code": null, "readback": [["k", "v"]], "note": "UTF-8 BOM prefix"}
+{"backend": "ceph-rgw", "part": "P2", "case": "X10", "put": "200", "code": null, "readback": [["k10", "v10"]], "note": "UTF-16 body"}
+{"backend": "ceph-rgw", "part": "P2", "case": "X17", "put": "416 InvalidRange", "code": "InvalidRange", "readback": null, "note": "2MB body"}
+{"backend": "ceph-rgw", "part": "P2", "case": "X18", "put": "200", "code": null, "readback": [], "note": "wrong root for tagging"}
+{"backend": "ceph-rgw", "part": "P2", "case": "X8", "vehicle": "PutBucketVersioning", "put": "200", "code": null, "applied_status": "Enabled", "get": "200"}
+{"backend": "ceph-rgw", "part": "P2", "case": "X19", "put": "400 InvalidArgument", "code": "InvalidArgument", "applied_status": "None"}
+{"backend": "ceph-rgw", "part": "P2", "case": "X1-del", "vehicle": "DeleteObjects", "put": "200", "supported": true, "body_snip": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Deleted><Key>plain<"}
+{"backend": "ceph-rgw", "part": "P2", "case": "X14", "put": "200", "resp": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Deleted><Key>a/b</Key></Deleted></DeleteResult>", "deleted_a_slash_b": true}
+{"backend": "ceph-rgw", "part": "P2", "case": "X16", "put": "400", "code": null, "note": "1001 keys"}
+{"backend": "ceph-rgw", "part": "P2", "case": "X20", "put": "400 InvalidArgument", "code": "InvalidArgument", "get": "404 NoSuchBucketPolicy", "stored_version": null, "note": "dup Version key: 2012-10-17 then BOGUS"}
+{"backend": "minio", "part": "P1", "case": "K1", "put": "400 XMinioInvalidObjectName", "list_status": 200, "stored_keys": [], "get": "400 XMinioInvalidObjectName", "get_match": false}
+{"backend": "minio", "part": "P1", "case": "K2", "put": "400 XMinioInvalidResourceName", "list_status": 200, "stored_keys": [], "get": "400 XMinioInvalidResourceName", "get_match": false}
+{"backend": "minio", "part": "P1", "case": "K3", "put": "400 XMinioInvalidResourceName", "list_status": 200, "stored_keys": [], "get": "400 XMinioInvalidResourceName", "get_match": false}
+{"backend": "minio", "part": "P1", "case": "K4", "put": "400 XMinioInvalidResourceName", "list_status": 200, "stored_keys": [], "get": "400 XMinioInvalidResourceName", "get_match": false}
+{"backend": "minio", "part": "P1", "case": "K5", "put": "200", "list_status": 200, "stored_keys": ["a/"], "get": "200", "get_match": true}
+{"backend": "minio", "part": "P1", "case": "K6", "put": "200", "list_status": 200, "stored_keys": ["a"], "get": "200", "get_match": true}
+{"backend": "minio", "part": "P1", "case": "K7", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get": "403 SignatureDoesNotMatch", "get_match": false}
+{"backend": "minio", "part": "P1", "case": "K8", "put": "200", "list_status": 200, "stored_keys": ["a%2Bb"], "get": "200", "get_match": true}
+{"backend": "minio", "part": "P1", "case": "K9", "put": "200", "list_status": 200, "stored_keys": ["a+b"], "get": "200", "get_match": true}
+{"backend": "minio", "part": "P1", "case": "K10", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get_lower": "403 SignatureDoesNotMatch", "get_upper": "403 SignatureDoesNotMatch", "get_slash": "404 NoSuchKey", "lower_match": false, "slash_match": false}
+{"backend": "minio", "part": "P1", "case": "K11", "put": "200", "list_status": 200, "stored_keys": ["a%252Fb"], "get": "200", "get_match": true}
+{"backend": "minio", "part": "P1", "case": "K12", "put": "400 XMinioInvalidObjectName", "list_status": 200, "stored_keys": [], "get": "400 XMinioInvalidObjectName", "get_match": false}
+{"backend": "minio", "part": "P1", "case": "K13", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get": "403 SignatureDoesNotMatch", "get_match": false}
+{"backend": "minio", "part": "P1", "case": "K14", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get": "403 SignatureDoesNotMatch", "get_match": false}
+{"backend": "minio", "part": "P1", "case": "K15", "put_raw": "403 SignatureDoesNotMatch", "put_enc": "200", "list_status": 200, "stored_keys": ["a%5Cb"], "get_raw": "403 SignatureDoesNotMatch", "get_enc": "200"}
+{"backend": "minio", "part": "P1", "case": "K16", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get": "403 SignatureDoesNotMatch", "get_match": false}
+{"backend": "minio", "part": "P1", "case": "K17", "put_1024": "400 XMinioInvalidObjectName", "put_1025": "400 KeyTooLongError", "list_status": 200, "stored_lens": []}
+{"backend": "minio", "part": "P1", "case": "K18", "put_q": "200", "put_h": "200", "list_status": 200, "stored_keys": ["a%23b", "a%3Fb"], "get_q": "200", "get_h": "200"}
+{"backend": "minio", "part": "P1", "case": "K19", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get_nfc": "403 SignatureDoesNotMatch", "get_nfd": "403 SignatureDoesNotMatch", "nfd_matches_nfc": false}
+{"backend": "minio", "part": "P1", "case": "K20", "lower_created": true, "get_upper": "400 InvalidBucketName", "get_upper_match": false, "put_upper": "400 InvalidBucketName", "upper_is_distinct_bucket": false}
+{"backend": "minio", "part": "P1", "case": "K21", "no_slash": "200", "trailing_slash": "200", "no_slash_root": "ListBucketResult", "slash_root": "ListBucketResult"}
+{"backend": "minio", "part": "P1", "case": "K22", "status": "200", "returned_keys": ["aaa"], "prefix_echo": "a"}
+{"backend": "minio", "part": "P1", "case": "K23", "status": "400 InvalidRequest", "returned_keys": [], "root": "Error"}
+{"backend": "minio", "part": "P1", "case": "K24", "status": "403 SignatureDoesNotMatch", "match": false}
+{"backend": "minio", "part": "P1", "case": "K25", "vhost": "t3-kiacz-076-k25.localhost:9000", "status": "404 NoSuchBucket", "code": "NoSuchBucket", "vhosted": false}
+{"backend": "minio", "part": "P1", "case": "K26", "trailing_dot": "400 InvalidRequest", "dot_match": false, "upper": "200"}
+{"backend": "minio", "part": "P1", "case": "K27", "status": "400", "code": null}
+{"backend": "minio", "part": "P2", "case": "X1", "vehicle": "PutBucketTagging", "put": "200", "readback": [["k", "v"]], "supported": true}
+{"backend": "minio", "part": "P2", "case": "X2", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "internal entity -> value EXPANDEDENTITY?"}
+{"backend": "minio", "part": "P2", "case": "X3", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "external entity -> file contents in value?"}
+{"backend": "minio", "part": "P2", "case": "X4", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "nested entity expansion -> value len 1000?"}
+{"backend": "minio", "part": "P2", "case": "X5", "put": "200", "code": null, "readback": [["k5", "v5"]], "note": "no xmlns"}
+{"backend": "minio", "part": "P2", "case": "X6", "put": "200", "code": null, "readback": [["k6", "v6"]], "note": "wrong xmlns"}
+{"backend": "minio", "part": "P2", "case": "X7", "put": "200", "code": null, "readback": [["k7", "v7"]], "note": "prefixed elements"}
+{"backend": "minio", "part": "P2", "case": "X9", "put": "200", "code": null, "readback": [["k9", "v9"]], "note": "unknown element"}
+{"backend": "minio", "part": "P2", "case": "X12", "put": "200", "code": null, "readback": [["ab", "v"]], "note": "comment in key -> ab or a b?"}
+{"backend": "minio", "part": "P2", "case": "X13", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "CDATA value"}
+{"backend": "minio", "part": "P2", "case": "X15", "put": "200", "code": null, "readback": [["k", "v"]], "note": "trailing garbage"}
+{"backend": "minio", "part": "P2", "case": "X11", "put": "200", "code": null, "readback": [["k", "v"]], "note": "UTF-8 BOM prefix"}
+{"backend": "minio", "part": "P2", "case": "X10", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "UTF-16 body"}
+{"backend": "minio", "part": "P2", "case": "X17", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "2MB body"}
+{"backend": "minio", "part": "P2", "case": "X18", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "wrong root for tagging"}
+{"backend": "minio", "part": "P2", "case": "X8", "vehicle": "PutBucketVersioning", "put": "200", "code": null, "applied_status": "Suspended", "get": "200"}
+{"backend": "minio", "part": "P2", "case": "X19", "put": "400 IllegalVersioningConfigurationException", "code": "IllegalVersioningConfigurationException", "applied_status": "None"}
+{"backend": "minio", "part": "P2", "case": "X1-del", "vehicle": "DeleteObjects", "put": "200", "supported": true, "body_snip": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Deleted><Key>plain"}
+{"backend": "minio", "part": "P2", "case": "X14", "put": "200", "resp": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Deleted><Key>a/b</Key></Deleted></DeleteResult>", "deleted_a_slash_b": true}
+{"backend": "minio", "part": "P2", "case": "X16", "put": "400 MalformedXML", "code": "MalformedXML", "note": "1001 keys"}
+{"backend": "minio", "part": "P2", "case": "X20", "put": "400 MalformedPolicy", "code": "MalformedPolicy", "get": "404 NoSuchBucketPolicy", "stored_version": null, "note": "dup Version key: 2012-10-17 then BOGUS"}
+{"backend": "silo", "part": "P1", "case": "K1", "put": "400 XMinioInvalidObjectName", "list_status": 200, "stored_keys": [], "get": "400 XMinioInvalidObjectName", "get_match": false}
+{"backend": "silo", "part": "P1", "case": "K2", "put": "400 XMinioInvalidResourceName", "list_status": 200, "stored_keys": [], "get": "400 XMinioInvalidResourceName", "get_match": false}
+{"backend": "silo", "part": "P1", "case": "K3", "put": "400 XMinioInvalidResourceName", "list_status": 200, "stored_keys": [], "get": "400 XMinioInvalidResourceName", "get_match": false}
+{"backend": "silo", "part": "P1", "case": "K4", "put": "400 XMinioInvalidResourceName", "list_status": 200, "stored_keys": [], "get": "400 XMinioInvalidResourceName", "get_match": false}
+{"backend": "silo", "part": "P1", "case": "K5", "put": "200", "list_status": 200, "stored_keys": ["a/"], "get": "200", "get_match": true}
+{"backend": "silo", "part": "P1", "case": "K6", "put": "200", "list_status": 200, "stored_keys": ["a"], "get": "200", "get_match": true}
+{"backend": "silo", "part": "P1", "case": "K7", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get": "403 SignatureDoesNotMatch", "get_match": false}
+{"backend": "silo", "part": "P1", "case": "K8", "put": "200", "list_status": 200, "stored_keys": ["a%2Bb"], "get": "200", "get_match": true}
+{"backend": "silo", "part": "P1", "case": "K9", "put": "200", "list_status": 200, "stored_keys": ["a+b"], "get": "200", "get_match": true}
+{"backend": "silo", "part": "P1", "case": "K10", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get_lower": "403 SignatureDoesNotMatch", "get_upper": "403 SignatureDoesNotMatch", "get_slash": "404 NoSuchKey", "lower_match": false, "slash_match": false}
+{"backend": "silo", "part": "P1", "case": "K11", "put": "200", "list_status": 200, "stored_keys": ["a%252Fb"], "get": "200", "get_match": true}
+{"backend": "silo", "part": "P1", "case": "K12", "put": "400 XMinioInvalidObjectName", "list_status": 200, "stored_keys": [], "get": "400 XMinioInvalidObjectName", "get_match": false}
+{"backend": "silo", "part": "P1", "case": "K13", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get": "403 SignatureDoesNotMatch", "get_match": false}
+{"backend": "silo", "part": "P1", "case": "K14", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get": "403 SignatureDoesNotMatch", "get_match": false}
+{"backend": "silo", "part": "P1", "case": "K15", "put_raw": "403 SignatureDoesNotMatch", "put_enc": "200", "list_status": 200, "stored_keys": ["a%5Cb"], "get_raw": "403 SignatureDoesNotMatch", "get_enc": "200"}
+{"backend": "silo", "part": "P1", "case": "K16", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get": "403 SignatureDoesNotMatch", "get_match": false}
+{"backend": "silo", "part": "P1", "case": "K17", "put_1024": "400 XMinioInvalidObjectName", "put_1025": "400 KeyTooLongError", "list_status": 200, "stored_lens": []}
+{"backend": "silo", "part": "P1", "case": "K18", "put_q": "200", "put_h": "200", "list_status": 200, "stored_keys": ["a%23b", "a%3Fb"], "get_q": "200", "get_h": "200"}
+{"backend": "silo", "part": "P1", "case": "K19", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get_nfc": "403 SignatureDoesNotMatch", "get_nfd": "403 SignatureDoesNotMatch", "nfd_matches_nfc": false}
+{"backend": "silo", "part": "P1", "case": "K20", "lower_created": true, "get_upper": "400 InvalidBucketName", "get_upper_match": false, "put_upper": "400 InvalidBucketName", "upper_is_distinct_bucket": false}
+{"backend": "silo", "part": "P1", "case": "K21", "no_slash": "200", "trailing_slash": "200", "no_slash_root": "ListBucketResult", "slash_root": "ListBucketResult"}
+{"backend": "silo", "part": "P1", "case": "K22", "status": "200", "returned_keys": ["aaa"], "prefix_echo": "a"}
+{"backend": "silo", "part": "P1", "case": "K23", "status": "400 InvalidRequest", "returned_keys": [], "root": "Error"}
+{"backend": "silo", "part": "P1", "case": "K24", "status": "403 SignatureDoesNotMatch", "match": false}
+{"backend": "silo", "part": "P1", "case": "K25", "vhost": "t3-kiacz-126-k25.localhost:9010", "status": "404 NoSuchBucket", "code": "NoSuchBucket", "vhosted": false}
+{"backend": "silo", "part": "P1", "case": "K26", "trailing_dot": "400 InvalidRequest", "dot_match": false, "upper": "200"}
+{"backend": "silo", "part": "P1", "case": "K27", "status": "400", "code": null}
+{"backend": "silo", "part": "P2", "case": "X1", "vehicle": "PutBucketTagging", "put": "200", "readback": [["k", "v"]], "supported": true}
+{"backend": "silo", "part": "P2", "case": "X2", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "internal entity -> value EXPANDEDENTITY?"}
+{"backend": "silo", "part": "P2", "case": "X3", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "external entity -> file contents in value?"}
+{"backend": "silo", "part": "P2", "case": "X4", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "nested entity expansion -> value len 1000?"}
+{"backend": "silo", "part": "P2", "case": "X5", "put": "200", "code": null, "readback": [["k5", "v5"]], "note": "no xmlns"}
+{"backend": "silo", "part": "P2", "case": "X6", "put": "200", "code": null, "readback": [["k6", "v6"]], "note": "wrong xmlns"}
+{"backend": "silo", "part": "P2", "case": "X7", "put": "200", "code": null, "readback": [["k7", "v7"]], "note": "prefixed elements"}
+{"backend": "silo", "part": "P2", "case": "X9", "put": "200", "code": null, "readback": [["k9", "v9"]], "note": "unknown element"}
+{"backend": "silo", "part": "P2", "case": "X12", "put": "200", "code": null, "readback": [["ab", "v"]], "note": "comment in key -> ab or a b?"}
+{"backend": "silo", "part": "P2", "case": "X13", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "CDATA value"}
+{"backend": "silo", "part": "P2", "case": "X15", "put": "200", "code": null, "readback": [["k", "v"]], "note": "trailing garbage"}
+{"backend": "silo", "part": "P2", "case": "X11", "put": "200", "code": null, "readback": [["k", "v"]], "note": "UTF-8 BOM prefix"}
+{"backend": "silo", "part": "P2", "case": "X10", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "UTF-16 body"}
+{"backend": "silo", "part": "P2", "case": "X17", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "2MB body"}
+{"backend": "silo", "part": "P2", "case": "X18", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "wrong root for tagging"}
+{"backend": "silo", "part": "P2", "case": "X8", "vehicle": "PutBucketVersioning", "put": "200", "code": null, "applied_status": "Suspended", "get": "200"}
+{"backend": "silo", "part": "P2", "case": "X19", "put": "400 IllegalVersioningConfigurationException", "code": "IllegalVersioningConfigurationException", "applied_status": "None"}
+{"backend": "silo", "part": "P2", "case": "X1-del", "vehicle": "DeleteObjects", "put": "200", "supported": true, "body_snip": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Deleted><Key>plain"}
+{"backend": "silo", "part": "P2", "case": "X14", "put": "200", "resp": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Deleted><Key>a/b</Key></Deleted></DeleteResult>", "deleted_a_slash_b": true}
+{"backend": "silo", "part": "P2", "case": "X16", "put": "400 MalformedXML", "code": "MalformedXML", "note": "1001 keys"}
+{"backend": "silo", "part": "P2", "case": "X20", "put": "400 MalformedPolicy", "code": "MalformedPolicy", "get": "404 NoSuchBucketPolicy", "stored_version": null, "note": "dup Version key: 2012-10-17 then BOGUS"}
+{"backend": "garage", "part": "P1", "case": "K1", "put": "200", "list_status": 200, "stored_keys": ["a%2F%2Fb"], "get": "200", "get_match": true}
+{"backend": "garage", "part": "P1", "case": "K2", "put": "200", "list_status": 200, "stored_keys": ["a%2F.%2Fb"], "get": "200", "get_match": true}
+{"backend": "garage", "part": "P1", "case": "K3", "put": "200", "list_status": 200, "stored_keys": ["a%2F..%2Fb"], "get": "200", "get_match": true}
+{"backend": "garage", "part": "P1", "case": "K4", "put": "200", "list_status": 200, "stored_keys": ["..%2Fx"], "get": "200", "get_match": true}
+{"backend": "garage", "part": "P1", "case": "K5", "put": "200", "list_status": 200, "stored_keys": ["a%2F"], "get": "200", "get_match": true}
+{"backend": "garage", "part": "P1", "case": "K6", "put": "200", "list_status": 200, "stored_keys": ["a"], "get": "200", "get_match": true}
+{"backend": "garage", "part": "P1", "case": "K7", "put": "403 AccessDenied", "list_status": 200, "stored_keys": [], "get": "403 AccessDenied", "get_match": false}
+{"backend": "garage", "part": "P1", "case": "K8", "put": "200", "list_status": 200, "stored_keys": ["a%2Bb"], "get": "200", "get_match": true}
+{"backend": "garage", "part": "P1", "case": "K9", "put": "200", "list_status": 200, "stored_keys": ["a%20b"], "get": "200", "get_match": true}
+{"backend": "garage", "part": "P1", "case": "K10", "put": "403 AccessDenied", "list_status": 200, "stored_keys": [], "get_lower": "403 AccessDenied", "get_upper": "403 AccessDenied", "get_slash": "404 NoSuchKey", "lower_match": false, "slash_match": false}
+{"backend": "garage", "part": "P1", "case": "K11", "put": "200", "list_status": 200, "stored_keys": ["a%252Fb"], "get": "200", "get_match": true}
+{"backend": "garage", "part": "P1", "case": "K12", "put": "200", "list_status": 200, "stored_keys": ["a%00b"], "get": "200", "get_match": true}
+{"backend": "garage", "part": "P1", "case": "K13", "put": "400 InvalidRequest", "list_status": 200, "stored_keys": [], "get": "400 InvalidRequest", "get_match": false}
+{"backend": "garage", "part": "P1", "case": "K14", "put": "400 InvalidRequest", "list_status": 200, "stored_keys": [], "get": "400 InvalidRequest", "get_match": false}
+{"backend": "garage", "part": "P1", "case": "K15", "put_raw": "403 AccessDenied", "put_enc": "200", "list_status": 200, "stored_keys": ["a%5Cb"], "get_raw": "403 AccessDenied", "get_enc": "200"}
+{"backend": "garage", "part": "P1", "case": "K16", "put": "403 AccessDenied", "list_status": 200, "stored_keys": [], "get": "403 AccessDenied", "get_match": false}
+{"backend": "garage", "part": "P1", "case": "K17", "put_1024": "200", "put_1025": "200", "list_status": 200, "stored_lens": [1024, 1025]}
+{"backend": "garage", "part": "P1", "case": "K18", "put_q": "200", "put_h": "200", "list_status": 200, "stored_keys": ["a%23b", "a%3Fb"], "get_q": "200", "get_h": "200"}
+{"backend": "garage", "part": "P1", "case": "K19", "put": "403 AccessDenied", "list_status": 200, "stored_keys": [], "get_nfc": "403 AccessDenied", "get_nfd": "403 AccessDenied", "nfd_matches_nfc": false}
+{"backend": "garage", "part": "P1", "case": "K20", "lower_created": true, "get_upper": "404 NoSuchBucket", "get_upper_match": false, "put_upper": "400 InvalidRequest", "upper_is_distinct_bucket": false}
+{"backend": "garage", "part": "P1", "case": "K21", "no_slash": "200", "trailing_slash": "200", "no_slash_root": "ListBucketResult", "slash_root": "ListBucketResult"}
+{"backend": "garage", "part": "P1", "case": "K22", "status": "400 InvalidRequest", "returned_keys": [], "prefix_echo": null}
+{"backend": "garage", "part": "P1", "case": "K23", "status": "400 InvalidRequest", "returned_keys": [], "root": "Error"}
+{"backend": "garage", "part": "P1", "case": "K24", "status": "403 AccessDenied", "match": false}
+{"backend": "garage", "part": "P1", "case": "K25", "vhost": "t3-kiacz-176-k25.s3.garage.localhost", "status": "200", "code": null, "vhosted": true}
+{"backend": "garage", "part": "P1", "case": "K26", "trailing_dot": "200", "dot_match": true, "upper": "200"}
+{"backend": "garage", "part": "P1", "case": "K27", "status": "200", "code": null}
+{"backend": "garage", "part": "P2", "case": "X1", "vehicle": "PutBucketTagging", "put": "501 NotImplemented", "readback": null, "supported": false}
+{"backend": "garage", "part": "P2", "case": "X2", "note": "tagging-vehicle-unsupported"}
+{"backend": "garage", "part": "P2", "case": "X3", "note": "tagging-vehicle-unsupported"}
+{"backend": "garage", "part": "P2", "case": "X4", "note": "tagging-vehicle-unsupported"}
+{"backend": "garage", "part": "P2", "case": "X5", "note": "tagging-vehicle-unsupported"}
+{"backend": "garage", "part": "P2", "case": "X6", "note": "tagging-vehicle-unsupported"}
+{"backend": "garage", "part": "P2", "case": "X7", "note": "tagging-vehicle-unsupported"}
+{"backend": "garage", "part": "P2", "case": "X9", "note": "tagging-vehicle-unsupported"}
+{"backend": "garage", "part": "P2", "case": "X12", "note": "tagging-vehicle-unsupported"}
+{"backend": "garage", "part": "P2", "case": "X13", "note": "tagging-vehicle-unsupported"}
+{"backend": "garage", "part": "P2", "case": "X15", "note": "tagging-vehicle-unsupported"}
+{"backend": "garage", "part": "P2", "case": "X11", "note": "tagging-vehicle-unsupported"}
+{"backend": "garage", "part": "P2", "case": "X10", "note": "tagging-vehicle-unsupported"}
+{"backend": "garage", "part": "P2", "case": "X17", "note": "tagging-vehicle-unsupported"}
+{"backend": "garage", "part": "P2", "case": "X18", "note": "tagging-vehicle-unsupported"}
+{"backend": "garage", "part": "P2", "case": "X8", "note": "versioning-vehicle-unsupported"}
+{"backend": "garage", "part": "P2", "case": "X19", "note": "versioning-vehicle-unsupported"}
+{"backend": "garage", "part": "P2", "case": "X1-del", "vehicle": "DeleteObjects", "put": "200", "supported": true, "body_snip": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Deleted><Key>plain<"}
+{"backend": "garage", "part": "P2", "case": "X14", "put": "200", "resp": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Deleted><Key>a/b</Key><VersionId>f318981574cc620d2a00d3a437", "deleted_a_slash_b": true}
+{"backend": "garage", "part": "P2", "case": "X16", "put": "200", "code": null, "note": "1001 keys"}
+{"backend": "garage", "part": "P2", "case": "X20", "put": "501 NotImplemented", "code": "NotImplemented", "get": "501 NotImplemented", "stored_version": null, "note": "dup Version key: 2012-10-17 then BOGUS"}
+{"backend": "seaweedfs", "part": "P1", "case": "K1", "put": "200", "list_status": 200, "stored_keys": ["a/b"], "get": "200", "get_match": true}
+{"backend": "seaweedfs", "part": "P1", "case": "K2", "put": "400 InvalidRequest", "list_status": 200, "stored_keys": [], "get": "400 InvalidRequest", "get_match": false}
+{"backend": "seaweedfs", "part": "P1", "case": "K3", "put": "400 InvalidRequest", "list_status": 200, "stored_keys": [], "get": "400 InvalidRequest", "get_match": false}
+{"backend": "seaweedfs", "part": "P1", "case": "K4", "put": "400 InvalidRequest", "list_status": 200, "stored_keys": [], "get": "400 InvalidRequest", "get_match": false}
+{"backend": "seaweedfs", "part": "P1", "case": "K5", "put": "200", "list_status": 200, "stored_keys": ["a/"], "get": "200", "get_match": true}
+{"backend": "seaweedfs", "part": "P1", "case": "K6", "put": "200", "list_status": 200, "stored_keys": ["a"], "get": "200", "get_match": true}
+{"backend": "seaweedfs", "part": "P1", "case": "K7", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get": "403 SignatureDoesNotMatch", "get_match": false}
+{"backend": "seaweedfs", "part": "P1", "case": "K8", "put": "200", "list_status": 200, "stored_keys": ["a%2Bb"], "get": "200", "get_match": true}
+{"backend": "seaweedfs", "part": "P1", "case": "K9", "put": "200", "list_status": 200, "stored_keys": ["a+b"], "get": "200", "get_match": true}
+{"backend": "seaweedfs", "part": "P1", "case": "K10", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get_lower": "403 SignatureDoesNotMatch", "get_upper": "403 SignatureDoesNotMatch", "get_slash": "404 NoSuchKey", "lower_match": false, "slash_match": false}
+{"backend": "seaweedfs", "part": "P1", "case": "K11", "put": "200", "list_status": 200, "stored_keys": ["a%252Fb"], "get": "200", "get_match": true}
+{"backend": "seaweedfs", "part": "P1", "case": "K12", "put": "400 InvalidRequest", "list_status": 200, "stored_keys": [], "get": "400 InvalidRequest", "get_match": false}
+{"backend": "seaweedfs", "part": "P1", "case": "K13", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get": "403 SignatureDoesNotMatch", "get_match": false}
+{"backend": "seaweedfs", "part": "P1", "case": "K14", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get": "403 SignatureDoesNotMatch", "get_match": false}
+{"backend": "seaweedfs", "part": "P1", "case": "K15", "put_raw": "403 SignatureDoesNotMatch", "put_enc": "200", "list_status": 200, "stored_keys": ["a/b"], "get_raw": "403 SignatureDoesNotMatch", "get_enc": "200"}
+{"backend": "seaweedfs", "part": "P1", "case": "K16", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get": "403 SignatureDoesNotMatch", "get_match": false}
+{"backend": "seaweedfs", "part": "P1", "case": "K17", "put_1024": "400 KeyTooLongError", "put_1025": "400 KeyTooLongError", "list_status": 200, "stored_lens": []}
+{"backend": "seaweedfs", "part": "P1", "case": "K18", "put_q": "200", "put_h": "200", "list_status": 200, "stored_keys": ["a%23b", "a%3Fb"], "get_q": "200", "get_h": "200"}
+{"backend": "seaweedfs", "part": "P1", "case": "K19", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get_nfc": "403 SignatureDoesNotMatch", "get_nfd": "403 SignatureDoesNotMatch", "nfd_matches_nfc": false}
+{"backend": "seaweedfs", "part": "P1", "case": "K20", "lower_created": true, "get_upper": "404 NoSuchBucket", "get_upper_match": false, "put_upper": "400 InvalidBucketName", "upper_is_distinct_bucket": false}
+{"backend": "seaweedfs", "part": "P1", "case": "K21", "no_slash": "200", "trailing_slash": "200", "no_slash_root": "ListBucketResult", "slash_root": "ListBucketResult"}
+{"backend": "seaweedfs", "part": "P1", "case": "K22", "status": "200", "returned_keys": ["aaa"], "prefix_echo": "a"}
+{"backend": "seaweedfs", "part": "P1", "case": "K23", "status": "200", "returned_keys": ["aaa", "zzz"], "root": "ListBucketResult"}
+{"backend": "seaweedfs", "part": "P1", "case": "K24", "status": "403 SignatureDoesNotMatch", "match": false}
+{"backend": "seaweedfs", "part": "P1", "case": "K25", "vhost": "t3-kiacz-210-k25.localhost:8333", "status": "404 NoSuchBucket", "code": "NoSuchBucket", "vhosted": false}
+{"backend": "seaweedfs", "part": "P1", "case": "K26", "trailing_dot": "200", "dot_match": true, "upper": "200"}
+{"backend": "seaweedfs", "part": "P1", "case": "K27", "status": "400", "code": null}
+{"backend": "seaweedfs", "part": "P2", "case": "X1", "vehicle": "PutBucketTagging", "put": "200", "readback": [["k", "v"]], "supported": true}
+{"backend": "seaweedfs", "part": "P2", "case": "X2", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "internal entity -> value EXPANDEDENTITY?"}
+{"backend": "seaweedfs", "part": "P2", "case": "X3", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "external entity -> file contents in value?"}
+{"backend": "seaweedfs", "part": "P2", "case": "X4", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "nested entity expansion -> value len 1000?"}
+{"backend": "seaweedfs", "part": "P2", "case": "X5", "put": "200", "code": null, "readback": [["k5", "v5"]], "note": "no xmlns"}
+{"backend": "seaweedfs", "part": "P2", "case": "X6", "put": "200", "code": null, "readback": [["k6", "v6"]], "note": "wrong xmlns"}
+{"backend": "seaweedfs", "part": "P2", "case": "X7", "put": "200", "code": null, "readback": [["k7", "v7"]], "note": "prefixed elements"}
+{"backend": "seaweedfs", "part": "P2", "case": "X9", "put": "200", "code": null, "readback": [["k9", "v9"]], "note": "unknown element"}
+{"backend": "seaweedfs", "part": "P2", "case": "X12", "put": "200", "code": null, "readback": [["ab", "v"]], "note": "comment in key -> ab or a b?"}
+{"backend": "seaweedfs", "part": "P2", "case": "X13", "put": "400 InvalidTag", "code": "InvalidTag", "readback": null, "note": "CDATA value"}
+{"backend": "seaweedfs", "part": "P2", "case": "X15", "put": "200", "code": null, "readback": [["k", "v"]], "note": "trailing garbage"}
+{"backend": "seaweedfs", "part": "P2", "case": "X11", "put": "200", "code": null, "readback": [["k", "v"]], "note": "UTF-8 BOM prefix"}
+{"backend": "seaweedfs", "part": "P2", "case": "X10", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "UTF-16 body"}
+{"backend": "seaweedfs", "part": "P2", "case": "X17", "put": "400 InvalidTag", "code": "InvalidTag", "readback": null, "note": "2MB body"}
+{"backend": "seaweedfs", "part": "P2", "case": "X18", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "wrong root for tagging"}
+{"backend": "seaweedfs", "part": "P2", "case": "X8", "vehicle": "PutBucketVersioning", "put": "200", "code": null, "applied_status": "Suspended", "get": "200"}
+{"backend": "seaweedfs", "part": "P2", "case": "X19", "put": "400 InvalidRequest", "code": "InvalidRequest", "applied_status": "None"}
+{"backend": "seaweedfs", "part": "P2", "case": "X1-del", "vehicle": "DeleteObjects", "put": "200", "supported": true, "body_snip": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Deleted><Key>plain"}
+{"backend": "seaweedfs", "part": "P2", "case": "X14", "put": "200", "resp": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Deleted><Key>a/b</Key></Deleted></DeleteResult>", "deleted_a_slash_b": true}
+{"backend": "seaweedfs", "part": "P2", "case": "X16", "put": "400 MalformedXML", "code": "MalformedXML", "note": "1001 keys"}
+{"backend": "seaweedfs", "part": "P2", "case": "X20", "put": "400 InvalidPolicyDocument", "code": "InvalidPolicyDocument", "get": "404 NoSuchBucketPolicy", "stored_version": null, "note": "dup Version key: 2012-10-17 then BOGUS"}
+{"backend": "rustfs", "part": "P1", "case": "K1", "put": "400 InvalidArgument", "list_status": 200, "stored_keys": [], "get": "400 InvalidArgument", "get_match": false}
+{"backend": "rustfs", "part": "P1", "case": "K2", "put": "400 InvalidArgument", "list_status": 200, "stored_keys": [], "get": "400 InvalidArgument", "get_match": false}
+{"backend": "rustfs", "part": "P1", "case": "K3", "put": "400 InvalidArgument", "list_status": 200, "stored_keys": [], "get": "400 InvalidArgument", "get_match": false}
+{"backend": "rustfs", "part": "P1", "case": "K4", "put": "400 InvalidArgument", "list_status": 200, "stored_keys": [], "get": "400 InvalidArgument", "get_match": false}
+{"backend": "rustfs", "part": "P1", "case": "K5", "put": "200", "list_status": 200, "stored_keys": ["a/"], "get": "200", "get_match": true}
+{"backend": "rustfs", "part": "P1", "case": "K6", "put": "200", "list_status": 200, "stored_keys": ["a"], "get": "200", "get_match": true}
+{"backend": "rustfs", "part": "P1", "case": "K7", "put": "200", "list_status": 200, "stored_keys": ["a%2Bb"], "get": "200", "get_match": true}
+{"backend": "rustfs", "part": "P1", "case": "K8", "put": "200", "list_status": 200, "stored_keys": ["a%2Bb"], "get": "200", "get_match": true}
+{"backend": "rustfs", "part": "P1", "case": "K9", "put": "200", "list_status": 200, "stored_keys": ["a%20b"], "get": "200", "get_match": true}
+{"backend": "rustfs", "part": "P1", "case": "K10", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get_lower": "403 SignatureDoesNotMatch", "get_upper": "403 SignatureDoesNotMatch", "get_slash": "404 NoSuchKey", "lower_match": false, "slash_match": false}
+{"backend": "rustfs", "part": "P1", "case": "K11", "put": "200", "list_status": 200, "stored_keys": ["a%252Fb"], "get": "200", "get_match": true}
+{"backend": "rustfs", "part": "P1", "case": "K12", "put": "400 InvalidArgument", "list_status": 200, "stored_keys": [], "get": "400 InvalidArgument", "get_match": false}
+{"backend": "rustfs", "part": "P1", "case": "K13", "put": "400 InvalidURI", "list_status": 200, "stored_keys": [], "get": "400 InvalidURI", "get_match": false}
+{"backend": "rustfs", "part": "P1", "case": "K14", "put": "400 InvalidURI", "list_status": 200, "stored_keys": [], "get": "400 InvalidURI", "get_match": false}
+{"backend": "rustfs", "part": "P1", "case": "K15", "put_raw": "200", "put_enc": "200", "list_status": 200, "stored_keys": ["a%5Cb"], "get_raw": "200", "get_enc": "200"}
+{"backend": "rustfs", "part": "P1", "case": "K16", "put": "200", "list_status": 200, "stored_keys": ["a%3Bb"], "get": "200", "get_match": true}
+{"backend": "rustfs", "part": "P1", "case": "K17", "put_1024": "400 InvalidArgument", "put_1025": "400 KeyTooLongError", "list_status": 200, "stored_lens": []}
+{"backend": "rustfs", "part": "P1", "case": "K18", "put_q": "200", "put_h": "200", "list_status": 200, "stored_keys": ["a%23b", "a%3Fb"], "get_q": "200", "get_h": "200"}
+{"backend": "rustfs", "part": "P1", "case": "K19", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get_nfc": "403 SignatureDoesNotMatch", "get_nfd": "403 SignatureDoesNotMatch", "nfd_matches_nfc": false}
+{"backend": "rustfs", "part": "P1", "case": "K20", "lower_created": true, "get_upper": "400 InvalidBucketName", "get_upper_match": false, "put_upper": "400 InvalidBucketName", "upper_is_distinct_bucket": false}
+{"backend": "rustfs", "part": "P1", "case": "K21", "no_slash": "200", "trailing_slash": "200", "no_slash_root": "ListBucketResult", "slash_root": "ListBucketResult"}
+{"backend": "rustfs", "part": "P1", "case": "K22", "status": "400 InvalidRequest", "returned_keys": [], "prefix_echo": null}
+{"backend": "rustfs", "part": "P1", "case": "K23", "status": "200", "returned_keys": ["aaa", "zzz"], "root": "ListBucketResult"}
+{"backend": "rustfs", "part": "P1", "case": "K24", "status": "403 SignatureDoesNotMatch", "match": false}
+{"backend": "rustfs", "part": "P1", "case": "K25", "vhost": "t3-kiacz-260-k25.localhost:9100", "status": "404 NoSuchBucket", "code": "NoSuchBucket", "vhosted": false}
+{"backend": "rustfs", "part": "P1", "case": "K26", "trailing_dot": "200", "dot_match": true, "upper": "200"}
+{"backend": "rustfs", "part": "P1", "case": "K27", "status": "400 InvalidRequest", "code": "InvalidRequest"}
+{"backend": "rustfs", "part": "P2", "case": "X1", "vehicle": "PutBucketTagging", "put": "200", "readback": [["k", "v"]], "supported": true}
+{"backend": "rustfs", "part": "P2", "case": "X2", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "internal entity -> value EXPANDEDENTITY?"}
+{"backend": "rustfs", "part": "P2", "case": "X3", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "external entity -> file contents in value?"}
+{"backend": "rustfs", "part": "P2", "case": "X4", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "nested entity expansion -> value len 1000?"}
+{"backend": "rustfs", "part": "P2", "case": "X5", "put": "200", "code": null, "readback": [["k5", "v5"]], "note": "no xmlns"}
+{"backend": "rustfs", "part": "P2", "case": "X6", "put": "200", "code": null, "readback": [["k6", "v6"]], "note": "wrong xmlns"}
+{"backend": "rustfs", "part": "P2", "case": "X7", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "prefixed elements"}
+{"backend": "rustfs", "part": "P2", "case": "X9", "put": "200", "code": null, "readback": [["k9", "v9"]], "note": "unknown element"}
+{"backend": "rustfs", "part": "P2", "case": "X12", "put": "200", "code": null, "readback": [["ab", "v"]], "note": "comment in key -> ab or a b?"}
+{"backend": "rustfs", "part": "P2", "case": "X13", "put": "200", "code": null, "readback": [["k13", ""]], "note": "CDATA value"}
+{"backend": "rustfs", "part": "P2", "case": "X15", "put": "200", "code": null, "readback": [["k", "v"]], "note": "trailing garbage"}
+{"backend": "rustfs", "part": "P2", "case": "X11", "put": "200", "code": null, "readback": [["k", "v"]], "note": "UTF-8 BOM prefix"}
+{"backend": "rustfs", "part": "P2", "case": "X10", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "UTF-16 body"}
+{"backend": "rustfs", "part": "P2", "case": "X17", "put": "400 InvalidTag", "code": "InvalidTag", "readback": null, "note": "2MB body"}
+{"backend": "rustfs", "part": "P2", "case": "X18", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "wrong root for tagging"}
+{"backend": "rustfs", "part": "P2", "case": "X8", "vehicle": "PutBucketVersioning", "put": "400 MalformedXML", "code": "MalformedXML", "applied_status": null, "get": "200"}
+{"backend": "rustfs", "part": "P2", "case": "X19", "put": "400 InvalidArgument", "code": "InvalidArgument", "applied_status": "None"}
+{"backend": "rustfs", "part": "P2", "case": "X1-del", "vehicle": "DeleteObjects", "put": "200", "supported": true, "body_snip": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Deleted><Key>plain<"}
+{"backend": "rustfs", "part": "P2", "case": "X14", "put": "200", "resp": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Deleted><Key>a/b</Key></Deleted></DeleteResult>", "deleted_a_slash_b": true}
+{"backend": "rustfs", "part": "P2", "case": "X16", "put": "400 InvalidArgument", "code": "InvalidArgument", "note": "1001 keys"}
+{"backend": "rustfs", "part": "P2", "case": "X20", "put": "400 InvalidArgument", "code": "InvalidArgument", "get": "404 NoSuchBucketPolicy", "stored_version": null, "note": "dup Version key: 2012-10-17 then BOGUS"}
+{"backend": "versitygw", "part": "P1", "case": "K1", "put": "200", "list_status": 200, "stored_keys": ["a/b"], "get": "200", "get_match": true}
+{"backend": "versitygw", "part": "P1", "case": "K2", "put": "400 400", "list_status": 200, "stored_keys": [], "get": "400 400", "get_match": false}
+{"backend": "versitygw", "part": "P1", "case": "K3", "put": "400 400", "list_status": 200, "stored_keys": [], "get": "400 400", "get_match": false}
+{"backend": "versitygw", "part": "P1", "case": "K4", "put": "400 400", "list_status": 200, "stored_keys": [], "get": "400 400", "get_match": false}
+{"backend": "versitygw", "part": "P1", "case": "K5", "put": "400 DirectoryObjectContainsData", "list_status": 200, "stored_keys": [], "get": "404 NoSuchKey", "get_match": false}
+{"backend": "versitygw", "part": "P1", "case": "K6", "put": "200", "list_status": 200, "stored_keys": ["a"], "get": "200", "get_match": true}
+{"backend": "versitygw", "part": "P1", "case": "K7", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get": "403 SignatureDoesNotMatch", "get_match": false}
+{"backend": "versitygw", "part": "P1", "case": "K8", "put": "200", "list_status": 200, "stored_keys": ["a%2Bb"], "get": "200", "get_match": true}
+{"backend": "versitygw", "part": "P1", "case": "K9", "put": "200", "list_status": 200, "stored_keys": ["a+b"], "get": "200", "get_match": true}
+{"backend": "versitygw", "part": "P1", "case": "K10", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get_lower": "403 SignatureDoesNotMatch", "get_upper": "403 SignatureDoesNotMatch", "get_slash": "404 NoSuchKey", "lower_match": false, "slash_match": false}
+{"backend": "versitygw", "part": "P1", "case": "K11", "put": "200", "list_status": 200, "stored_keys": ["a%252Fb"], "get": "200", "get_match": true}
+{"backend": "versitygw", "part": "P1", "case": "K12", "put": "500 InternalError", "list_status": 200, "stored_keys": [], "get": "500 InternalError", "get_match": false}
+{"backend": "versitygw", "part": "P1", "case": "K13", "put": "200", "list_status": 200, "stored_keys": ["a%FFb"], "get": "200", "get_match": true}
+{"backend": "versitygw", "part": "P1", "case": "K14", "put": "200", "list_status": 200, "stored_keys": ["a%C0%AFb"], "get": "200", "get_match": true}
+{"backend": "versitygw", "part": "P1", "case": "K15", "put_raw": "403 SignatureDoesNotMatch", "put_enc": "200", "list_status": 200, "stored_keys": ["a%5Cb"], "get_raw": "403 SignatureDoesNotMatch", "get_enc": "200"}
+{"backend": "versitygw", "part": "P1", "case": "K16", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get": "403 SignatureDoesNotMatch", "get_match": false}
+{"backend": "versitygw", "part": "P1", "case": "K17", "put_1024": "400 KeyTooLongError", "put_1025": "400 KeyTooLongError", "list_status": 200, "stored_lens": []}
+{"backend": "versitygw", "part": "P1", "case": "K18", "put_q": "200", "put_h": "200", "list_status": 200, "stored_keys": ["a%23b", "a%3Fb"], "get_q": "200", "get_h": "200"}
+{"backend": "versitygw", "part": "P1", "case": "K19", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get_nfc": "403 SignatureDoesNotMatch", "get_nfd": "403 SignatureDoesNotMatch", "nfd_matches_nfc": false}
+{"backend": "versitygw", "part": "P1", "case": "K20", "lower_created": true, "get_upper": "400 InvalidBucketName", "get_upper_match": false, "put_upper": "400 InvalidBucketName", "upper_is_distinct_bucket": false}
+{"backend": "versitygw", "part": "P1", "case": "K21", "no_slash": "200", "trailing_slash": "200", "no_slash_root": "ListBucketResult", "slash_root": "ListBucketResult"}
+{"backend": "versitygw", "part": "P1", "case": "K22", "status": "200", "returned_keys": ["aaa"], "prefix_echo": "a"}
+{"backend": "versitygw", "part": "P1", "case": "K23", "status": "200", "returned_keys": ["aaa", "zzz"], "root": "ListBucketResult"}
+{"backend": "versitygw", "part": "P1", "case": "K24", "status": "403 SignatureDoesNotMatch", "match": false}
+{"backend": "versitygw", "part": "P1", "case": "K25", "vhost": "t3-kiacz-310-k25.localhost:7070", "status": "404 NoSuchBucket", "code": "NoSuchBucket", "vhosted": false}
+{"backend": "versitygw", "part": "P1", "case": "K26", "trailing_dot": "500 InternalError", "dot_match": false, "upper": "200"}
+{"backend": "versitygw", "part": "P1", "case": "K27", "status": "400 BadRequest", "code": "BadRequest"}
+{"backend": "versitygw", "part": "P2", "case": "X1", "vehicle": "PutBucketTagging", "put": "204", "readback": [["k", "v"]], "supported": true}
+{"backend": "versitygw", "part": "P2", "case": "X2", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "internal entity -> value EXPANDEDENTITY?"}
+{"backend": "versitygw", "part": "P2", "case": "X3", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "external entity -> file contents in value?"}
+{"backend": "versitygw", "part": "P2", "case": "X4", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "nested entity expansion -> value len 1000?"}
+{"backend": "versitygw", "part": "P2", "case": "X5", "put": "204", "code": null, "readback": [["k5", "v5"]], "note": "no xmlns"}
+{"backend": "versitygw", "part": "P2", "case": "X6", "put": "204", "code": null, "readback": [["k6", "v6"]], "note": "wrong xmlns"}
+{"backend": "versitygw", "part": "P2", "case": "X7", "put": "204", "code": null, "readback": [["k7", "v7"]], "note": "prefixed elements"}
+{"backend": "versitygw", "part": "P2", "case": "X9", "put": "204", "code": null, "readback": [["k9", "v9"]], "note": "unknown element"}
+{"backend": "versitygw", "part": "P2", "case": "X12", "put": "204", "code": null, "readback": [["ab", "v"]], "note": "comment in key -> ab or a b?"}
+{"backend": "versitygw", "part": "P2", "case": "X13", "put": "400 InvalidTag", "code": "InvalidTag", "readback": null, "note": "CDATA value"}
+{"backend": "versitygw", "part": "P2", "case": "X15", "put": "204", "code": null, "readback": [["k", "v"]], "note": "trailing garbage"}
+{"backend": "versitygw", "part": "P2", "case": "X11", "put": "204", "code": null, "readback": [["k", "v"]], "note": "UTF-8 BOM prefix"}
+{"backend": "versitygw", "part": "P2", "case": "X10", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "UTF-16 body"}
+{"backend": "versitygw", "part": "P2", "case": "X17", "put": "400 MaxMessageLengthExceeded", "code": "MaxMessageLengthExceeded", "readback": null, "note": "2MB body"}
+{"backend": "versitygw", "part": "P2", "case": "X18", "put": "204", "code": null, "readback": [], "note": "wrong root for tagging"}
+{"backend": "versitygw", "part": "P2", "case": "X8", "note": "versioning-vehicle-unsupported"}
+{"backend": "versitygw", "part": "P2", "case": "X19", "note": "versioning-vehicle-unsupported"}
+{"backend": "versitygw", "part": "P2", "case": "X1-del", "vehicle": "DeleteObjects", "put": "200", "supported": true, "body_snip": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Deleted><Key>plain"}
+{"backend": "versitygw", "part": "P2", "case": "X14", "put": "200", "resp": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Deleted><Key>a/b</Key></Deleted></DeleteResult>", "deleted_a_slash_b": true}
+{"backend": "versitygw", "part": "P2", "case": "X16", "put": "400 MalformedXML", "code": "MalformedXML", "note": "1001 keys"}
+{"backend": "versitygw", "part": "P2", "case": "X20", "put": "400 MalformedPolicy", "code": "MalformedPolicy", "get": "404 NoSuchBucketPolicy", "stored_version": null, "note": "dup Version key: 2012-10-17 then BOGUS"}
+{"backend": "cloudserver", "part": "P1", "case": "K1", "put": "200", "list_status": 200, "stored_keys": ["a%2F%2Fb"], "get": "200", "get_match": true}
+{"backend": "cloudserver", "part": "P1", "case": "K2", "put": "200", "list_status": 200, "stored_keys": ["a%2F.%2Fb"], "get": "200", "get_match": true}
+{"backend": "cloudserver", "part": "P1", "case": "K3", "put": "200", "list_status": 200, "stored_keys": ["a%2F..%2Fb"], "get": "200", "get_match": true}
+{"backend": "cloudserver", "part": "P1", "case": "K4", "put": "200", "list_status": 200, "stored_keys": ["..%2Fx"], "get": "200", "get_match": true}
+{"backend": "cloudserver", "part": "P1", "case": "K5", "put": "200", "list_status": 200, "stored_keys": ["a%2F"], "get": "200", "get_match": true}
+{"backend": "cloudserver", "part": "P1", "case": "K6", "put": "200", "list_status": 200, "stored_keys": ["%2Fa"], "get": "200", "get_match": true}
+{"backend": "cloudserver", "part": "P1", "case": "K7", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get": "403 SignatureDoesNotMatch", "get_match": false}
+{"backend": "cloudserver", "part": "P1", "case": "K8", "put": "200", "list_status": 200, "stored_keys": ["a%2Bb"], "get": "200", "get_match": true}
+{"backend": "cloudserver", "part": "P1", "case": "K9", "put": "200", "list_status": 200, "stored_keys": ["a%20b"], "get": "200", "get_match": true}
+{"backend": "cloudserver", "part": "P1", "case": "K10", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get_lower": "403 SignatureDoesNotMatch", "get_upper": "403 SignatureDoesNotMatch", "get_slash": "404 NoSuchKey", "lower_match": false, "slash_match": false}
+{"backend": "cloudserver", "part": "P1", "case": "K11", "put": "200", "list_status": 200, "stored_keys": ["a%252Fb"], "get": "200", "get_match": true}
+{"backend": "cloudserver", "part": "P1", "case": "K12", "put": "400 InvalidInput", "list_status": 200, "stored_keys": [], "get": "404 NoSuchKey", "get_match": false}
+{"backend": "cloudserver", "part": "P1", "case": "K13", "put": "400 InvalidURI", "list_status": 200, "stored_keys": [], "get": "400 InvalidURI", "get_match": false}
+{"backend": "cloudserver", "part": "P1", "case": "K14", "put": "400 InvalidURI", "list_status": 200, "stored_keys": [], "get": "400 InvalidURI", "get_match": false}
+{"backend": "cloudserver", "part": "P1", "case": "K15", "put_raw": "403 SignatureDoesNotMatch", "put_enc": "200", "list_status": 200, "stored_keys": ["a%5Cb"], "get_raw": "403 SignatureDoesNotMatch", "get_enc": "200"}
+{"backend": "cloudserver", "part": "P1", "case": "K16", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get": "403 SignatureDoesNotMatch", "get_match": false}
+{"backend": "cloudserver", "part": "P1", "case": "K17", "put_1024": "400 KeyTooLong", "put_1025": "400 KeyTooLong", "list_status": 200, "stored_lens": []}
+{"backend": "cloudserver", "part": "P1", "case": "K18", "put_q": "200", "put_h": "200", "list_status": 200, "stored_keys": ["a%23b", "a%3Fb"], "get_q": "200", "get_h": "200"}
+{"backend": "cloudserver", "part": "P1", "case": "K19", "put": "403 SignatureDoesNotMatch", "list_status": 200, "stored_keys": [], "get_nfc": "403 SignatureDoesNotMatch", "get_nfd": "403 SignatureDoesNotMatch", "nfd_matches_nfc": false}
+{"backend": "cloudserver", "part": "P1", "case": "K20", "lower_created": true, "get_upper": "400 InvalidBucketName", "get_upper_match": false, "put_upper": "400 InvalidBucketName", "upper_is_distinct_bucket": false}
+{"backend": "cloudserver", "part": "P1", "case": "K21", "no_slash": "200", "trailing_slash": "200", "no_slash_root": "ListBucketResult", "slash_root": "ListBucketResult"}
+{"backend": "cloudserver", "part": "P1", "case": "K22", "status": "403 SignatureDoesNotMatch", "returned_keys": [], "prefix_echo": null}
+{"backend": "cloudserver", "part": "P1", "case": "K23", "status": "200", "returned_keys": ["aaa", "zzz"], "root": "ListBucketResult"}
+{"backend": "cloudserver", "part": "P1", "case": "K24", "status": "405 MethodNotAllowed", "match": false}
+{"backend": "cloudserver", "part": "P1", "case": "K25", "vhost": "t3-kiacz-358-k25.localhost:8000", "status": "200", "code": null, "vhosted": true}
+{"backend": "cloudserver", "part": "P1", "case": "K26", "trailing_dot": "200", "dot_match": true, "upper": "200"}
+{"backend": "cloudserver", "part": "P1", "case": "K27", "status": "403 SignatureDoesNotMatch", "code": "SignatureDoesNotMatch"}
+{"backend": "cloudserver", "part": "P2", "case": "X1", "vehicle": "PutBucketTagging", "put": "200", "readback": [["k", "v"]], "supported": true}
+{"backend": "cloudserver", "part": "P2", "case": "X2", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "internal entity -> value EXPANDEDENTITY?"}
+{"backend": "cloudserver", "part": "P2", "case": "X3", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "external entity -> file contents in value?"}
+{"backend": "cloudserver", "part": "P2", "case": "X4", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "nested entity expansion -> value len 1000?"}
+{"backend": "cloudserver", "part": "P2", "case": "X5", "put": "200", "code": null, "readback": [["k5", "v5"]], "note": "no xmlns"}
+{"backend": "cloudserver", "part": "P2", "case": "X6", "put": "200", "code": null, "readback": [["k6", "v6"]], "note": "wrong xmlns"}
+{"backend": "cloudserver", "part": "P2", "case": "X7", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "prefixed elements"}
+{"backend": "cloudserver", "part": "P2", "case": "X9", "put": "200", "code": null, "readback": [["k9", "v9"]], "note": "unknown element"}
+{"backend": "cloudserver", "part": "P2", "case": "X12", "put": "200", "code": null, "readback": [["ab", "v"]], "note": "comment in key -> ab or a b?"}
+{"backend": "cloudserver", "part": "P2", "case": "X13", "put": "200", "code": null, "readback": [["k13", "cd&lt;val&gt;"]], "note": "CDATA value"}
+{"backend": "cloudserver", "part": "P2", "case": "X15", "put": "200", "code": null, "readback": [["k", "v"]], "note": "trailing garbage"}
+{"backend": "cloudserver", "part": "P2", "case": "X11", "put": "200", "code": null, "readback": [["k", "v"]], "note": "UTF-8 BOM prefix"}
+{"backend": "cloudserver", "part": "P2", "case": "X10", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "UTF-16 body"}
+{"backend": "cloudserver", "part": "P2", "case": "X17", "put": "400 InvalidRequest", "code": "InvalidRequest", "readback": null, "note": "2MB body"}
+{"backend": "cloudserver", "part": "P2", "case": "X18", "put": "400 MalformedXML", "code": "MalformedXML", "readback": null, "note": "wrong root for tagging"}
+{"backend": "cloudserver", "part": "P2", "case": "X8", "vehicle": "PutBucketVersioning", "put": "200", "code": null, "applied_status": "Enabled", "get": "200"}
+{"backend": "cloudserver", "part": "P2", "case": "X19", "put": "400 IllegalVersioningConfigurationException", "code": "IllegalVersioningConfigurationException", "applied_status": "None"}
+{"backend": "cloudserver", "part": "P2", "case": "X1-del", "vehicle": "DeleteObjects", "put": "200", "supported": true, "body_snip": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Deleted><Key>plain<"}
+{"backend": "cloudserver", "part": "P2", "case": "X14", "put": "200", "resp": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Deleted><Key>a/b</Key></Deleted></DeleteResult>", "deleted_a_slash_b": true}
+{"backend": "cloudserver", "part": "P2", "case": "X16", "put": "400 MalformedXML", "code": "MalformedXML", "note": "1001 keys"}
+{"backend": "cloudserver", "part": "P2", "case": "X20", "put": "400 MalformedPolicy", "code": "MalformedPolicy", "get": "404 NoSuchBucketPolicy", "stored_version": null, "note": "dup Version key: 2012-10-17 then BOGUS"}
+{"backend": "s3proxy", "part": "P1", "case": "K1", "put": "400 InvalidArgument", "list_status": 200, "stored_keys": [], "get": "400 InvalidArgument", "get_match": false}
+{"backend": "s3proxy", "part": "P1", "case": "K2", "put": "400 InvalidArgument", "list_status": 200, "stored_keys": [], "get": "400 InvalidArgument", "get_match": false}
+{"backend": "s3proxy", "part": "P1", "case": "K3", "put": "400 InvalidArgument", "list_status": 200, "stored_keys": [], "get": "400 InvalidArgument", "get_match": false}
+{"backend": "s3proxy", "part": "P1", "case": "K4", "put": "400 InvalidArgument", "list_status": 200, "stored_keys": [], "get": "400 InvalidArgument", "get_match": false}
+{"backend": "s3proxy", "part": "P1", "case": "K5", "put": "400 InvalidArgument", "list_status": 200, "stored_keys": [], "get": "404 NoSuchKey", "get_match": false}
+{"backend": "s3proxy", "part": "P1", "case": "K6", "put": "400 InvalidArgument", "list_status": 200, "stored_keys": [], "get": "400 InvalidArgument", "get_match": false}
+{"backend": "s3proxy", "part": "P1", "case": "K7", "put": "200", "list_status": 200, "stored_keys": ["a%2Bb"], "get": "200", "get_match": true}
+{"backend": "s3proxy", "part": "P1", "case": "K8", "put": "200", "list_status": 200, "stored_keys": ["a%2Bb"], "get": "200", "get_match": true}
+{"backend": "s3proxy", "part": "P1", "case": "K9", "put": "200", "list_status": 200, "stored_keys": ["a%20b"], "get": "200", "get_match": true}
+{"backend": "s3proxy", "part": "P1", "case": "K10", "put": "200", "list_status": 200, "stored_keys": ["a/b"], "get_lower": "200", "get_upper": "200", "get_slash": "200", "lower_match": true, "slash_match": true}
+{"backend": "s3proxy", "part": "P1", "case": "K11", "put": "200", "list_status": 200, "stored_keys": ["a%252Fb"], "get": "200", "get_match": true}
+{"backend": "s3proxy", "part": "P1", "case": "K12", "put": "400 InvalidURI", "list_status": 200, "stored_keys": [], "get": "400 InvalidURI", "get_match": false}
+{"backend": "s3proxy", "part": "P1", "case": "K13", "put": "400 InvalidURI", "list_status": 200, "stored_keys": [], "get": "400 InvalidURI", "get_match": false}
+{"backend": "s3proxy", "part": "P1", "case": "K14", "put": "400 InvalidURI", "list_status": 200, "stored_keys": [], "get": "400 InvalidURI", "get_match": false}
+{"backend": "s3proxy", "part": "P1", "case": "K15", "put_raw": "400 InvalidURI", "put_enc": "200", "list_status": 200, "stored_keys": ["a%5Cb"], "get_raw": "400 InvalidURI", "get_enc": "200"}
+{"backend": "s3proxy", "part": "P1", "case": "K16", "put": "200", "list_status": 200, "stored_keys": ["a%3Bb"], "get": "200", "get_match": true}
+{"backend": "s3proxy", "part": "P1", "case": "K17", "put_1024": "400 InvalidArgument", "put_1025": "400 KeyTooLongError", "list_status": 200, "stored_lens": []}
+{"backend": "s3proxy", "part": "P1", "case": "K18", "put_q": "200", "put_h": "200", "list_status": 200, "stored_keys": ["a%23b", "a%3Fb"], "get_q": "200", "get_h": "200"}
+{"backend": "s3proxy", "part": "P1", "case": "K19", "put": "400 InvalidArgument", "list_status": 200, "stored_keys": [], "get_nfc": "400 InvalidArgument", "get_nfd": "400 InvalidArgument", "nfd_matches_nfc": false}
+{"backend": "s3proxy", "part": "P1", "case": "K20", "lower_created": true, "get_upper": "404 NoSuchBucket", "get_upper_match": false, "put_upper": "200", "upper_is_distinct_bucket": true}
+{"backend": "s3proxy", "part": "P1", "case": "K21", "no_slash": "200", "trailing_slash": "200", "no_slash_root": "ListBucketResult", "slash_root": "ListBucketResult"}
+{"backend": "s3proxy", "part": "P1", "case": "K22", "status": "200", "returned_keys": ["aaa"], "prefix_echo": "a"}
+{"backend": "s3proxy", "part": "P1", "case": "K23", "status": "501 NotImplemented", "returned_keys": [], "root": "Error"}
+{"backend": "s3proxy", "part": "P1", "case": "K24", "status": "403 SignatureDoesNotMatch", "match": false}
+{"backend": "s3proxy", "part": "P1", "case": "K25", "vhost": "t3-kiacz-408-k25.localhost:8080", "status": "404 NoSuchBucket", "code": "NoSuchBucket", "vhosted": false}
+{"backend": "s3proxy", "part": "P1", "case": "K26", "trailing_dot": "200", "dot_match": true, "upper": "200"}
+{"backend": "s3proxy", "part": "P1", "case": "K27", "status": "200", "code": null}
+{"backend": "s3proxy", "part": "P2", "case": "X1", "vehicle": "PutBucketTagging", "put": "501 NotImplemented", "readback": null, "supported": false}
+{"backend": "s3proxy", "part": "P2", "case": "X2", "note": "tagging-vehicle-unsupported"}
+{"backend": "s3proxy", "part": "P2", "case": "X3", "note": "tagging-vehicle-unsupported"}
+{"backend": "s3proxy", "part": "P2", "case": "X4", "note": "tagging-vehicle-unsupported"}
+{"backend": "s3proxy", "part": "P2", "case": "X5", "note": "tagging-vehicle-unsupported"}
+{"backend": "s3proxy", "part": "P2", "case": "X6", "note": "tagging-vehicle-unsupported"}
+{"backend": "s3proxy", "part": "P2", "case": "X7", "note": "tagging-vehicle-unsupported"}
+{"backend": "s3proxy", "part": "P2", "case": "X9", "note": "tagging-vehicle-unsupported"}
+{"backend": "s3proxy", "part": "P2", "case": "X12", "note": "tagging-vehicle-unsupported"}
+{"backend": "s3proxy", "part": "P2", "case": "X13", "note": "tagging-vehicle-unsupported"}
+{"backend": "s3proxy", "part": "P2", "case": "X15", "note": "tagging-vehicle-unsupported"}
+{"backend": "s3proxy", "part": "P2", "case": "X11", "note": "tagging-vehicle-unsupported"}
+{"backend": "s3proxy", "part": "P2", "case": "X10", "note": "tagging-vehicle-unsupported"}
+{"backend": "s3proxy", "part": "P2", "case": "X17", "note": "tagging-vehicle-unsupported"}
+{"backend": "s3proxy", "part": "P2", "case": "X18", "note": "tagging-vehicle-unsupported"}
+{"backend": "s3proxy", "part": "P2", "case": "X8", "note": "versioning-vehicle-unsupported"}
+{"backend": "s3proxy", "part": "P2", "case": "X19", "note": "versioning-vehicle-unsupported"}
+{"backend": "s3proxy", "part": "P2", "case": "X1-del", "vehicle": "DeleteObjects", "put": "200", "supported": true, "body_snip": "<?xml version='1.0' encoding='UTF-8'?><DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Deleted><Key>plain<"}
+{"backend": "s3proxy", "part": "P2", "case": "X14", "put": "200", "resp": "<?xml version='1.0' encoding='UTF-8'?><DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Deleted><Key>a/b</Key></Deleted></DeleteResult>", "deleted_a_slash_b": true}
+{"backend": "s3proxy", "part": "P2", "case": "X16", "put": "400 InvalidArgument", "code": "InvalidArgument", "note": "1001 keys"}
+{"backend": "s3proxy", "part": "P2", "case": "X20", "put": "501 NotImplemented", "code": "NotImplemented", "get": "404 NoSuchPolicy", "stored_version": null, "note": "dup Version key: 2012-10-17 then BOGUS"}
