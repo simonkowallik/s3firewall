@@ -4,18 +4,20 @@ Date: 2026-12-09. Phase: research and analysis only (no design, no code).
 
 This report consolidates twelve research threads. The detail, sources and per-topic requirement lists are in
 `findings/`; the machine-readable API catalog is in `catalog/`. Read this file for the conclusions and the
-decisions that are open; read the findings files for evidence.
+decisions that are open; read the findings files for evidence. **The vulnerability/CVE material and the
+security-relevant threads (authentication, payloads, dialects, attack surface) have been moved to the
+security module `firewall-tests/`** — see `firewall-tests/REPORT.md` and `firewall-tests/findings/`.
 
 | File | Topic | Derived requirements |
 |---|---|---|
 | `catalog/` | 119 operations, 39 structured bodies, header/query maps, access classes (botocore 1.44.21) | — |
 | `findings/01-addressing.md` | Bucket/key extraction, endpoint forms, operation dispatch | 35 |
 | `findings/02-headers.md` | Request headers and query parameters per operation | 38 |
-| `findings/03-authentication.md` | SigV4/SigV4A/SigV2, pre-signed URLs, POST policy | 40 |
-| `findings/04-payloads.md` | XML/JSON/form bodies, parser hazards, block responses | 35 |
+| `firewall-tests/findings/03-authentication.md` | SigV4/SigV4A/SigV2, pre-signed URLs, POST policy | 40 |
+| `firewall-tests/findings/04-payloads.md` | XML/JSON/form bodies, parser hazards, block responses | 35 |
 | `findings/05-data-transfer.md` | Uploads, aws-chunked, multipart, downloads, HTTP layer | 31 |
-| `findings/06-dialects.md` | 23 server dialects, ~40 clients, common core | 40 |
-| `findings/07-attack-surface.md` | Threat catalogue, 98 CVEs, ATT&CK mapping, P1–P3 | 40 |
+| `firewall-tests/findings/06-dialects.md` | 23 server dialects, ~40 clients, common core | 40 |
+| `firewall-tests/findings/07-attack-surface.md` | Threat catalogue, ATT&CK mapping, P1–P3 | 40 |
 | `findings/08-bigip-platform.md` | TMOS capabilities and hard limits | 16 constraints |
 | `findings/09-lab-backends.md` | Runnable open-source and evaluation backends, lab matrix | — |
 | `findings/10-backend-operations.md` | Operations each open-source backend implements (from source), fall-through | 15 |
@@ -87,13 +89,12 @@ must not reach the backend just because no S3 rule matched it.
 5. **Operation dispatch is solved on paper.** A decision procedure over method, bucket/key level, 42 marker
    names, a few valued parameters, `x-amz-copy-source` and endpoint class identifies all 119 catalog
    operations and resolves all 13 ambiguous groups (`findings/01`, section 5).
-6. **Three single-request checks block the most serious recent backend CVEs:**
-   - every `x-amz-*` header present must be listed in `SignedHeaders` (Ceph CVE-2026-54330, MinIO
-     CVE-2026-97731 and CVE-2026-122267);
-   - `x-amz-content-sha256: STREAMING-UNSIGNED-PAYLOAD-TRAILER` must be blockable (MinIO CVE-2025-31489,
-     CVE-2026-40344, CVE-2026-41145; blocking it at the load balancer is the vendor workaround);
-   - for POST form uploads the policy bucket, form bucket and URL bucket must agree (MinIO CVE-2023-28434,
-     Ceph CVE-2023-43040).
+6. **Three single-request checks block the most serious recent backend weaknesses** (the specific CVEs and
+   the reasoning are in `firewall-tests/REPORT.md` section 4):
+   - every `x-amz-*` header present must be listed in `SignedHeaders`;
+   - `x-amz-content-sha256: STREAMING-UNSIGNED-PAYLOAD-TRAILER` must be blockable (blocking it at the load
+     balancer is the vendor workaround);
+   - for POST form uploads the policy bucket, form bucket and URL bucket must agree.
 7. **Object data cannot be inspected inline on TMOS beyond about 30 MB.** `HTTP::collect` is capped at 32 MB
    and ASM buffers 10 MB by default, 30 MB at most. All structured bodies (largest about 1–4 MB) fit.
    Malware/DLP scanning of large objects is only possible through LTM request-adapt/ICAP, whose large-body
@@ -222,7 +223,8 @@ effect (object read back and byte-compared, copy target vs source, tag/metadata 
 status code alone.
 
 The Ceph RGW and MinIO findings are written up as reproducible **firewall re-tests** in
-[`retest-ceph-minio.md`](retest-ceph-minio.md) (request, observed effect, firewall requirement, how to re-run).
+[`firewall-tests/retest-ceph-minio.md`](firewall-tests/retest-ceph-minio.md) (request, observed effect,
+firewall requirement, how to re-run); the CVE reproductions and weaknesses are in `firewall-tests/REPORT.md`.
 Most are automated in the isolated, self-contained suite `firewall-tests/` (`firewall-tests/test_firewall.py`),
 which runs in `enforce` mode against a firewall listener (a dangerous effect getting through = failure) or
 `observe` mode against a bare backend. The exploratory research harness (`lab/`, with its own `s3lab.py`,
@@ -240,7 +242,7 @@ depends on none of it.
    - SeaweedFS is the only backend that rejects unknown sub-resources, and only at bucket level.
    - RustFS: `?x-id=<Op>` **selects** the operation — `PUT ?x-id=PutObjectAcl` changes the ACL, not the body.
    Consequence: the classifier must hold a per-backend operation list and reject everything else; `x-id`
-   must be rejected (not ignored) for RustFS. (Confirms findings/10, FW rows of findings/07.)
+   must be rejected (not ignored) for RustFS. (Confirms findings/10, FW rows of firewall-tests/findings/07.)
 2. **Parameter name handling** (t1, t3): all nine percent-decode query names (`?%61cl` = `?acl`) and accept
    `?acl=x` (value on a marker). Case variants (`?ACL`, `?Tagging`) are not recognised and fall through.
    So the classifier must decode once, reject case variants, and reject values on markers.
@@ -258,7 +260,7 @@ depends on none of it.
    The third class is the proxy/backend key-confusion the report warned of, now demonstrated. Strict
    backends re-canonicalise the path (proven: `SignatureDoesNotMatch` on `%2f`, `+`, `;`, `\`), which is
    direct evidence for the byte-exact-forward requirement. `%252F` single-decodes on all 9.
-7. **XML parser differentials** (t3) exactly as findings/04 predicted: Ceph (libexpat) expands internal DTD
+7. **XML parser differentials** (t3) exactly as firewall-tests/findings/04 predicted: Ceph (libexpat) expands internal DTD
    entities into stored values and accepts DOCTYPE and UTF-16; Go-based servers reject these as
    MalformedXML. Duplicate `<Status>`: Ceph/CloudServer first-wins, MinIO/SILO/SeaweedFS last-wins, RustFS
    rejects. Comments stripped, `&#47;` decoded on all 9. External-entity XXE did not reproduce.
@@ -271,20 +273,11 @@ depends on none of it.
    `decoded-length ≠ real size` is mishandled by Garage, SeaweedFS and CloudServer (CloudServer zero-pads
    to the declared length).
 
-### 2b.2 Live CVE reproductions (MinIO build under test)
+### 2b.2 Live CVE reproductions
 
-Each proven by the actual side effect.
-
-| Shape | Result | Research ref |
-|---|---|---|
-| Unsigned `x-amz-*` header not in SignedHeaders, header auth | **MinIO only** honours it (meta/tag stored); Ceph 20.2.5, SILO and 6 others reject | CVE-2026-54330 class, findings/03 §5d |
-| Pre-signed PUT + unsigned `x-amz-copy-source` | **MinIO only** performs the copy (target held source bytes) | CVE-2026-97731, findings/03 §6 |
-| `STREAMING-UNSIGNED-PAYLOAD-TRAILER` + credential only in query, no signature | **MinIO only** writes the object | CVE-2026-41145, findings/03 §7 |
-| Wrong-secret unsigned trailer; snowball auto-extract | rejected by all 9 (this MinIO is patched for CVE-2025-31489 / 2026-40344) | findings/07 §2.5 |
-| Anonymous GET with `response-content-type` on a public-read object | **CloudServer** honours it (attacker `text/html`); Ceph/SeaweedFS ignore it (safe); no CR/LF reflection | CVE-2020-1760 class, findings/07 §2.1 |
-
-The three MinIO signature bypasses are distinct code paths, as the research stated: this build is
-vulnerable to CVE-2026-41145 but patched against its two siblings.
+Moved to the security report: **`firewall-tests/REPORT.md` section 1** (the MinIO signature-bypass and
+CloudServer `response-*` reproductions, each proven by the actual side effect). Runnable re-tests:
+`firewall-tests/retest-ceph-minio.md`.
 
 ### 2b.3 Non-S3 surface on the S3 port (t6)
 
@@ -299,14 +292,14 @@ vulnerable to CVE-2026-41145 but patched against its two siblings.
 
 The lab refuted or corrected these source-only claims (findings files left as-is; this list governs):
 
-1. "Unsigned-trailer mode only over TLS" (findings/06 §1.3) — **false**: CLI v2, JS v3 and Java v2 use it
+1. "Unsigned-trailer mode only over TLS" (firewall-tests/findings/06 §1.3) — **false**: CLI v2, JS v3 and Java v2 use it
    over plain HTTP.
 2. "Plain `Transfer-Encoding: chunked` without `x-amz-decoded-content-length` → 411 everywhere"
    (findings/05 §2.1) — holds on only 5/9; RGW, Garage, SeaweedFS and s3proxy accept it.
 3. "MinIO rejects a trailing slash in a key" (findings/01 §4.4) — this build stored `a/`.
 4. "1024-byte key cap" — not universal; Garage stored a 1025-byte key and a NUL byte.
 5. Java default is the **signed-trailer** form, not plain signed chunks; Java sends no `x-amz-checksum-mode`
-   on GET (findings/06 §3.1).
+   on GET (firewall-tests/findings/06 §3.1).
 6. CLI v2 uses the CRT client by default, not only on EC2 (findings/05 §2.7).
 7. The old Ceph RGW unsigned-trailer breakage is **not** present on 20.2.5.
 8. `STREAMING-AWS4-HMAC-SHA256-PAYLOAD-TRAILER` (signed trailer) is rejected by Garage and CloudServer,
@@ -314,18 +307,9 @@ The lab refuted or corrected these source-only claims (findings files left as-is
 
 ### 2b.5 New issues found in the lab
 
-- **Ceph RGW 20.2.5 (dbstore) ranged GET returns wrong bytes**: a 206 with correct headers but a body from
-  an aligned offset, running past Content-Length; `bytes=10-19` returned bytes 0–9, and multipart downloads
-  decode corrupt while clients exit 0. Likely specific to the experimental dbstore backend — flagged for
-  retest on a production RADOS backend, not relied on.
-- **RGW Expect-desync**: after an early 403/404 it kept the connection open and then executed the 119
-  requests embedded in the unread body — a concrete request-smuggling vector for the firewall to prevent
-  (one connection per in-flight body; do not reuse after early final response).
-- **Robustness bugs**: Garage stores NUL bytes and >1024-byte keys and accepts 1001 DeleteObjects keys;
-  Versity returns HTTP 500 on a NUL byte or a trailing-dot Host; RustFS stores empty CDATA with a
-  parser/store mismatch.
-- **Multi-range GET**: no backend returns `multipart/byteranges`; 7 send the whole object, RGW serves the
-  first range, RustFS returns 400 — so a single-range-only firewall rule is safe.
+Moved to the security report: **`firewall-tests/REPORT.md` section 2** (the RGW dbstore ranged-GET
+corruption, the RGW Expect-desync request-smuggling vector, the Garage/Versity/RustFS robustness bugs, and
+the multi-range behaviour).
 
 
 ## 3. What the firewall has to understand
@@ -382,15 +366,17 @@ Consequences:
   query markers and `Action=` calls) and applies in both addressing styles.
 - Default is block. Health endpoints are reachable by BIG-IP monitors only. If STS is needed it gets its
   own listener or rule class, not the S3 policy.
-- Several of the worst backend CVEs sit here (MinIO CVE-2023-28432 bootstrap disclosure, CVE-2024-55949
-  IAM import; Ceph CVE-2024-48916 and CVE-2026-39944 on STS). Detail in `findings/06` section 2.25 and
-  `findings/07` sections 2.5 and 2.8.
+- Several of the worst backend CVEs sit here (MinIO bootstrap disclosure and IAM import; Ceph STS). They
+  are listed in `firewall-tests/REPORT.md` section 3, with detail in `firewall-tests/findings/06` section
+  2.25 and `firewall-tests/findings/07` sections 2.5 and 2.8.
 
 ## 4. Requirements
 
-The eight findings files contain about 260 numbered requirements with test descriptions. They overlap
-heavily; this is the de-duplicated set. Priorities follow `findings/07` (P1 blocks a known CVE class or a
-one-request high-impact action; P2 constrains abuse; P3 hardening). "Keys" = needs secret keys.
+The eight first-round findings files (now split: 01, 02, 05, 08 in `findings/`; 03, 04, 06, 07 in
+`firewall-tests/findings/`) contain about 260 numbered requirements with test descriptions. They overlap
+heavily; this is the de-duplicated set. Priorities follow `firewall-tests/findings/07` (P1 blocks a known
+weakness class or a one-request high-impact action; P2 constrains abuse; P3 hardening). "Keys" = needs
+secret keys.
 
 ### 4.0 Policy enforcement (core use case)
 
@@ -511,7 +497,7 @@ the project's own classification by operation semantics, not AWS's IAM access-le
 | T3 | `Expect: 100-continue` relayed correctly; backend connection not reused after early final response. | P2 |
 | T4 | Rate and volume limits keyed on (source, key ID) and source: auth failures, lists, deletes, bytes, multipart initiations. | P2 |
 | T5 | Response handling: do not alter bodies, ETag, lengths, checksums; optional stripping of backend-identifying headers; `nosniff`; error normalisation for pre-auth failures. | P2 |
-| T6 | One structured log record per request with derived operation, bucket, key, second resources, auth claims, payload mode, verdict and backend status; outcome from the XML root for 200-with-error operations; redaction list enforced. Field list in `findings/07` section 5.2. | P1/P2 |
+| T6 | One structured log record per request with derived operation, bucket, key, second resources, auth claims, payload mode, verdict and backend status; outcome from the XML root for 200-with-error operations; redaction list enforced. Field list in `firewall-tests/findings/07` section 5.2. | P1/P2 |
 | T7 | Backend not reachable except through the firewall. | P1 |
 | T8 | Every rule individually switchable to log-only; allow-lists generated from the botocore model by a repeatable process and updatable without code change. | P2 |
 | T9 | Differential regression suite: every parser-differential case run against each supported backend version; client compatibility matrix (AWS CLI, boto3, Java, Go, JS, rclone, s3cmd, mc, s5cmd, Veeam, S3A). | P1 |
@@ -520,7 +506,8 @@ the project's own classification by operation semantics, not AWS's IAM access-le
 
 Verify SigV4 header and pre-signed signatures, POST policy signatures, chunk-signature chains; credential
 store with sync, rotation and protection; handling of STS temporary credentials; optional re-signing. An
-unknown key must be a hard reject and an empty secret must never verify (CVE-2026-88018, CVE-2026-79787).
+unknown key must be a hard reject and an empty secret must never verify (see `firewall-tests/REPORT.md`
+section 4 for the CVEs behind this).
 
 ### 4.7 Requirements found beyond the initial brief
 
@@ -531,7 +518,7 @@ The research adds:
 2. Non-S3 surface on the S3 port (admin, identity, metrics, other protocols): not S3, but must be identified and blocked.
 3. POST Object form uploads as a separate request class with auth and headers in the body.
 4. Second-resource authorization (copy-source, rename-source, body targets, list prefixes).
-5. Signed-header coverage and payload-mode allow-listing as CVE mitigations.
+5. Signed-header coverage and payload-mode allow-listing as mitigations (CVEs in `firewall-tests/REPORT.md`).
 6. Per-backend capability profiles, including "reject what the backend would ignore".
 7. S3-compatible block responses and SDK retry behaviour.
 8. Telemetry as a compensating control for what a proxy cannot decide.
@@ -629,31 +616,13 @@ SDKs therefore send it unless configured with `WHEN_REQUIRED` checksum calculati
 reject it (ONTAP S3, older Ceph, StorageGRID before 11.9) — those deployments have already configured
 their clients to avoid it.
 
-**Why it matters.** MinIO's handling of this mode has had three signature-bypass vulnerabilities, all
-allowing writes without knowing the secret key:
-
-| CVE | Request shape | Blocked without blocking the mode? |
-|---|---|---|
-| CVE-2026-41145 | Credential only in the query string, no `Authorization` header | Yes: A1/A2 reject an incomplete pre-signed parameter set and streaming modes on query auth |
-| CVE-2026-40344 | Combined with header `x-amz-meta-snowball-auto-extract` | Yes: H4 rejects that header |
-| CVE-2025-31489 | Normal header auth; the signature is not actually validated | Only by verifying the signature at the firewall (D1 mode b/c) or by blocking the mode |
-
-The upstream advisories state that the fixes for the 2026 issues ship only in MinIO's commercial AIStor;
-the archived community edition stays affected.
-
-**Options.**
-
-| Option | Effect |
-|---|---|
-| Always allow | Compatible with all current clients. Unpatched MinIO backends stay exposed to CVE-2025-31489. |
-| Always block | Mitigates all three. Default-configured current AWS-SDK-based clients fail on streamed uploads until reconfigured to `WHEN_REQUIRED`. |
-| Per backend profile (recommended) | Block only for backends known to be affected and only while the firewall is not verifying signatures; allow otherwise. A1, A2 and H4 still apply everywhere. |
-
-**Recommendation.** Make it a backend-profile setting, defaulting to "allow" for backends not known to be
-affected and to "block" for community MinIO when the firewall runs in structural mode (a). In verify modes
-(b) and (c) the firewall checks the signature itself, so the mode can be allowed. The requirement that
-remains in every mode: the firewall must parse the `aws-chunked` framing correctly (decoded length,
-trailer names), otherwise it breaks current clients.
+**Why it matters and the decision.** This mode has been the vehicle for several backend signature-bypass
+weaknesses; the vulnerability detail, the per-CVE table and the allow/block options are in
+`firewall-tests/REPORT.md` section 6. **Decision D5 (recommended):** make it a backend-profile setting,
+defaulting to "allow" for backends not known to be affected and to "block" for community MinIO when the
+firewall runs in structural mode (a); in the verify modes (b)/(c) the firewall checks the signature itself,
+so the mode can be allowed. The requirement that remains in every mode: the firewall must parse the
+`aws-chunked` framing correctly (decoded length, trailer names), otherwise it breaks current clients.
 
 ## 7. Lab tests — status
 
@@ -669,10 +638,10 @@ Still to do:
 2. **Commercial backends** (no lab build obtainable): StorageGRID, Dell ECS/ObjectScale, ONTAP S3 — repeat
    the `t1`–`t8` suites to confirm fall-through, key normalisation, auth strictness and payload modes.
 3. **AWS S3 itself**: the same suites, to confirm AWS edge-case behaviour that is undocumented.
-4. Re-test the Ceph RGW ranged-GET and Expect-desync findings (2b.5) on a production RADOS backend rather
-   than the experimental dbstore used here.
+4. Re-test the Ceph RGW ranged-GET and Expect-desync findings (`firewall-tests/REPORT.md` section 2) on a
+   production RADOS backend rather than the experimental dbstore used here.
 
-Done (section 2b): dispatch/fall-through, parameter case/encoding, auth strictness and the CVE shapes,
+Done (section 2b): dispatch/fall-through, parameter case/encoding, auth strictness and the signature-bypass shapes,
 key/path normalisation, XML parser differentials, payload modes and checksums, the non-S3 surface, and the
 real-client wire-format matrix, across nine open-source backends. The harness (`lab/s3lab.py`) is reusable
 for items 2–3 by adding the backend to its table. The Ceph/MinIO findings are captured as runnable firewall

@@ -1,10 +1,9 @@
 # Firewall-verification tests (security)
 
-The security-relevant re-tests for the **Ceph RGW** and **MinIO** findings, isolated as a
-self-contained suite. Point it at a firewall listener and it asserts the firewall blocks
-each dangerous request; point it at a bare backend and it characterizes what that backend
-does. The findings each test encodes are documented in
-[`../retest-ceph-minio.md`](../retest-ceph-minio.md).
+The security module for the S3-firewall project: the CVE/vulnerability documentation, the
+backend attack-surface research, and the re-tests that verify a firewall against them —
+isolated from the exploratory lab. The tests point at a firewall listener and assert the
+firewall blocks each dangerous request, or point at a bare backend and characterize it.
 
 This folder is **self-contained**: it carries its own vendored copy of the harness
 (`s3lab.py`) and depends only on the Python standard library plus `pytest`. It does not
@@ -14,6 +13,9 @@ import or run any of the exploratory lab scripts in `../lab/` (t1–t8).
 
 | File | What |
 |---|---|
+| `REPORT.md` | security report: lab-verified CVE reproductions, weaknesses, admin-surface CVEs, the single-request CVE checks, the unsigned-trailer deep-dive |
+| `retest-ceph-minio.md` | per-finding re-test catalogue (request, observed effect, firewall requirement, how to re-run) |
+| `findings/03,04,06,07` | the authentication, payload, dialect and attack-surface research (moved here from `../findings/`) |
 | `test_firewall.py` | the pytest suite (MinIO CVEs, Ceph auth/transport/XML, fall-through, unsigned-payload) |
 | `conftest.py` | puts this folder on `sys.path` and prints the resolved mode/target |
 | `s3lab.py` | vendored harness: independent SigV4 signer + raw-socket request builder |
@@ -60,7 +62,7 @@ the defaults in `s3lab.py`.
 
 Transport/chunk-signing cases that need the signed-chunk machinery (final-chunk signature
 P7b; the full 119-request Expect/body-smuggling P14) are driven by `../lab/t5_part2.py`; a
-lightweight smuggling probe is included here. See `../retest-ceph-minio.md` for the full
+lightweight smuggling probe is included here. See `retest-ceph-minio.md` for the full
 per-finding catalogue and which script covers each.
 
 > Vendored harness: `s3lab.py` here is a copy of `../lab/s3lab.py`. Keep the two in sync if

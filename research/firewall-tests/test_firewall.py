@@ -14,7 +14,7 @@ Target selection: if a backend named ``target`` exists (set ``S3LAB_TARGET=host:
 or add one in s3lab.config.json), every test hits it -- that is how you put the firewall
 under test. Otherwise MinIO tests hit ``minio`` and Ceph tests hit ``ceph-rgw`` directly.
 
-The companion document research/retest-ceph-minio.md explains every case and its CVE.
+The companion document retest-ceph-minio.md (in this folder) explains every case and its CVE.
 Two transport/chunk-signing cases (final-chunk signature P7b, Expect/body smuggling P14b)
 need the signed-chunk machinery in t5_part2.py; a lightweight smuggling probe is included
 here and the full versions are referenced in the doc.

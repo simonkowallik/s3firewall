@@ -2,7 +2,7 @@
 
 Research date: 2026-12-09. Purpose: pick backends for a lab that tests the S3 firewall (BIG-IP, ingress) against
 real server behaviour: parser differentials, auth strictness, payload modes. Protocol dialect details are in
-`06-dialects.md` and are not repeated here. This file covers only what can be obtained, how it is deployed, and
+`../firewall-tests/findings/06-dialects.md` and are not repeated here. This file covers only what can be obtained, how it is deployed, and
 which knobs matter in a lab.
 
 Marking as in `06`: no mark = checked this session against the cited primary source (repo, registry API,

@@ -1,4 +1,4 @@
-"""T2: authentication-strictness tests. Verifies claims in research/findings/03-authentication.md
+"""T2: authentication-strictness tests. Verifies claims in ../firewall-tests/findings/03-authentication.md
 (sections 1-7, esp. 5d and 7) and 07-attack-surface.md (2.4/2.5/2.9).
 
 Each case sets up fresh t2-* buckets, sends one (often deliberately malformed) request with the

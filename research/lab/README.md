@@ -26,7 +26,7 @@ except the optional `boto3` extra (used by the t5 client-capture tests).
 | `setup/` | `docker-compose.yml`, `setup_backends.sh`, backend config files |
 
 The findings these tests verify are documented, one re-test per finding, in
-[`../retest-ceph-minio.md`](../retest-ceph-minio.md).
+[`../firewall-tests/retest-ceph-minio.md`](../firewall-tests/retest-ceph-minio.md).
 
 ## Configure the target
 

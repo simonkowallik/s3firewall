@@ -1,6 +1,6 @@
 # 10 — Which S3 operations the open-source S3 servers implement (from router source)
 
-Research date: 2026-12-09. Scope: for each of the 119 operations in `catalog/s3_operations.json`, does the server have a handler, a stub, or no route — and if no route, which operation the request lands on instead. Plus the S3-like operations the servers add that are not in the catalog. Machine-readable result: `catalog/backend_support.json`. This document does not repeat the feature matrix in `findings/06-dialects.md`.
+Research date: 2026-12-09. Scope: for each of the 119 operations in `catalog/s3_operations.json`, does the server have a handler, a stub, or no route — and if no route, which operation the request lands on instead. Plus the S3-like operations the servers add that are not in the catalog. Machine-readable result: `catalog/backend_support.json`. This document does not repeat the feature matrix in `../firewall-tests/findings/06-dialects.md`.
 
 **Evidence marking**
 
@@ -411,7 +411,7 @@ An unknown query key on a plain request (`?foo=1` on GetObject or PutObject) beh
 
 ## 8. Non-S3 endpoints on the same listener (brief)
 
-Not S3 operations. Listed only so the firewall can deny them by path, method or body before S3 classification. See `06-dialects.md` §2.25 for details.
+Not S3 operations. Listed only so the firewall can deny them by path, method or body before S3 classification. See `../firewall-tests/findings/06-dialects.md` §2.25 for details.
 
 | Backend | Endpoint | Discriminator |
 |---|---|---|
@@ -457,7 +457,7 @@ Each requirement is testable against a backend profile. "Deny" means the firewal
     - (a) any POST whose `Content-Type` is `application/x-www-form-urlencoded`, on any path (MinIO STS on any path, RGW STS/IAM/SNS on `/`), unless an STS profile is enabled;
     - (b) any `?Action=` query;
     - (c) PATCH, and any method outside GET/HEAD/PUT/POST/DELETE/OPTIONS;
-    - (d) the path prefixes in `06-dialects.md` R-ADMIN-1, plus `/status`, `/healthz`, `/readyz` (SeaweedFS) and Versity's admin paths.
+    - (d) the path prefixes in `../firewall-tests/findings/06-dialects.md` R-ADMIN-1, plus `/status`, `/healthz`, `/readyz` (SeaweedFS) and Versity's admin paths.
 
     Test: `POST /bucket/key` with a form-urlencoded body to MinIO → denied at the firewall.
 12. **R-OPS-12 (credential-scope service).** The firewall shall parse the SigV4 credential scope (header and query forms) and deny unless the service is `s3`, or the profile explicitly enables `s3tables`/`s3vectors`/`sts`/`iam`. Test: a correctly formatted request with scope `…/s3tables/aws4_request` to SeaweedFS → denied.
