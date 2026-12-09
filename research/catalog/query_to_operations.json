@@ -1,0 +1,349 @@
+{
+ "abac (marker)": [
+  "GetBucketAbac",
+  "PutBucketAbac"
+ ],
+ "accelerate (marker)": [
+  "GetBucketAccelerateConfiguration",
+  "PutBucketAccelerateConfiguration"
+ ],
+ "acl (marker)": [
+  "GetBucketAcl",
+  "GetObjectAcl",
+  "PutBucketAcl",
+  "PutObjectAcl"
+ ],
+ "analytics (marker)": [
+  "DeleteBucketAnalyticsConfiguration",
+  "GetBucketAnalyticsConfiguration",
+  "ListBucketAnalyticsConfigurations",
+  "PutBucketAnalyticsConfiguration"
+ ],
+ "annotation (marker)": [
+  "DeleteObjectAnnotation",
+  "GetObjectAnnotation",
+  "ListObjectAnnotations",
+  "PutObjectAnnotation"
+ ],
+ "annotation-prefix": [
+  "ListObjectAnnotations"
+ ],
+ "annotationName": [
+  "DeleteObjectAnnotation",
+  "GetObjectAnnotation",
+  "PutObjectAnnotation"
+ ],
+ "attributes (marker)": [
+  "GetObjectAttributes"
+ ],
+ "bucket-region": [
+  "ListBuckets"
+ ],
+ "continuation-token": [
+  "ListBucketAnalyticsConfigurations",
+  "ListBucketIntelligentTieringConfigurations",
+  "ListBucketInventoryConfigurations",
+  "ListBucketMetricsConfigurations",
+  "ListBuckets",
+  "ListDirectoryBuckets",
+  "ListObjectAnnotations",
+  "ListObjectsV2"
+ ],
+ "cors (marker)": [
+  "DeleteBucketCors",
+  "GetBucketCors",
+  "PutBucketCors"
+ ],
+ "default-storage-class (marker)": [
+  "GetBucketDefaultStorageClass",
+  "PutBucketDefaultStorageClass"
+ ],
+ "delete (marker)": [
+  "DeleteObjects"
+ ],
+ "delimiter": [
+  "ListMultipartUploads",
+  "ListObjectVersions",
+  "ListObjects",
+  "ListObjectsV2"
+ ],
+ "encoding-type": [
+  "ListMultipartUploads",
+  "ListObjectVersions",
+  "ListObjects",
+  "ListObjectsV2"
+ ],
+ "encryption (marker)": [
+  "DeleteBucketEncryption",
+  "GetBucketEncryption",
+  "PutBucketEncryption",
+  "UpdateObjectEncryption"
+ ],
+ "fetch-owner": [
+  "ListObjectsV2"
+ ],
+ "id": [
+  "DeleteBucketAnalyticsConfiguration",
+  "DeleteBucketIntelligentTieringConfiguration",
+  "DeleteBucketInventoryConfiguration",
+  "DeleteBucketMetricsConfiguration",
+  "GetBucketAnalyticsConfiguration",
+  "GetBucketIntelligentTieringConfiguration",
+  "GetBucketInventoryConfiguration",
+  "GetBucketMetricsConfiguration",
+  "PutBucketAnalyticsConfiguration",
+  "PutBucketIntelligentTieringConfiguration",
+  "PutBucketInventoryConfiguration",
+  "PutBucketMetricsConfiguration"
+ ],
+ "intelligent-tiering (marker)": [
+  "DeleteBucketIntelligentTieringConfiguration",
+  "GetBucketIntelligentTieringConfiguration",
+  "ListBucketIntelligentTieringConfigurations",
+  "PutBucketIntelligentTieringConfiguration"
+ ],
+ "inventory (marker)": [
+  "DeleteBucketInventoryConfiguration",
+  "GetBucketInventoryConfiguration",
+  "ListBucketInventoryConfigurations",
+  "PutBucketInventoryConfiguration"
+ ],
+ "key-marker": [
+  "ListMultipartUploads",
+  "ListObjectVersions"
+ ],
+ "legal-hold (marker)": [
+  "GetObjectLegalHold",
+  "PutObjectLegalHold"
+ ],
+ "lifecycle (marker)": [
+  "DeleteBucketLifecycle",
+  "GetBucketLifecycle",
+  "GetBucketLifecycleConfiguration",
+  "PutBucketLifecycle",
+  "PutBucketLifecycleConfiguration"
+ ],
+ "list-type=2 (marker)": [
+  "ListObjectsV2"
+ ],
+ "location (marker)": [
+  "GetBucketLocation"
+ ],
+ "logging (marker)": [
+  "GetBucketLogging",
+  "PutBucketLogging"
+ ],
+ "marker": [
+  "ListObjects"
+ ],
+ "max-annotation-results": [
+  "ListObjectAnnotations"
+ ],
+ "max-buckets": [
+  "ListBuckets"
+ ],
+ "max-directory-buckets": [
+  "ListDirectoryBuckets"
+ ],
+ "max-keys": [
+  "ListObjectVersions",
+  "ListObjects",
+  "ListObjectsV2"
+ ],
+ "max-parts": [
+  "ListParts"
+ ],
+ "max-uploads": [
+  "ListMultipartUploads"
+ ],
+ "metadataAnnotationTable (marker)": [
+  "UpdateBucketMetadataAnnotationTableConfiguration"
+ ],
+ "metadataConfiguration (marker)": [
+  "CreateBucketMetadataConfiguration",
+  "DeleteBucketMetadataConfiguration",
+  "GetBucketMetadataConfiguration"
+ ],
+ "metadataInventoryTable (marker)": [
+  "UpdateBucketMetadataInventoryTableConfiguration"
+ ],
+ "metadataJournalTable (marker)": [
+  "UpdateBucketMetadataJournalTableConfiguration"
+ ],
+ "metadataTable (marker)": [
+  "CreateBucketMetadataTableConfiguration",
+  "DeleteBucketMetadataTableConfiguration",
+  "GetBucketMetadataTableConfiguration"
+ ],
+ "metrics (marker)": [
+  "DeleteBucketMetricsConfiguration",
+  "GetBucketMetricsConfiguration",
+  "ListBucketMetricsConfigurations",
+  "PutBucketMetricsConfiguration"
+ ],
+ "notification (marker)": [
+  "GetBucketNotification",
+  "GetBucketNotificationConfiguration",
+  "PutBucketNotification",
+  "PutBucketNotificationConfiguration"
+ ],
+ "object-lock (marker)": [
+  "GetObjectLockConfiguration",
+  "PutObjectLockConfiguration"
+ ],
+ "ownershipControls (marker)": [
+  "DeleteBucketOwnershipControls",
+  "GetBucketOwnershipControls",
+  "PutBucketOwnershipControls"
+ ],
+ "part (marker)": [
+  "GetPart"
+ ],
+ "part-number-marker": [
+  "ListParts"
+ ],
+ "partNumber": [
+  "GetObject",
+  "GetPart",
+  "HeadObject",
+  "UploadPart",
+  "UploadPartCopy"
+ ],
+ "policy (marker)": [
+  "DeleteBucketPolicy",
+  "GetBucketPolicy",
+  "PutBucketPolicy"
+ ],
+ "policyStatus (marker)": [
+  "GetBucketPolicyStatus"
+ ],
+ "prefix": [
+  "ListBuckets",
+  "ListMultipartUploads",
+  "ListObjectVersions",
+  "ListObjects",
+  "ListObjectsV2"
+ ],
+ "publicAccessBlock (marker)": [
+  "DeletePublicAccessBlock",
+  "GetPublicAccessBlock",
+  "PutPublicAccessBlock"
+ ],
+ "renameObject (marker)": [
+  "RenameObject"
+ ],
+ "replication (marker)": [
+  "DeleteBucketReplication",
+  "GetBucketReplication",
+  "PutBucketReplication"
+ ],
+ "requestPayment (marker)": [
+  "GetBucketRequestPayment",
+  "PutBucketRequestPayment"
+ ],
+ "response-cache-control": [
+  "GetObject",
+  "HeadObject"
+ ],
+ "response-content-disposition": [
+  "GetObject",
+  "HeadObject"
+ ],
+ "response-content-encoding": [
+  "GetObject",
+  "HeadObject"
+ ],
+ "response-content-language": [
+  "GetObject",
+  "HeadObject"
+ ],
+ "response-content-type": [
+  "GetObject",
+  "HeadObject"
+ ],
+ "response-expires": [
+  "GetObject",
+  "HeadObject"
+ ],
+ "restore (marker)": [
+  "RestoreObject"
+ ],
+ "retention (marker)": [
+  "GetObjectRetention",
+  "PutObjectRetention"
+ ],
+ "select (marker)": [
+  "SelectObjectContent"
+ ],
+ "select-type=2 (marker)": [
+  "SelectObjectContent"
+ ],
+ "session (marker)": [
+  "CreateSession"
+ ],
+ "start-after": [
+  "ListObjectsV2"
+ ],
+ "tagging (marker)": [
+  "DeleteBucketTagging",
+  "DeleteObjectTagging",
+  "GetBucketTagging",
+  "GetObjectTagging",
+  "PutBucketTagging",
+  "PutObjectTagging"
+ ],
+ "torrent (marker)": [
+  "GetObjectTorrent"
+ ],
+ "upload-id-marker": [
+  "ListMultipartUploads"
+ ],
+ "uploadId": [
+  "AbortMultipartUpload",
+  "CompleteMultipartUpload",
+  "GetPart",
+  "ListParts",
+  "UploadPart",
+  "UploadPartCopy"
+ ],
+ "uploads (marker)": [
+  "CreateMultipartUpload",
+  "ListMultipartUploads"
+ ],
+ "version-id-marker": [
+  "ListObjectVersions"
+ ],
+ "versionId": [
+  "DeleteObject",
+  "DeleteObjectAnnotation",
+  "DeleteObjectTagging",
+  "GetObject",
+  "GetObjectAcl",
+  "GetObjectAnnotation",
+  "GetObjectAttributes",
+  "GetObjectLegalHold",
+  "GetObjectRetention",
+  "GetObjectTagging",
+  "HeadObject",
+  "ListObjectAnnotations",
+  "PutObjectAcl",
+  "PutObjectAnnotation",
+  "PutObjectLegalHold",
+  "PutObjectRetention",
+  "PutObjectTagging",
+  "RestoreObject",
+  "UpdateObjectEncryption"
+ ],
+ "versioning (marker)": [
+  "GetBucketVersioning",
+  "PutBucketVersioning"
+ ],
+ "versions (marker)": [
+  "ListObjectVersions"
+ ],
+ "website (marker)": [
+  "DeleteBucketWebsite",
+  "GetBucketWebsite",
+  "PutBucketWebsite"
+ ]
+}

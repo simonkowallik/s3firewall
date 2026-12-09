@@ -1,0 +1,261 @@
+# S3 Firewall on BIG-IP TMOS — research report
+
+Date: 2026-12-09. Phase: research and analysis only (no design, no code).
+
+This report consolidates eight research threads. The detail, sources and per-topic requirement lists are in
+`findings/`; the machine-readable API catalog is in `catalog/`. Read this file for the conclusions and the
+decisions that are open; read the findings files for evidence.
+
+| File | Topic | Derived requirements |
+|---|---|---|
+| `catalog/` | 119 operations, 39 structured bodies, header/query maps (botocore 1.44.21) | — |
+| `findings/01-addressing.md` | Bucket/key extraction, endpoint forms, operation dispatch | 35 |
+| `findings/02-headers.md` | Request headers and query parameters per operation | 38 |
+| `findings/03-authentication.md` | SigV4/SigV4A/SigV2, pre-signed URLs, POST policy | 40 |
+| `findings/04-payloads.md` | XML/JSON/form bodies, parser hazards, block responses | 35 |
+| `findings/05-data-transfer.md` | Uploads, aws-chunked, multipart, downloads, HTTP layer | 31 |
+| `findings/06-dialects.md` | 23 server dialects, ~40 clients, common core | 40 |
+| `findings/07-attack-surface.md` | Threat catalogue, 98 CVEs, ATT&CK mapping, P1–P3 | 40 |
+| `findings/08-bigip-platform.md` | TMOS capabilities and hard limits | 16 constraints |
+
+## 1. Reliability of this research
+
+- All findings come from documentation, vendor source code and advisories. **No request was sent to any S3
+  backend or BIG-IP.** Every statement about how a backend or TMOS *behaves* on edge cases is unverified
+  until lab-tested; the findings files mark these `UNVERIFIED` (341 occurrences across the eight files).
+- Checked independently after the agents finished: twelve of the 2025/2026 CVE IDs that carry the main
+  conclusions were looked up on the CVE.org record API; all are published and match their descriptions.
+  The attack-surface agent reports that all 98 of its IDs resolve.
+- Known weak spots:
+  - **Dell ECS/ObjectScale**: vendor docs returned HTTP 403 in every thread. Nothing about ECS is verified.
+  - **AWS S3's own parser behaviour** (duplicate/unknown sub-resources, XML strictness) is undocumented.
+  - **F5 K-articles** on my.f5.com could not be fetched; those facts are second-hand.
+  - Most "brief" servers and most clients beyond botocore, minio-go, s3cmd, rclone, S3A and Veeam.
+- The catalog is generated from the botocore model, which is AWS-only. Vendor extensions, POST Object,
+  OPTIONS and the signing headers are not in it (section 3.2).
+
+## 2. Conclusions
+
+1. **A firewall without secret keys still sees most of the attack surface.** S3 puts its semantics in the
+   method, the query sub-resource and headers. Operation, bucket, key, second resources, dangerous headers,
+   auth carrier, credential scope, time window and signed-header coverage are all readable without keys.
+2. **Without secret keys the access key ID is an unauthenticated claim.** Per-identity allow-lists and rate
+   limits can be spoofed or poisoned by anyone. They are safe only as restrictions that the backend's own
+   signature check backs up, and counters must be keyed on (source, key ID).
+3. **The firewall can only pass a signed request unchanged or reject it.** Host, path bytes, query string
+   and every signed header are covered by the signature; bodies are covered by signature or checksum.
+   Rewriting any of them requires the re-signing model (section 6, decision D1).
+4. **The primary risk of the firewall itself is parser disagreement with the backend.** The firewall decides
+   on one reading of a request and the backend executes another. Confirmed from source: Ceph RGW and MinIO
+   resolve multiple sub-resources differently, both ignore unknown sub-resources (`PUT /b?x` becomes
+   CreateBucket), RGW percent-decodes query names (`?%61cl` is `acl`) and takes the last duplicate where Go
+   takes the first. The answer is a closed-world classifier: anything not mapped to exactly one operation
+   is rejected, and anything ambiguous (duplicates, case variants, encoded names, two markers) is rejected.
+5. **Operation dispatch is solved on paper.** A decision procedure over method, bucket/key level, 42 marker
+   names, a few valued parameters, `x-amz-copy-source` and endpoint class identifies all 119 catalog
+   operations and resolves all 13 ambiguous groups (`findings/01`, section 5).
+6. **Three single-request checks block the most serious recent backend CVEs:**
+   - every `x-amz-*` header present must be listed in `SignedHeaders` (Ceph CVE-2026-54330, MinIO
+     CVE-2026-97731 and CVE-2026-122267);
+   - `x-amz-content-sha256: STREAMING-UNSIGNED-PAYLOAD-TRAILER` must be blockable (MinIO CVE-2025-31489,
+     CVE-2026-40344, CVE-2026-41145; blocking it at the load balancer is the vendor workaround);
+   - for POST form uploads the policy bucket, form bucket and URL bucket must agree (MinIO CVE-2023-28434,
+     Ceph CVE-2023-43040).
+7. **Object data cannot be inspected inline on TMOS beyond about 30 MB.** `HTTP::collect` is capped at 32 MB
+   and ASM buffers 10 MB by default, 30 MB at most. All structured bodies (largest about 1–4 MB) fit.
+   Malware/DLP scanning of large objects is only possible through LTM request-adapt/ICAP, whose large-body
+   behaviour is unverified, and has structural gaps (multipart parts, server-side copy, client encryption).
+8. **Per-backend profiles are unavoidable.** Backends differ in addressing rules, accepted auth schemes,
+   payload modes, checksum algorithms, limits, legal keys, admin paths on the S3 port, and in what they
+   silently ignore. One fixed rule set cannot be both safe and compatible.
+9. **Backends cannot be trusted to verify what clients sign.** StorageGRID documents that it does not
+   validate chunk signatures or `x-amz-decoded-content-length`. Community MinIO is archived upstream (no
+   fixes for the 2026 advisories). For such backends the firewall rule is the only mitigation.
+10. **F5 has no published S3 firewall reference.** All F5 S3 material covers load balancing, monitors,
+    bucket routing and per-source rate limits. TMOS 21.0 added `s3-tcp` and `s3-default-clientssl` profiles
+    (transport tuning). F5 announced S3-native iRule commands (`S3::bucket`, `S3::object`, `S3::action`,
+    pre-signed expiry, replay and clock-skew protection) as early access in June 2026; they are not in the
+    release notes or iRules reference as of this date. This overlaps with the project and needs
+    clarification from F5 before design (decision D6).
+
+## 3. What the firewall has to understand
+
+### 3.1 Request anatomy
+
+| Element | Where it is | Notes |
+|---|---|---|
+| Bucket | Host label (virtual-hosted) or first path segment (path-style) | Depends on the backend's configured domain list. AWS never falls back; MinIO falls back to path-style. Tenant can also be in a host label or `x-emc-namespace`. |
+| Key | Rest of the path, percent-decoded exactly once | 1–1024 UTF-8 bytes. `//`, `.`, `..`, leading and trailing `/` are significant. Never normalize. |
+| Operation | Method + level + query marker + a few parameters + `x-amz-copy-source` | 119 operations: 85 bucket-level, 31 object-level, 3 service-level. |
+| Auth carrier | `Authorization` header, query parameters, or multipart form fields | 11 distinguishable classes; exactly one may be present. |
+| Payload mode | `x-amz-content-sha256` | Hex hash, `UNSIGNED-PAYLOAD`, or one of the `STREAMING-*` modes (aws-chunked body framing). |
+| Second resources | `x-amz-copy-source`, `x-amz-rename-source`, DeleteObjects keys, list `prefix`, targets inside config bodies | Need their own authorization. |
+| Header-equivalents in the body | POST form fields, aws-chunked trailers | ACL, SSE-C key, redirect and checksums invisible to header rules. |
+
+### 3.2 On the wire but outside the AWS operation model
+
+- **POST Object** (browser form upload): bucket-level POST with `multipart/form-data`; key and auth are in the body.
+- **OPTIONS** CORS preflight: unauthenticated.
+- **Signing/protocol headers**: `Authorization`, `x-amz-date`, `x-amz-content-sha256`, `x-amz-security-token`,
+  `x-amz-decoded-content-length`, `x-amz-trailer`, pre-sign parameters, and the `x-id` hint that SDKs add.
+- **Vendor APIs on the same listener**: MinIO `/minio/*` and STS `POST /`; Ceph admin, Swift, STS, IAM and
+  SNS-style topics; Scality `/_/*`; StorageGRID `?x-ntap-sg-*`; ECS `?ping`, `?query=`. See `findings/06`, section 2.25.
+- **Vendor semantics on standard-looking requests**: ECS `PUT` + `Range` is a partial overwrite; Ceph
+  `?append&position=`; MinIO `x-minio-extract` and `x-amz-meta-snowball-auto-extract` unpack archives
+  server-side; R2 `cf-create-bucket-if-missing` creates buckets.
+
+### 3.3 Data transfer facts that shape the design
+
+- AWS SDKs since January 2025 upload by default with `Transfer-Encoding: chunked`, `Content-Encoding:
+  aws-chunked`, `STREAMING-UNSIGNED-PAYLOAD-TRAILER` and a CRC trailer inside the body. No `Content-Length`.
+- `Expect: 100-continue` is sent on every streamed PUT/POST by botocore, which waits only 1 s for the answer.
+- CompleteMultipartUpload, CopyObject and UploadPartCopy can return 200 with an `<Error>` body.
+- AWS limits: 5 GB single PUT, 10,000 parts, about 50 TB object. MinIO and StorageGRID accept 5 TiB single
+  PUTs, so on-prem the firewall is the only size bound.
+- Clients open 4–25 connections per transfer; s5cmd up to 256.
+- Block responses must be complete 4xx S3 error XML. SDKs retry 5xx, `RequestTimeout`, `SlowDown` and resets.
+
+## 4. Requirements
+
+The eight findings files contain about 260 numbered requirements with test descriptions. They overlap
+heavily; this is the de-duplicated set. Priorities follow `findings/07` (P1 blocks a known CVE class or a
+one-request high-impact action; P2 constrains abuse; P3 hardening). "Keys" = needs secret keys.
+
+### 4.1 Classification and addressing
+
+| # | Requirement | Prio |
+|---|---|---|
+| C1 | Fail closed: any error, lookup miss or unclassifiable request is rejected. | P1 |
+| C2 | Derive the effective host by one fixed precedence; reject SNI/Host/absolute-URI mismatches; match against an explicit per-listener domain list identical to the backend's; no fallback. | P1 |
+| C3 | Extract bucket and key from raw bytes; never normalize, re-encode or case-fold; forward request line and Host byte-identical. Evaluate policy on the once-decoded key. | P1 |
+| C4 | Reject keys and buckets that backends may read differently: malformed or double percent-encoding, NUL and control characters, invalid UTF-8, `.`/`..` segments, key over 1024 bytes, bare `+` in path (configurable). | P1 |
+| C5 | Closed-world operation classifier per `findings/01` section 5.3; reject unknown, duplicated, case-variant or percent-encoded parameter names, more than one marker, and markers with values. | P1 |
+| C6 | Reserved-path and reserved-bucket block per backend (`/minio/`, `/admin/`, `/swift/`, `/auth/`, `/_/`, …) and `Action=` calls on `/` (query or form body). Health endpoints reachable by BIG-IP monitors only. | P1 |
+| C7 | Method allow-list GET/HEAD/PUT/POST/DELETE (OPTIONS by dedicated rule). No method-override headers. | P1 |
+| C8 | Model or reject non-generic AWS host forms (access points, MRAP, Object Lambda, S3 Express, website, s3-control). | P2 |
+
+### 4.2 Authentication shape (no keys)
+
+| # | Requirement | Prio |
+|---|---|---|
+| A1 | Classify into exactly one auth carrier; reject mixed, partial or duplicated carriers; per-carrier switches (SigV2 off by default, SigV4A, pre-signed, POST form, anonymous, STS). | P1 |
+| A2 | Validate carrier syntax strictly (algorithm, credential with five parts, 64-hex signature, sorted lowercase SignedHeaders, all pre-sign parameters exactly once). | P1 |
+| A3 | Every `x-amz-*` header present (except `x-amz-content-sha256`), `host`, and `content-md5` if present must be in SignedHeaders; every name in SignedHeaders must be present. | P1 |
+| A4 | Allow-list of `x-amz-content-sha256` values per backend, carrier and operation class; unsigned-trailer mode switchable. | P1 |
+| A5 | Credential scope: service `s3`, region in a configured set, scope date equals request date. Access key ID syntax and optional allow/deny list. | P1 |
+| A6 | Time window: header-auth skew (default 15 min); pre-signed `X-Amz-Expires` cap, expired and future-dated URLs rejected. | P2 |
+| A7 | Pre-signed policy per bucket: allowed methods, no `x-amz-copy-source`, optional size cap and single-use replay cache. | P2 |
+| A8 | Anonymous requests only for listed buckets/prefixes and GET/HEAD. | P1 |
+
+### 4.3 Headers and parameters
+
+| # | Requirement | Prio |
+|---|---|---|
+| H1 | Per-operation allow-list of headers and query parameters generated from the catalog, plus a global protocol list; reject unknown `x-amz-*` headers and unknown parameters. Enforce catalog `required` flags, enums and value syntax. | P1 |
+| H2 | Explicit control for each high-risk header (and its query and form-field equivalent): ACL/grants, bypass-governance-retention, SSE-C, KMS key ID, website-redirect, copy-source/rename-source, REPLACE directives, object-lock, storage class, tagging, `x-amz-mfa`, write-offset, `response-*` overrides. | P1 |
+| H3 | Copy-source and rename-source parsed by one defined algorithm into bucket/key/version; read policy on the source, write policy on the destination; cross-bucket allow-list. | P1 |
+| H4 | Reject vendor-internal headers from clients (`x-minio-*`, `x-rgw-*`, `x-emc-*`, `x-ntap-*`, …), allow by profile. Reserved metadata names such as snowball auto-extract denied. | P1 |
+| H5 | Reject CR/LF and control characters in any value the backend stores and reflects. | P1 |
+| H6 | Limits: header block (8 KB AWS), metadata 2 KB, tags, key length, `partNumber`, `max-keys`, single `Range`. | P2 |
+| H7 | Strip client `X-Forwarded-*`/`Forwarded`/`X-Real-IP` when unsigned, reject when signed, insert firewall-authored value. | P2 |
+| H8 | Capability profile: reject what the backend does not implement instead of forwarding it to be ignored (e.g. conditional writes on StorageGRID). | P2 |
+
+### 4.4 Bodies
+
+| # | Requirement | Prio |
+|---|---|---|
+| B1 | Config sub-resource writes, CreateBucket, DeleteBucket, ListBuckets denied by default on data listeners; admin allow-list. | P1 |
+| B2 | Body parser chosen by operation, never by `Content-Type`. Per-operation size cap, `Content-Length` required, no aws-chunked on config operations. Bodies rejected on operations that define none. | P2 |
+| B3 | Strict XML subset: no DOCTYPE/entities, prefixes, unknown or duplicate elements, non-UTF-8, comments, CDATA; root must match; depth and count limits from the catalog. | P2 |
+| B4 | DeleteObjects: parse keys, per-key policy, count cap, version-delete rule, logging regardless of `Quiet`. | P1 |
+| B5 | Content rules for security-relevant bodies: public ACL grants, wildcard-principal policies, PublicAccessBlock, replication/logging/notification/inventory targets, short lifecycle expiry, KMS key and `BlockedEncryptionTypes`, versioning suspension, object-lock weakening, website redirects, CORS wildcard. Each switchable block/log/off. | P2 |
+| B6 | POST Object: deny by default; if enabled, bounded parse up to `file`, bucket agreement, policy conditions, same field rules as headers. | P1 |
+| B7 | aws-chunked framing validation where streaming is allowed: decoded length, chunk syntax, terminal chunk, trailer names. Feasibility on TMOS unproven (section 5). | P2 |
+| B8 | Block responses: complete 4xx S3 `<Error>` XML with request ID, never 5xx or reset, no body on HEAD. | P1 |
+
+### 4.5 Transport, state, telemetry
+
+| # | Requirement | Prio |
+|---|---|---|
+| T1 | HTTP framing strictness: reject CL+TE, duplicate `Content-Length`/`Host`, TE other than chunked, obs-fold. HTTP/1.1 to clients unless HTTP/2 is explicitly required. | P1 |
+| T2 | Never buffer object bodies; `HTTP::collect` only for bounded control bodies. Timeouts, minimum data rate, connection caps that tolerate 4–256 connections per client. | P2 |
+| T3 | `Expect: 100-continue` relayed correctly; backend connection not reused after early final response. | P2 |
+| T4 | Rate and volume limits keyed on (source, key ID) and source: auth failures, lists, deletes, bytes, multipart initiations. | P2 |
+| T5 | Response handling: do not alter bodies, ETag, lengths, checksums; optional stripping of backend-identifying headers; `nosniff`; error normalisation for pre-auth failures. | P2 |
+| T6 | One structured log record per request with derived operation, bucket, key, second resources, auth claims, payload mode, verdict and backend status; outcome from the XML root for 200-with-error operations; redaction list enforced. Field list in `findings/07` section 5.2. | P1/P2 |
+| T7 | Backend not reachable except through the firewall. | P1 |
+| T8 | Every rule individually switchable to log-only; allow-lists generated from the botocore model by a repeatable process and updatable without code change. | P2 |
+| T9 | Differential regression suite: every parser-differential case run against each supported backend version; client compatibility matrix (AWS CLI, boto3, Java, Go, JS, rclone, s3cmd, mc, s5cmd, Veeam, S3A). | P1 |
+
+### 4.6 Requires secret keys (only if D1 selects it)
+
+Verify SigV4 header and pre-signed signatures, POST policy signatures, chunk-signature chains; credential
+store with sync, rotation and protection; handling of STS temporary credentials; optional re-signing. An
+unknown key must be a hard reject and an empty secret must never verify (CVE-2026-88018, CVE-2026-79787).
+
+### 4.7 Requirements found beyond the initial brief
+
+The initial brief covered addressing, headers, SigV4/pre-signed URLs, payload schemas and transfer types.
+The research adds:
+
+1. Parser-differential control as the governing design rule (closed world, reject ambiguity).
+2. Admin, identity and other-protocol APIs on the S3 port.
+3. POST Object form uploads as a separate request class with auth and headers in the body.
+4. Second-resource authorization (copy-source, rename-source, body targets, list prefixes).
+5. Signed-header coverage and payload-mode allow-listing as CVE mitigations.
+6. Per-backend capability profiles, including "reject what the backend would ignore".
+7. S3-compatible block responses and SDK retry behaviour.
+8. Telemetry as a compensating control for what a proxy cannot decide.
+9. 200-with-error responses and `Expect: 100-continue` handling.
+10. CORS preflight handling.
+11. Ransomware-specific controls: SSE-C, KMS key swap, lifecycle expiry, version deletes, object-lock bypass.
+12. A conformance and differential test suite as a release gate.
+
+## 5. BIG-IP feasibility of the requirements
+
+| Capability | Verdict | Note |
+|---|---|---|
+| Raw un-normalized URI, all duplicate headers | Supported | Byte-exactness for odd bytes and header-name case unverified. |
+| Operation classifier, header/parameter allow-lists | Supported in iRules | ASM positive security models S3 only coarsely (no cross-parameter logic). |
+| SigV4 structural checks, time window | Supported | `clock seconds`, string parsing. |
+| SigV4 HMAC verification | Supported with limits | `CRYPTO::sign -alg hmac-sha256`; canonicalization must be hand-built (`URI::encode` does not match); CPU cost unmeasured; secrets in clear config. |
+| SigV4A (ECDSA) verification | Not supported | `CRYPTO::verify` is HMAC-only. |
+| Payload hash verification | Up to 32 MB only | Incremental hashing undocumented. |
+| aws-chunked parsing, chunk signatures | Unverified | No documented streaming-inspection API; assume infeasible until lab-proven. |
+| XML validation of config bodies | ASM XML profile or iRules LX | No XML parser in iRule Tcl. ASM default of 1024 children per element is below a CompleteMultipartUpload with up to 10,000 parts and leaves almost no margin for a 1000-key DeleteObjects. Native `JSON::*` only in 21.0+. |
+| S3 XML error responses | Supported | `HTTP::respond`; ASM block pages are static. |
+| Rate limits per key/bucket | Supported with limits | `table`; per HA pair, not global. |
+| Large-object AV/DLP | Unverified | LTM request-adapt/ICAP only; ASM AV capped at 30 MB. |
+| HTTP/2 to clients | Significant limits | MRF required, no `HTTP_REQUEST_SEND`, no OneConnect. |
+| Structured logging | Supported | `HSL::send`. |
+
+Two findings disagree and need a lab answer: `findings/05` requires that the firewall never synthesises
+`100 Continue`, while `findings/08` reports that an iRule that collects a body must send the 100 itself or
+stall. This affects every operation whose body the firewall inspects.
+
+## 6. Decisions needed before design
+
+| # | Decision | Why it matters |
+|---|---|---|
+| D1 | Auth model: (a) signature-transparent, structural checks only; (b) verify signatures with secret keys; (c) verify and re-sign. | (a) is feasible everywhere but identity is a claim. (b)/(c) need the secrets on the BIG-IP, are impossible for AWS-issued and STS credentials, and (c) is the only model that permits rewriting requests. Changes about 15 requirements. |
+| D2 | Target backends and versions. | Drives the profiles and the lab matrix. Community MinIO and Ceph before 19.2.6/20.2.4 depend on firewall rules for open CVEs. ECS needs vendor docs. |
+| D3 | Target TMOS version and modules (LTM only, or with Advanced WAF; iRules LX allowed?). | XML validation, `JSON::*`, HTTP/2 and any native S3 commands depend on it. |
+| D4 | Scope exclusions: SigV2, SigV4A, S3 Express, Object Lambda, access points, website endpoints, POST Object, Select. | Excluding S3 Express and Object Lambda removes about 50 headers; each exclusion removes parser surface. |
+| D5 | Default for `STREAMING-UNSIGNED-PAYLOAD-TRAILER`. | Blocking mitigates three MinIO CVEs but breaks default-configured SDKs released since January 2025. |
+| D6 | Relationship to F5's announced S3-native iRules. | Build on them, wait for them, or stay independent of them. |
+| D7 | Is object content inspection (AV/DLP) in scope? | If yes it is a separate ICAP workstream with known evasion gaps. |
+| D8 | Deployment direction: in front of own storage only, or also egress control for clients of external S3. | Egress needs destination allow-lists and bucket-owner checks instead. |
+
+## 7. Lab tests required before design freeze
+
+1. Per backend: two markers, `?acl=x`, case variants, percent-encoded names, duplicate parameters, unknown
+   sub-resources, `+` in path, lowercase `%xx`, `/bucket` vs `/bucket/`.
+2. Per backend: unknown and unsigned `x-amz-*` headers, `response-*` on unsigned requests, SigV2 default.
+3. Per backend: XML namespace, unknown/duplicate elements, DOCTYPE, UTF-16, oversize bodies.
+4. Per backend: accepted payload modes and checksum algorithms (CRC32, CRC64NVME trailers).
+5. BIG-IP: `HTTP::uri` byte-exactness; header-name case and order; `Expect: 100-continue` with and without
+   `HTTP::collect`; aws-chunked and nested chunking through `sustain`; trailers; `:authority` vs Host on h2.
+6. BIG-IP: CPU cost of the classifier and of the SigV4 HMAC chain at target request rate; iRule size limit.
+7. BIG-IP: LTM request-adapt/ICAP with multi-GB bodies (only if D7 is yes).
+8. Client matrix through the firewall: default and `WHEN_REQUIRED` checksum configuration, single,
+   multipart and ranged transfers.
