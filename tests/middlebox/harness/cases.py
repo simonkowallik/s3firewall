@@ -66,6 +66,35 @@ def _send_steps(s3, steps):
     return resp
 
 
+def _backend_alive(s3d, wait=90):
+    """After a transport error on the direct path: did the request crash the backend? Waits for a
+    restart (the lab restarts crashed backends) so later cases do not fail for an unrelated reason.
+    Returns "" if it never went down, else a note for the cell."""
+    import time as _t
+
+    def up():
+        try:
+            s3d.ep.connect(timeout=2).close()
+            return True
+        except OSError:
+            return False
+    t0 = _t.time()
+    down = False
+    while _t.time() - t0 < 3:              # a fast restart can hide the crash from a single check
+        if not up():
+            down = True
+            break
+        _t.sleep(0.25)
+    if not down:
+        return ""
+    while _t.time() - t0 < wait:
+        _t.sleep(1)
+        if up():
+            _t.sleep(2)
+            return f"backend crashed on this request (back after {_t.time() - t0:.0f}s)"
+    return f"backend crashed on this request (not back after {wait}s)"
+
+
 def run_case(case, backend, s3d, s3v, new_bucket, tap=None, wire=None, findings=None):
     bd = new_bucket("d") if case.bucket else None
     bv = new_bucket("v") if case.bucket else None
@@ -88,6 +117,7 @@ def run_case(case, backend, s3d, s3v, new_bucket, tap=None, wire=None, findings=
     steps_d = case.request_fn(sd, bd, ctx_d)
     steps_d = steps_d if isinstance(steps_d, list) else [steps_d]
     resp_d = _send_steps(sd, steps_d)
+    crash = _backend_alive(s3d) if resp_d.error else ""
 
     steps_v = case.request_fn(s3v, bv, ctx_v)
     steps_v = steps_v if isinstance(steps_v, list) else [steps_v]
@@ -99,9 +129,18 @@ def run_case(case, backend, s3d, s3v, new_bucket, tap=None, wire=None, findings=
         if wire and mark is not None:
             wire_diffs += wire(data, resp_v, mark)
 
+    if resp_v is not None and (resp_v.error or resp_v.status in oracle.GATEWAY_ERRORS):
+        _backend_alive(s3d)            # the same request may have crashed it again
     check = case.check_fn or ok_2xx
     ok_d, note_d = check(resp_d, s3d, bd, ctx_d)
+    if crash:
+        ok_d, note_d = False, f"{crash}; {note_d}"
     ok_v, note_v = check(resp_v, s3d, bv, ctx_v)
+    if resp_d.error and resp_v is not None and not resp_v.error and resp_v.status in oracle.GATEWAY_ERRORS:
+        # the backend dropped the connection on both paths; the middlebox reported it as a gateway
+        # error, which is the faithful translation: same outcome as direct
+        ok_v, note_v = ok_d, f"{note_v} (gateway error for a dropped backend connection)"
+        wire_diffs = [w for w in wire_diffs if w != "backend response not recorded"]
     subst = {}
     if bd:
         subst.update({bd: "{B}", bv: "{B}"})

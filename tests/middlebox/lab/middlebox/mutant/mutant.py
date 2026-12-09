@@ -58,7 +58,15 @@ class Msg:
 
 
 async def read_head(r):
-    data = await r.readuntil(b"\r\n\r\n")
+    first = await r.readuntil(b"\r\n")
+    while first == b"\r\n":            # RFC 9112 2.2: ignore empty lines before the start line
+        first = await r.readuntil(b"\r\n")
+    data = first
+    while True:
+        ln = await r.readuntil(b"\r\n")
+        data += ln
+        if ln == b"\r\n":
+            break
     lines = data[:-4].decode("latin1").split("\r\n")
     hdrs = []
     for ln in lines[1:]:

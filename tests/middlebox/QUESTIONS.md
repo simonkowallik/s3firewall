@@ -36,9 +36,11 @@ Collected while working unattended. None of them blocked the work; the default c
    archived Mint or the storj fork. Should a gateway-mint run be added as well? It would bring
    PHP/Ruby/.NET SDKs, which the suite does not cover yet.
 
-8. **TLS and HTTP/2 front (report open question 4).** Not implemented yet: TLS on the client leg needs
-   the middlebox's certificate and CA, and HTTP/2 needs a middlebox that offers it. Which will
-   s3firewall offer?
+8. **TLS and HTTP/2 front (report open question 4).** TLS on the client leg is now covered with
+   haproxy as the TLS-offload reference (`MB_IMPL=haproxy-tls`, lab CA from `lab/tls/gen.sh`):
+   TLS 1.2/1.3, SNI forms, and the whole suite over TLS. Not covered: TLS on the middlebox→backend
+   leg, HTTP/2 on the client leg, and the client matrix over TLS (that needs a TLS-terminating
+   client-side tap). Which of these will s3firewall offer?
 
 9. **haproxy header-count limit.** Default haproxy (`tune.http.maxhdr 101`) answers 400 to a valid S3
    PUT with 120 small `x-amz-meta-*` headers (`put-meta-120-headers`, probe `v-many-headers`). S3
@@ -54,3 +56,15 @@ Collected while working unattended. None of them blocked the work; the default c
     one bucket a backend refuses to delete made 237 later tests error on SILO. `tools/s3tests.py`
     now loads a plugin (`tools/s3tests_pytest/`) that makes cleanup best-effort, the same way for
     the direct and the via run. OK to keep, or should the suite run unmodified?
+
+12. **warp SigV2.** warp 1.3.1 (pinned) has no SigV2 option, so the planned `--signature S3V2`
+    variant is not run. SigV2 traffic comes from boto3-sigv2, minio-go-sigv2 and s3cmd-sigv2 in the
+    client matrix. Pin an older warp as well, or is that enough?
+
+13. **Runner AWS config.** This environment's `~/.aws/config` sets `s3.payload_signing_enabled =
+    false`, which silently switched every AWS SDK/CLI to `UNSIGNED-PAYLOAD`. Clients and the
+    s3-tests runner now get `AWS_CONFIG_FILE=/dev/null` unless a client configuration brings its
+    own file. Should payload signing disabled be its own client configuration in the matrix?
+
+14. **Half-close under TLS.** `test_half_close_after_request` runs on plain listeners only; a TLS
+    close_notify-but-keep-reading variant would need a custom TLS client. Worth adding?

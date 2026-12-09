@@ -29,7 +29,8 @@ MUTANTS = ["normalize-path", "decode-path", "merge-dup-headers", "rewrite-host",
 # (false-positive control, report C5)
 BENIGN = ["add-xff", "lowercase-headers", "rechunk"]
 DEFAULT_TESTS = ["tests/test_00_topology.py", "tests/test_http_framing.py", "tests/test_concurrency.py",
-                 "tests/test_payload_modes.py", "tests/test_dialects.py", "tests/test_parse_differential.py"]
+                 "tests/test_payload_modes.py", "tests/test_dialects.py", "tests/test_parse_differential.py",
+                 "tests/test_faults.py"]
 # a dialect subset that touches paths, headers, checksums, conditionals and errors (keeps a run short)
 SMOKE_CASES = ("get-key-space,get-key-double-slash,get-key-tilde,put-key-dot-segment,get-key-ctrl-tab,"
                "get-hdr-dup-meta-headers,put-content-md5,put-checksum-crc32-hdr,put-checksum-crc64-hdr,delobjs-,"

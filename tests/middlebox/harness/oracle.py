@@ -3,13 +3,19 @@ import re
 
 VOLATILE_TAGS = ["RequestId", "HostId", "LastModified", "UploadId", "VersionId", "NextUploadIdMarker",
                  "UploadIdMarker", "Initiated", "CreationDate", "NextVersionIdMarker", "VersionIdMarker",
-                 "ID", "DisplayName", "Resource"]
+                 "ID", "DisplayName", "Resource",
+                 # SignatureDoesNotMatch details echo the request's own timestamp, Host:port and
+                 # signature, which differ by construction between the two paths; the wire oracle
+                 # checks the request bytes themselves
+                 "StringToSign", "StringToSignBytes", "CanonicalRequest", "CanonicalRequestBytes",
+                 "SignatureProvided", "Expires", "ServerTime", "X-Amz-Expires"]
 COMPARE_HEADERS = ["content-length", "content-range", "content-type", "etag", "accept-ranges",
                    "x-amz-mp-parts-count", "x-amz-tagging-count", "cache-control", "content-disposition",
                    "content-encoding", "content-language", "expires", "x-amz-delete-marker",
                    "x-amz-storage-class", "x-amz-object-lock-mode", "x-amz-server-side-encryption"]
 
 PASS, MB_DEFECT, BACKEND_DEFECT, DIVERGENT = "PASS", "MB-DEFECT", "BACKEND-DEFECT", "DIVERGENT"
+GATEWAY_ERRORS = (502, 503, 504)
 
 
 def mask(body, subst=None):
@@ -30,6 +36,8 @@ def is_xml(resp):
 def compare(direct, via, subst=None, headers=COMPARE_HEADERS, body=True):
     """Compare two rawhttp.Resp of the same scenario. Returns a list of differences."""
     out = []
+    if direct.error and not via.error and via.status in GATEWAY_ERRORS:
+        return out   # the backend dropped the connection; the middlebox reported it as a gateway error
     if direct.error or via.error:
         if bool(direct.error) != bool(via.error):
             out.append(f"transport: direct={direct.short()} via={via.short()}")
