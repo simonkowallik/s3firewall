@@ -2,7 +2,7 @@
 
 Date: 2026-12-09. Phase: research and analysis only (no design, no code).
 
-This report consolidates eight research threads. The detail, sources and per-topic requirement lists are in
+This report consolidates twelve research threads. The detail, sources and per-topic requirement lists are in
 `findings/`; the machine-readable API catalog is in `catalog/`. Read this file for the conclusions and the
 decisions that are open; read the findings files for evidence.
 
@@ -17,6 +17,11 @@ decisions that are open; read the findings files for evidence.
 | `findings/06-dialects.md` | 23 server dialects, ~40 clients, common core | 40 |
 | `findings/07-attack-surface.md` | Threat catalogue, 98 CVEs, ATT&CK mapping, P1–P3 | 40 |
 | `findings/08-bigip-platform.md` | TMOS capabilities and hard limits | 16 constraints |
+| `findings/09-lab-backends.md` | Runnable open-source and evaluation backends, lab matrix | — |
+| `findings/10-backend-operations.md` | Operations each open-source backend implements (from source), fall-through | 15 |
+| `findings/11-clients-and-test-suites.md` | Top client implementations, reusable test suites, test structure | — |
+| `findings/12-icap-feasibility.md` | ICAP content scanning per transfer mode | 18 |
+| `catalog/backend_support.json` | Per-backend operation support for 9 open-source servers, 48 extra operations | — |
 
 ## 0. Scope
 
@@ -96,6 +101,105 @@ must not reach the backend just because no S3 rule matched it.
     pre-signed expiry, replay and clock-skew protection) as early access in June 2026; they are not in the
     release notes or iRules reference as of this date. This overlaps with the project and needs
     clarification from F5 before design (decision D6).
+
+## 2a. Findings of the second round (after decisions D1–D8)
+
+### 2a.1 Operations the S3-compatible ecosystem implements (`findings/10`)
+
+Read from router source of nine open-source servers; not lab-tested.
+
+| Backend | Catalog operations with a handler |
+|---|---|
+| RustFS | 77 |
+| Ceph RGW | 70 |
+| SeaweedFS | 69 |
+| Zenko CloudServer | 67 |
+| MinIO (last community release) | 57 |
+| Versity Gateway | 56 |
+| Ozone S3 gateway | 33 |
+| Garage | 31 |
+| Swift s3api | 26 |
+
+- 21 operations are implemented by all nine; the union is 85 of 119.
+- 34 catalog operations are implemented by none (metadata tables, annotations, analytics, inventory,
+  metrics, intelligent-tiering, ABAC, CreateSession, UpdateObjectEncryption, WriteGetObjectResponse).
+  This confirms the D4 scope cut.
+- 48 vendor operations outside the catalog, each with a proposed access class in `findings/10`.
+
+**Most important result: unknown sub-resources fall through to a different operation.** On most servers a
+request with a sub-resource the server does not implement is executed as the plain operation for that
+method:
+
+| Request | Runs as | Where |
+|---|---|---|
+| `DELETE /b?publicAccessBlock` (also ownershipControls, analytics, …) | DeleteBucket | MinIO (verified in source: the not-implemented routes at `cmd/api-router.go:619` are registered after the catch-all DeleteBucket route at line 601) |
+| `PUT /b?<unknown>` | CreateBucket | most servers |
+| `GET /b?<unknown>` | ListObjects | most servers |
+| `DELETE /b?lifecycle` | delete the container | Swift s3api |
+| `PUT /b/k?retention`, `?legal-hold` | overwrite the object | Swift s3api |
+| `PUT` or `DELETE /b/k?annotation`, `?encryption` | PutObject / DeleteObject | several |
+| `PUT /b/k?x-id=PutObjectAcl` | PutObjectAcl (the `x-id` value selects the operation) | RustFS |
+
+For the firewall this means: a policy that allows a config operation but forbids deletes or writes can be
+bypassed if the firewall classifies by the AWS catalog while the backend dispatches differently. The
+classifier must know, per backend, which operations exist, and reject everything else (C5 with a
+backend operation list). `x-id` must be rejected for RustFS rather than ignored.
+
+Other behaviours that contradict the request's appearance:
+- MinIO treats any form-urlencoded POST, to any path, as an STS call.
+- SeaweedFS routes to S3 Tables or S3 Vectors by the service name in the signature's credential scope.
+- Versity serves a PATCH admin API on the S3 port when `--admin-port` is not set.
+- MinIO `GET ?replication-check` writes and deletes test objects on replication targets.
+
+### 2a.2 Lab backends (`findings/09`)
+
+- **MinIO community edition**: repository archived 2026-04-25, last release `RELEASE.2025-10-15T17-29-55Z`,
+  official images no longer pullable. Maintained fork: SILO (`pgsty/silo`, AGPL).
+- **Recommended open-source lab set**: Ceph RGW, SILO, last upstream MinIO, Garage, Versity Gateway,
+  RustFS, Zenko CloudServer, Swift s3api, s3proxy (switchable auth strictness); SeaweedFS optional
+  (its signature code derives from MinIO).
+- **Commercial**: no public evaluation for StorageGRID, Pure, VAST, IBM COS, Hitachi, RING. Trials exist for
+  Scality ARTESCA (30 days), Cloudian (45 days), ONTAP Select (90 days). Dell ObjectScale Community
+  Edition downloads are gated. StorageGRID and ObjectScale need vendor access.
+- **Lab traps**: SeaweedFS zero-config, Ozone without Kerberos and LocalStack accept unsigned requests by
+  default; Garage has no TLS; Swift s3api allows 1000 parts by default.
+
+### 2a.3 Clients and test suites (`findings/11`)
+
+- Top 10 distinct client implementations (own signing code): botocore, AWS Java SDK v2, AWS Go SDK v2
+  (also in rclone), minio-go, AWS Java SDK v1, AWS JS SDK v3, s3fs-fuse, s3cmd, AWS .NET SDK, AWS Go SDK v1
+  (in s5cmd, goofys). Runners-up: AWS CRT (mountpoint-s3), Rust `object_store`, DuckDB `httpfs`.
+- Reusable suites: ceph s3-tests (about 1,085 tests, now inside the ceph/ceph repository, boto3 only, the
+  only suite with several identities); minio/mint (14 SDKs and tools, archived, single key); versitygw
+  tests (active, hand-built signed requests).
+- No existing suite tests firewall policies; those must be written. Malformed requests need an in-house
+  SigV4 signer checked against the AWS test vectors (`curl --aws-sigv4` normalizes paths).
+- Matrix: full about 120,000 runs; minimal subset of 11 client configurations × 3 backends × 4 identities
+  × 60 scenarios, about 7,900 runs, covering every payload and signing mode once.
+
+### 2a.4 ICAP content scanning (`findings/12`)
+
+Answer to D7: **inline ICAP is reliable only for single-request uploads with a plain (not aws-chunked) body
+below the scanner's size limit.** Everything else needs scanning after upload plus a read gate.
+
+| Transfer mode | Inline ICAP |
+|---|---|
+| Single PutObject, plain body | Feasible |
+| Multipart parts, POST Object, gzip | Partial (parts scanned alone; split content evades) |
+| aws-chunked uploads (default of current AWS SDKs) | Not feasible: no scanner understands the framing and BIG-IP cannot de-frame for the scanner only |
+| CopyObject, UploadPartCopy | Not feasible (no data passes) |
+| Client-side encrypted data | Not feasible |
+| SSE-C uploads | Feasible (plaintext on the wire); inline is the only place it can be scanned |
+| GetObject full / Range / partNumber | Full feasible; partial reads unreliable |
+
+- BIG-IP request-adapt streams the body to the scanner and forwards whatever body the scanner returns, so
+  it cannot enforce "unmodified". Integrity then depends on a scan-only scanner and the backend checking
+  the signed payload hash or checksum. `UNSIGNED-PAYLOAD` without a checksum would store a modified body.
+- Default scanner limits fail open: c-icap/ClamAV skips objects above 5 MB, so every multipart part passes
+  unscanned; ClamAV's hard limit is 2 GB.
+- Advanced WAF antivirus buffers at most 30 MB and scans only form-file uploads, not PutObject/UploadPart.
+- Alternative: backend notification → scan → move to a clean bucket or tag; the firewall allows reads only
+  from clean buckets. The bucket-split variant needs no state in the firewall.
 
 ## 3. What the firewall has to understand
 
@@ -338,12 +442,12 @@ Answers given on 2026-12-09, with the consequences for the requirements.
 | # | Decision | Answer | Consequence |
 |---|---|---|---|
 | D1 | Auth model | All three, as selectable modes: (a) structural checks, (b) verify only, (c) verify and re-sign | Section 4.2 applies in every mode; section 4.6 applies in (b) and (c). Because the targets are on-prem stores, secret keys are obtainable from the backend's admin side, so (b) and (c) are feasible. Each mode needs its own key store and sync design (design phase). |
-| D2 | Backends and clients for verification | Several open-source / freely available backends; the top 10 client implementations as the basis of a test suite | Research started: `findings/09` (lab backends), `findings/10` (operations implemented per backend), `findings/11` (clients and reusable test suites). |
+| D2 | Backends and clients for verification | Several open-source / freely available backends; the top 10 client implementations as the basis of a test suite | See 2a.1–2a.3. Commercial backends need vendor access. |
 | D3 | TMOS version | 21.1 / latest; platform choice not in scope yet | Nothing excluded on platform grounds yet. 21.x has native `JSON::*` commands. |
 | D4 | Signature versions and AWS-specific features | The signature versions currently in use. Focus on S3 as adopted by MinIO, Dell/EMC, NetApp and open source; AWS is not the primary goal | See 6.1. |
 | D5 | Unsigned-trailer upload mode | Unclear | Explained in 6.2 with a recommendation. |
 | D6 | F5's announced S3-native iRules | Ignore for now | Removed from scope. |
-| D7 | Object content inspection | Via ICAP, depending on transport feasibility | Research started: `findings/12`. |
+| D7 | Object content inspection | Via ICAP, depending on transport feasibility | Inline feasible only for plain single uploads; see 2a.4. Post-upload scanning with a read gate covers the rest. |
 | D8 | Direction | Ingress only: protect the S3 storage system | Egress requirements (destination allow-lists, bucket-owner checks against squatting) dropped. |
 
 ### 6.1 Scope after D4
@@ -425,6 +529,9 @@ trailer names), otherwise it breaks current clients.
 5. BIG-IP: `HTTP::uri` byte-exactness; header-name case and order; `Expect: 100-continue` with and without
    `HTTP::collect`; aws-chunked and nested chunking through `sustain`; trailers; `:authority` vs Host on h2.
 6. BIG-IP: CPU cost of the classifier and of the SigV4 HMAC chain at target request rate; iRule size limit.
-7. BIG-IP: LTM request-adapt/ICAP with multi-GB bodies (only if D7 is yes).
+7. BIG-IP: request-adapt/ICAP with multi-GB bodies; framing of the body returned to the backend
+   (re-chunking would be rejected); who answers `Expect: 100-continue`; scanner over-limit behaviour.
+9. Per backend: every fall-through in `findings/10` (start with MinIO `DELETE ?publicAccessBlock` and
+   Swift `PUT ?retention`), on a disposable bucket.
 8. Client matrix through the firewall: default and `WHEN_REQUIRED` checksum configuration, single,
    multipart and ranged transfers.
