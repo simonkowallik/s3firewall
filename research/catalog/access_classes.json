@@ -1,0 +1,1073 @@
+[
+ {
+  "operation": "AbortMultipartUpload",
+  "method": "DELETE",
+  "level": "object",
+  "access_class": "data-delete",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "CompleteMultipartUpload",
+  "method": "POST",
+  "level": "object",
+  "access_class": "data-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "CopyObject",
+  "method": "PUT",
+  "level": "object",
+  "access_class": "data-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": "reads x-amz-copy-source"
+ },
+ {
+  "operation": "CreateBucket",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-lifecycle",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "CreateBucketMetadataConfiguration",
+  "method": "POST",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "CreateBucketMetadataTableConfiguration",
+  "method": "POST",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "CreateMultipartUpload",
+  "method": "POST",
+  "level": "object",
+  "access_class": "data-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "CreateSession",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "session",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "DeleteBucket",
+  "method": "DELETE",
+  "level": "bucket",
+  "access_class": "bucket-lifecycle",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "DeleteBucketAnalyticsConfiguration",
+  "method": "DELETE",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "DeleteBucketCors",
+  "method": "DELETE",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "DeleteBucketEncryption",
+  "method": "DELETE",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "DeleteBucketIntelligentTieringConfiguration",
+  "method": "DELETE",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "DeleteBucketInventoryConfiguration",
+  "method": "DELETE",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "DeleteBucketLifecycle",
+  "method": "DELETE",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "DeleteBucketMetadataConfiguration",
+  "method": "DELETE",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "DeleteBucketMetadataTableConfiguration",
+  "method": "DELETE",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "DeleteBucketMetricsConfiguration",
+  "method": "DELETE",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "DeleteBucketOwnershipControls",
+  "method": "DELETE",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": true,
+  "second_resource": null
+ },
+ {
+  "operation": "DeleteBucketPolicy",
+  "method": "DELETE",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": true,
+  "second_resource": null
+ },
+ {
+  "operation": "DeleteBucketReplication",
+  "method": "DELETE",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "DeleteBucketTagging",
+  "method": "DELETE",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "DeleteBucketWebsite",
+  "method": "DELETE",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "DeleteObject",
+  "method": "DELETE",
+  "level": "object",
+  "access_class": "data-delete",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "DeleteObjectAnnotation",
+  "method": "DELETE",
+  "level": "object",
+  "access_class": "object-meta-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "DeleteObjectTagging",
+  "method": "DELETE",
+  "level": "object",
+  "access_class": "object-meta-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "DeleteObjects",
+  "method": "POST",
+  "level": "bucket",
+  "access_class": "data-delete",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": "keys are in the XML body"
+ },
+ {
+  "operation": "DeletePublicAccessBlock",
+  "method": "DELETE",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": true,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketAbac",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketAccelerateConfiguration",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketAcl",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketAnalyticsConfiguration",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketCors",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketDefaultStorageClass",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketEncryption",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketIntelligentTieringConfiguration",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketInventoryConfiguration",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketLifecycle",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketLifecycleConfiguration",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketLocation",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "list",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketLogging",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketMetadataConfiguration",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketMetadataTableConfiguration",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketMetricsConfiguration",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketNotification",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketNotificationConfiguration",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketOwnershipControls",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketPolicy",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketPolicyStatus",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketReplication",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketRequestPayment",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketTagging",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketVersioning",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetBucketWebsite",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetObject",
+  "method": "GET",
+  "level": "object",
+  "access_class": "data-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetObjectAcl",
+  "method": "GET",
+  "level": "object",
+  "access_class": "object-meta-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetObjectAnnotation",
+  "method": "GET",
+  "level": "object",
+  "access_class": "object-meta-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetObjectAttributes",
+  "method": "GET",
+  "level": "object",
+  "access_class": "data-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetObjectLegalHold",
+  "method": "GET",
+  "level": "object",
+  "access_class": "object-meta-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetObjectLockConfiguration",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetObjectRetention",
+  "method": "GET",
+  "level": "object",
+  "access_class": "object-meta-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetObjectTagging",
+  "method": "GET",
+  "level": "object",
+  "access_class": "object-meta-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetObjectTorrent",
+  "method": "GET",
+  "level": "object",
+  "access_class": "data-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetPart",
+  "method": "GET",
+  "level": "object",
+  "access_class": "data-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "GetPublicAccessBlock",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "HeadBucket",
+  "method": "HEAD",
+  "level": "bucket",
+  "access_class": "list",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "HeadObject",
+  "method": "HEAD",
+  "level": "object",
+  "access_class": "data-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "ListBucketAnalyticsConfigurations",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "ListBucketIntelligentTieringConfigurations",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "ListBucketInventoryConfigurations",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "ListBucketMetricsConfigurations",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "bucket-config-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "ListBuckets",
+  "method": "GET",
+  "level": "service",
+  "access_class": "list",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "ListDirectoryBuckets",
+  "method": "GET",
+  "level": "service",
+  "access_class": "list",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "ListMultipartUploads",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "list",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "ListObjectAnnotations",
+  "method": "GET",
+  "level": "object",
+  "access_class": "object-meta-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "ListObjectVersions",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "list",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "ListObjects",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "list",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "ListObjectsV2",
+  "method": "GET",
+  "level": "bucket",
+  "access_class": "list",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "ListParts",
+  "method": "GET",
+  "level": "object",
+  "access_class": "list",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketAbac",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": true,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketAccelerateConfiguration",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketAcl",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": true,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketAnalyticsConfiguration",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketCors",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketDefaultStorageClass",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketEncryption",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketIntelligentTieringConfiguration",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketInventoryConfiguration",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketLifecycle",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketLifecycleConfiguration",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketLogging",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketMetricsConfiguration",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketNotification",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketNotificationConfiguration",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketOwnershipControls",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": true,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketPolicy",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": true,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketReplication",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketRequestPayment",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketTagging",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketVersioning",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutBucketWebsite",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutObject",
+  "method": "PUT",
+  "level": "object",
+  "access_class": "data-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutObjectAcl",
+  "method": "PUT",
+  "level": "object",
+  "access_class": "object-meta-write",
+  "mutating": true,
+  "permissions_management": true,
+  "second_resource": null
+ },
+ {
+  "operation": "PutObjectAnnotation",
+  "method": "PUT",
+  "level": "object",
+  "access_class": "object-meta-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutObjectLegalHold",
+  "method": "PUT",
+  "level": "object",
+  "access_class": "object-meta-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutObjectLockConfiguration",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutObjectRetention",
+  "method": "PUT",
+  "level": "object",
+  "access_class": "object-meta-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutObjectTagging",
+  "method": "PUT",
+  "level": "object",
+  "access_class": "object-meta-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "PutPublicAccessBlock",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": true,
+  "second_resource": null
+ },
+ {
+  "operation": "RenameObject",
+  "method": "PUT",
+  "level": "object",
+  "access_class": "data-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": "reads and deletes x-amz-rename-source"
+ },
+ {
+  "operation": "RestoreObject",
+  "method": "POST",
+  "level": "object",
+  "access_class": "data-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": "optional OutputLocation bucket in body"
+ },
+ {
+  "operation": "SelectObjectContent",
+  "method": "POST",
+  "level": "object",
+  "access_class": "data-read",
+  "mutating": false,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "UpdateBucketMetadataAnnotationTableConfiguration",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "UpdateBucketMetadataInventoryTableConfiguration",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "UpdateBucketMetadataJournalTableConfiguration",
+  "method": "PUT",
+  "level": "bucket",
+  "access_class": "bucket-config-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "UpdateObjectEncryption",
+  "method": "PUT",
+  "level": "object",
+  "access_class": "object-meta-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "UploadPart",
+  "method": "PUT",
+  "level": "object",
+  "access_class": "data-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ },
+ {
+  "operation": "UploadPartCopy",
+  "method": "PUT",
+  "level": "object",
+  "access_class": "data-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": "reads x-amz-copy-source"
+ },
+ {
+  "operation": "WriteGetObjectResponse",
+  "method": "POST",
+  "level": "service",
+  "access_class": "data-write",
+  "mutating": true,
+  "permissions_management": false,
+  "second_resource": null
+ }
+]

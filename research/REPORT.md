@@ -8,7 +8,7 @@ decisions that are open; read the findings files for evidence.
 
 | File | Topic | Derived requirements |
 |---|---|---|
-| `catalog/` | 119 operations, 39 structured bodies, header/query maps (botocore 1.44.21) | — |
+| `catalog/` | 119 operations, 39 structured bodies, header/query maps, access classes (botocore 1.44.21) | — |
 | `findings/01-addressing.md` | Bucket/key extraction, endpoint forms, operation dispatch | 35 |
 | `findings/02-headers.md` | Request headers and query parameters per operation | 38 |
 | `findings/03-authentication.md` | SigV4/SigV4A/SigV2, pre-signed URLs, POST policy | 40 |
@@ -17,6 +17,25 @@ decisions that are open; read the findings files for evidence.
 | `findings/06-dialects.md` | 23 server dialects, ~40 clients, common core | 40 |
 | `findings/07-attack-surface.md` | Threat catalogue, 98 CVEs, ATT&CK mapping, P1–P3 | 40 |
 | `findings/08-bigip-platform.md` | TMOS capabilities and hard limits | 16 constraints |
+
+## 0. Scope
+
+The purpose of the firewall is to **limit S3 operations**: decide per request whether an identity may
+perform an operation on a bucket or object. Examples that the requirements must support:
+
+- read-only mode for specific identities;
+- only specific buckets writable;
+- only specific objects (keys or prefixes) writable.
+
+Two categories of traffic arrive on an S3 listener and are kept separate throughout this report:
+
+| Category | What it is | Treatment |
+|---|---|---|
+| S3 | Requests of the S3 API (the 119 catalog operations, POST Object, CORS preflight, pre-signed forms) | Classified and subjected to policy (sections 3–4) |
+| Non-S3 | Admin, identity, metrics, health, inter-node and other-protocol endpoints that vendors expose on the same port | Not S3. Identified and blocked or separately gated (section 3.4); never passed through the S3 policy engine |
+
+Getting the second category wrong defeats the first: a request the classifier does not recognise as S3
+must not reach the backend just because no S3 rule matched it.
 
 ## 1. Reliability of this research
 
@@ -92,15 +111,13 @@ decisions that are open; read the findings files for evidence.
 | Second resources | `x-amz-copy-source`, `x-amz-rename-source`, DeleteObjects keys, list `prefix`, targets inside config bodies | Need their own authorization. |
 | Header-equivalents in the body | POST form fields, aws-chunked trailers | ACL, SSE-C key, redirect and checksums invisible to header rules. |
 
-### 3.2 On the wire but outside the AWS operation model
+### 3.2 S3 requests outside the AWS operation model
 
 - **POST Object** (browser form upload): bucket-level POST with `multipart/form-data`; key and auth are in the body.
 - **OPTIONS** CORS preflight: unauthenticated.
 - **Signing/protocol headers**: `Authorization`, `x-amz-date`, `x-amz-content-sha256`, `x-amz-security-token`,
   `x-amz-decoded-content-length`, `x-amz-trailer`, pre-sign parameters, and the `x-id` hint that SDKs add.
-- **Vendor APIs on the same listener**: MinIO `/minio/*` and STS `POST /`; Ceph admin, Swift, STS, IAM and
-  SNS-style topics; Scality `/_/*`; StorageGRID `?x-ntap-sg-*`; ECS `?ping`, `?query=`. See `findings/06`, section 2.25.
-- **Vendor semantics on standard-looking requests**: ECS `PUT` + `Range` is a partial overwrite; Ceph
+- **Vendor semantics on standard-looking S3 requests**: ECS `PUT` + `Range` is a partial overwrite; Ceph
   `?append&position=`; MinIO `x-minio-extract` and `x-amz-meta-snowball-auto-extract` unpack archives
   server-side; R2 `cf-create-bucket-if-missing` creates buckets.
 
@@ -115,11 +132,92 @@ decisions that are open; read the findings files for evidence.
 - Clients open 4–25 connections per transfer; s5cmd up to 256.
 - Block responses must be complete 4xx S3 error XML. SDKs retry 5xx, `RequestTimeout`, `SlowDown` and resets.
 
+### 3.4 Non-S3 surface on the S3 listener
+
+These are not S3 endpoints. They share the port, and most are reachable by path or by a form-encoded
+`POST /`, so a classifier that only knows S3 would see them as bucket or object requests.
+
+| Backend | Non-S3 surface on the S3 port |
+|---|---|
+| MinIO | `/minio/admin/v3`, `/minio/kms`, `/minio/health`, `/minio/v2/metrics`, inter-node `/minio/{grid,storage,peer,bootstrap,lock}`; STS as `POST /` with `Action=` |
+| Ceph RGW | Admin ops `/admin`, Swift `/swift` and `/auth`, STS and IAM as `POST /` with `Action=`, SNS-style topics, s3control; all enabled by default on one listener |
+| Scality CloudServer | `/_/healthcheck`, `/_/backbeat`, `/_/metadata`, `/_/report` |
+| StorageGRID | `?x-ntap-sg-*` management parameters, unauthenticated `OPTIONS /` health |
+| Dell ECS | unauthenticated `GET /?ping`, metadata search `?query=` (unverified) |
+
+Consequences:
+
+- Identification is per backend (a profile list of reserved path prefixes, reserved bucket names, vendor
+  query markers and `Action=` calls) and applies in both addressing styles.
+- Default is block. Health endpoints are reachable by BIG-IP monitors only. If STS is needed it gets its
+  own listener or rule class, not the S3 policy.
+- Several of the worst backend CVEs sit here (MinIO CVE-2023-28432 bootstrap disclosure, CVE-2024-55949
+  IAM import; Ceph CVE-2024-48916 and CVE-2026-39944 on STS). Detail in `findings/06` section 2.25 and
+  `findings/07` sections 2.5 and 2.8.
+
 ## 4. Requirements
 
 The eight findings files contain about 260 numbered requirements with test descriptions. They overlap
 heavily; this is the de-duplicated set. Priorities follow `findings/07` (P1 blocks a known CVE class or a
 one-request high-impact action; P2 constrains abuse; P3 hardening). "Keys" = needs secret keys.
+
+### 4.0 Policy enforcement (core use case)
+
+A policy decision needs four inputs per request: identity, operation, bucket, key. Sections 4.1–4.4 are the
+preconditions for extracting them reliably; this section is what is done with them.
+
+**Access classes.** `catalog/access_classes.md` assigns each of the 119 operations to one class. This is
+the project's own classification by operation semantics, not AWS's IAM access-level list.
+
+| Class | Mutating | Ops | Examples |
+|---|---|---|---|
+| data-read | no | 6 | GetObject, HeadObject, GetObjectAttributes, GetPart, SelectObjectContent |
+| list | no | 9 | ListObjectsV2, ListObjectVersions, ListMultipartUploads, ListParts, ListBuckets, HeadBucket |
+| object-meta-read | no | 6 | GetObjectAcl, GetObjectTagging, GetObjectRetention |
+| bucket-config-read | no | 31 | GetBucketPolicy, GetBucketVersioning, GetBucketLifecycleConfiguration |
+| session | no | 1 | CreateSession (S3 Express; carries a ReadOnly/ReadWrite mode header) |
+| data-write | yes | 9 | PutObject, CopyObject, multipart create/upload/complete, RenameObject, RestoreObject |
+| data-delete | yes | 3 | DeleteObject, DeleteObjects, AbortMultipartUpload |
+| object-meta-write | yes | 8 | PutObjectAcl, PutObjectTagging, PutObjectRetention, PutObjectLegalHold |
+| bucket-config-write | yes | 44 | PutBucketPolicy, PutBucketLifecycleConfiguration, PutBucketVersioning |
+| bucket-lifecycle | yes | 2 | CreateBucket, DeleteBucket |
+
+**What each example policy requires.**
+
+| Policy | Rule | What makes it harder than it looks |
+|---|---|---|
+| Read-only identity | Allow only the non-mutating classes for that identity | The HTTP method is not the test: SelectObjectContent is a POST that reads, and POST Object is a write outside the catalog. No catalog operation mutates through GET or HEAD. Vendor extensions must be checked per backend. |
+| Only specific buckets writable | Mutating classes allowed only where the target bucket is on the list | The bucket must come from the same host/path rule the backend uses (C2). CopyObject and UploadPartCopy write to the URL bucket and read another. Bucket-config writes change data indirectly: lifecycle expiry deletes objects, replication copies them, a bucket policy changes who can write. CreateBucket and DeleteBucket need their own rule. |
+| Only specific objects writable | Mutating object-level classes allowed only where the key matches an exact key or prefix | Keys are matched after exactly one percent-decode, never normalized (C3). The key is not always in the URL: DeleteObjects carries keys in the XML body, POST Object in a form field, RenameObject has a source key in a header. All multipart calls carry the key in the URL, so no upload state is needed for this rule. Version-specific deletes and object-meta writes (ACL, tags, retention) are separate decisions. |
+
+**Identity.** Without secret keys the identity is the access key ID that the request claims.
+
+- Restricting by claimed key ID is sound for a *restriction*: a request claiming key X only succeeds if the
+  backend verifies it against X's secret, so the holder of X cannot escape X's policy by claiming Y.
+- This holds only if firewall and backend read the same key ID from the same request. That is why exactly
+  one auth carrier, strict carrier syntax and signed-header coverage (A1–A3) are preconditions, and why
+  unknown key IDs and anonymous requests must fall into the most restrictive policy, not the default-allow one.
+- The key ID is present in every carrier: `Authorization` header, `X-Amz-Credential` in pre-signed URLs,
+  form field in POST Object, `AWSAccessKeyId` in SigV2. A pre-signed URL minted before a policy change is
+  still subject to the policy, because the key ID travels with it.
+- Gaps:
+  - STS temporary credentials have key IDs that do not reveal the parent identity.
+  - MinIO service accounts and Ceph subusers give one principal several key IDs.
+  - A key ID that the firewall cannot map must therefore be denied or mapped by an explicit rule.
+- Other identity sources that need no keys: client certificate (mTLS), source network, listener.
+  They can be combined with the key ID.
+
+| # | Requirement | Prio |
+|---|---|---|
+| P1 | Policy decision on (identity, operation or access class, bucket, key or prefix) with default deny; rules expressible per access class and per single operation. | P1 |
+| P2 | Read-only mode per identity as an allow-list of the non-mutating classes; POST Object and unknown operations count as mutating. | P1 |
+| P3 | Writable-bucket and writable-key/prefix lists per identity, applied to every place a target key appears: URL, DeleteObjects body, POST form field, rename source. | P1 |
+| P4 | Second-resource decisions: read permission on copy and rename sources; delete permission on rename sources. | P1 |
+| P5 | Bucket-config-write and bucket-lifecycle classes decided separately from data writes; a writable bucket does not imply configurable. | P1 |
+| P6 | Identity resolved from exactly one carrier; unknown, unmappable and anonymous identities get the most restrictive policy. Optional binding of key ID to client certificate or source network. | P1 |
+| P7 | Key matching semantics defined once (exact, prefix; case-sensitive; on the once-decoded key) and identical for all operations. | P1 |
+| P8 | Policy data separate from logic (data groups or external files), changeable without code change, with a log-only mode per rule. | P2 |
+| P9 | Every deny logged with identity, operation, bucket, key and rule ID. | P1 |
 
 ### 4.1 Classification and addressing
 
@@ -130,7 +228,7 @@ one-request high-impact action; P2 constrains abuse; P3 hardening). "Keys" = nee
 | C3 | Extract bucket and key from raw bytes; never normalize, re-encode or case-fold; forward request line and Host byte-identical. Evaluate policy on the once-decoded key. | P1 |
 | C4 | Reject keys and buckets that backends may read differently: malformed or double percent-encoding, NUL and control characters, invalid UTF-8, `.`/`..` segments, key over 1024 bytes, bare `+` in path (configurable). | P1 |
 | C5 | Closed-world operation classifier per `findings/01` section 5.3; reject unknown, duplicated, case-variant or percent-encoded parameter names, more than one marker, and markers with values. | P1 |
-| C6 | Reserved-path and reserved-bucket block per backend (`/minio/`, `/admin/`, `/swift/`, `/auth/`, `/_/`, …) and `Action=` calls on `/` (query or form body). Health endpoints reachable by BIG-IP monitors only. | P1 |
+| C6 | Non-S3 surface (section 3.4) identified before S3 classification and blocked by default: reserved paths and bucket names per backend, vendor query markers, `Action=` calls on `/` (query or form body). Health endpoints reachable by BIG-IP monitors only. | P1 |
 | C7 | Method allow-list GET/HEAD/PUT/POST/DELETE (OPTIONS by dedicated rule). No method-override headers. | P1 |
 | C8 | Model or reject non-generic AWS host forms (access points, MRAP, Object Lambda, S3 Express, website, s3-control). | P2 |
 
@@ -199,7 +297,7 @@ The initial brief covered addressing, headers, SigV4/pre-signed URLs, payload sc
 The research adds:
 
 1. Parser-differential control as the governing design rule (closed world, reject ambiguity).
-2. Admin, identity and other-protocol APIs on the S3 port.
+2. Non-S3 surface on the S3 port (admin, identity, metrics, other protocols): not S3, but must be identified and blocked.
 3. POST Object form uploads as a separate request class with auth and headers in the body.
 4. Second-resource authorization (copy-source, rename-source, body targets, list prefixes).
 5. Signed-header coverage and payload-mode allow-listing as CVE mitigations.
