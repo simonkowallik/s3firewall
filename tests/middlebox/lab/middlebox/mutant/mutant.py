@@ -22,6 +22,12 @@ Mutations:
   truncate-response close the client connection half-way through response bodies > 64 KiB
   cross-wire        sometimes serve a GET a cached response that belonged to another connection
   status-rewrite    turn backend 5xx/503 into 500 and 304 into 200 (with an empty body)
+  lenient-framing   on Content-Length + Transfer-Encoding drop Content-Length and keep the connection
+                    open (RFC 9112 6.1 requires closing it): the classic CL.TE desync
+  add-xff           BENIGN: add X-Forwarded-For (allowed by the wire rules; must NOT be killed)
+  lowercase-headers BENIGN: lower-case all request header names (allowed; must NOT be killed)
+  rechunk           BENIGN: re-chunk HTTP chunked request bodies into 1 KiB chunks, payload and
+                    trailers unchanged (allowed; must NOT be killed)
 """
 import argparse
 import asyncio
@@ -106,6 +112,12 @@ def mutate_request(m, up):
         m.headers.insert(0, ["Host", up])
     if "add-amz-header" in MUT:
         m.headers.append(["x-amz-meta-mutant", "1"])
+    if "lenient-framing" in MUT and m.get("content-length") is not None and m.get("transfer-encoding"):
+        m.drop("content-length")
+    if "add-xff" in MUT:
+        m.headers.append(["X-Forwarded-For", "192.0.2.1"])
+    if "lowercase-headers" in MUT:
+        m.headers = [[k.lower(), v] for k, v in m.headers]
     if "drop-header" in MUT:
         m.headers = [h for h in m.headers if h[0].lower() != "content-md5" and not h[0].lower().startswith("x-amz-checksum-")]
     return method
@@ -203,6 +215,10 @@ class Proxy:
                         return payload
                     if "chunked" in te and ("drop-trailers" in MUT) and trailers:
                         return (b"%x\r\n" % len(payload) + payload + b"\r\n" if payload else b"") + b"0\r\n\r\n"
+                    if "chunked" in te and "rechunk" in MUT:
+                        out = b"".join(b"%x\r\n" % len(payload[i:i + 1024]) + payload[i:i + 1024] + b"\r\n"
+                                       for i in range(0, len(payload), 1024))
+                        return out + b"0\r\n" + b"".join(t + b"\r\n" for t in trailers) + b"\r\n"
                     return raw
 
                 if body_raw is None:      # Expect: 100-continue: head first, body after the interim answer

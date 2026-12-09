@@ -14,7 +14,7 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from harness import config as mbconfig  # noqa: E402
-from harness import rawhttp, wirediff  # noqa: E402
+from harness import rawhttp, tapclient, wirediff  # noqa: E402
 from harness.s3 import S3  # noqa: E402
 from harness.tapclient import TapClient  # noqa: E402
 
@@ -33,7 +33,9 @@ def pytest_report_header(config):
 
 def pytest_generate_tests(metafunc):
     if "backend" in metafunc.fixturenames:
-        names = list(mbconfig.get().backends)
+        # the echo backend is not S3: only tests marked "echo" run against it, and only against it
+        echo = metafunc.definition.get_closest_marker("echo") is not None
+        names = [n for n, b in mbconfig.get().backends.items() if ("echo" in b.features) == echo]
         metafunc.parametrize("backend_name", names, ids=names, scope="session")
 
 
@@ -52,7 +54,7 @@ def _reachable(addr):
 def endpoint(b, addr, tls=False, name=""):
     host, _, port = addr.rpartition(":")
     return rawhttp.Endpoint(host, int(port), b.region, tls=tls, ca=b.ca, name=name,
-                            host_header=b.host_header)
+                            host_header=b.host_header.format(port=port) if b.host_header else None)
 
 
 @pytest.fixture(scope="session")
@@ -158,8 +160,13 @@ def wire(tap, backend, cfg):
     and what the backend received/sent (recorded by the backend-side tap)."""
 
     def check(sent, resp, mark, method=None, match_resp=True):
+        if cfg.wire_mode == "resign":   # a re-signing middlebox may legitimately change the bytes
+            return []
         sent_rec = wirediff.parse_message(sent)
-        recs = tap.wait_for(mark, backend.tapb, start=sent_rec["start"])
+        recs = tap.wait_for(mark, backend.tapb, start=sent_rec["start"],
+                            host=tapclient.header(sent_rec, "host"), timeout=3.0)
+        if not recs:   # Host rewritten (itself a finding, diffed below): fall back to the request line
+            recs = tap.wait_for(mark, backend.tapb, start=sent_rec["start"], timeout=2.0)
         if not recs:
             return ["request not seen by the backend-side tap"]
         rec = recs[-1]

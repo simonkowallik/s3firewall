@@ -110,8 +110,9 @@ def seed_keys(keys):
 
 
 # ------------------------------------------------------------------ request helpers
-def presigned(s3, method, b, k, expires=3600, extra_query="", v2=False, body=b"", headers=(), amzdate=None):
-    host, target = s3.presign(method, b, k, expires, extra_query, v2, amzdate)
+def presigned(s3, method, b, k, expires=3600, extra_query="", v2=False, body=b"", headers=(), amzdate=None,
+              signed_headers=()):
+    host, target = s3.presign(method, b, k, expires, extra_query, v2, amzdate, signed_headers=signed_headers)
     return rawhttp.build(s3.ep, method, target, "", headers, body, sign=False, host_hdr=host)
 
 
@@ -212,6 +213,18 @@ def cases():
         ("list-versions", "versions", "ListObjectVersions", None),
         ("list-v2-dup-param", "list-type=2&prefix=a%2F&prefix=b%2F", "duplicate parameter (first vs last wins)", False),
         ("list-v2-unknown-param", "list-type=2&zz-unknown=1", "unknown query parameter", False),
+        # report C3: empty values, parameters without '=', stray separators, unusual encodings
+        ("list-v2-all-empty", "list-type=2&prefix=&delimiter=&start-after=&continuation-token=",
+         "empty-valued parameters", False),
+        ("list-v2-flag-noequals", "list-type=2&fetch-owner", "parameter without '='", False),
+        ("list-v2-trailing-amp", "list-type=2&", "trailing '&'", False),
+        ("list-v2-double-amp", "list-type=2&&prefix=a%2F", "empty parameter between '&&'", False),
+        ("list-v2-encoded-equals", "list-type=2&prefix=a%3Db", "'=' encoded inside a value", False),
+        ("list-v2-raw-semicolon", "list-type=2&prefix=a;b", "raw ';' (legacy query separator)", False),
+        ("list-v2-unicode-prefix", "list-type=2&prefix=%C3%BC", "UTF-8 percent-encoded value", False),
+        ("list-v2-overencoded", "list-type=2&prefix=a%252F", "double percent-encoding", False),
+        ("list-v2-encoded-name", "list%2Dtype=2", "percent-encoded parameter name", False),
+        ("list-v2-uppercase-name", "LIST-TYPE=2", "parameter name case", False),
     ]
     for cid, qs, src, v1 in L:
         for slash in (False, True):
@@ -356,6 +369,10 @@ def cases():
     add(Case("put-unicode-meta", lambda s, b, c: s.build_at("PUT", b, "k", body=DATA,
                                                             headers=[("x-amz-meta-uni", "äöü-値")]),
              check=stored("k", DATA), source="clients sending raw UTF-8 metadata", desc="non-ASCII x-amz-meta value"))
+    add(Case("put-meta-120-headers", lambda s, b, c: s.build_at(
+                 "PUT", b, "k", body=DATA, headers=[(f"x-amz-meta-m{i:03d}", "1") for i in range(120)]),
+             check=stored("k", DATA), source="many small user-metadata fields (S3 limits bytes, not count)",
+             desc="120 x-amz-meta-* headers (>101: default haproxy tune.http.maxhdr)"))
     add(Case("put-big-meta", lambda s, b, c: s.build_at("PUT", b, "k", body=DATA, headers=[("x-amz-meta-big", "v" * 1900)]),
              check=stored("k", DATA), source="metadata near the 2 KiB limit", desc="large user metadata"))
     add(Case("put-content-md5", lambda s, b, c: s.build_at("PUT", b, "k", body=DATA, headers=[("Content-MD5", sigv4.md5_b64(DATA))]),
@@ -481,6 +498,66 @@ def cases():
     add(Case("options-preflight", lambda s, b, c: s.build_at("OPTIONS", b, "obj", sign=False, headers=[
         ("Origin", "http://app.example"), ("Access-Control-Request-Method", "GET")]), setup=so,
         check=status_in(200, 403), source="browsers (CORS)", desc="CORS preflight without CORS config", tags={"cors"}))
+    # --- report C4: presigned URLs with signed headers besides Host -------------------------------
+    ct = [("Content-Type", "text/plain")]
+    add(Case("presign-v4-put-signed-ctype",
+             lambda s, b, c: presigned(s, "PUT", b, "k", body=DATA, headers=ct, signed_headers=ct),
+             check=stored("k", DATA), source="browser uploads with signed Content-Type (S3 docs, re:Post)",
+             desc="presigned PUT, Content-Type signed into the URL", tags={"presign"}))
+    meta = [("x-amz-meta-color", "blue")]
+    add(Case("presign-v4-put-signed-meta",
+             lambda s, b, c: presigned(s, "PUT", b, "k", body=DATA, headers=meta, signed_headers=meta),
+             check=stored("k", DATA), source="SDK presigners with Metadata (header form)",
+             desc="presigned PUT, x-amz-meta-* signed as header", tags={"presign"}))
+    add(Case("presign-v4-put-meta-in-query",
+             lambda s, b, c: presigned(s, "PUT", b, "k", body=DATA, extra_query="x-amz-meta-color=blue"),
+             check=stored("k", DATA), source="SDK presigners hoisting x-amz-* into the query",
+             desc="presigned PUT, x-amz-meta-* as query parameter", tags={"presign"}))
+    add(Case("presign-v4-put-ctype-mismatch",
+             lambda s, b, c: presigned(s, "PUT", b, "k", body=DATA, headers=[("Content-Type", "image/png")],
+                                       signed_headers=ct),
+             check=all_of(status_in(403), absent("k")), source="negative: signed header changed",
+             desc="presigned PUT, sent Content-Type differs from the signed one", tags={"presign"}))
+
+    # --- report C10/F8: operations a backend may not implement -> errors must pass through unchanged
+    def any_answer(resp, *a):
+        return (resp.error is None, resp.short())
+    for cid, method, key, q, hdrs in [
+        ("op-get-lifecycle", "GET", None, "lifecycle", ()),
+        ("op-get-website", "GET", None, "website", ()),
+        ("op-get-notification", "GET", None, "notification", ()),
+        ("op-get-replication", "GET", None, "replication", ()),
+        ("op-get-accelerate", "GET", None, "accelerate", ()),
+        ("op-get-requestpayment", "GET", None, "requestPayment", ()),
+        ("op-get-logging", "GET", None, "logging", ()),
+        ("op-get-encryption", "GET", None, "encryption", ()),
+        ("op-get-cors", "GET", None, "cors", ()),
+        ("op-get-policy", "GET", None, "policy", ()),
+        ("op-get-policy-status", "GET", None, "policyStatus", ()),
+        ("op-get-ownership", "GET", None, "ownershipControls", ()),
+        ("op-get-public-access-block", "GET", None, "publicAccessBlock", ()),
+        ("op-get-object-lock-config", "GET", None, "object-lock", ()),
+        ("op-get-inventory", "GET", None, "inventory&id=mbt", ()),
+        ("op-get-analytics", "GET", None, "analytics&id=mbt", ()),
+        ("op-get-metrics", "GET", None, "metrics&id=mbt", ()),
+        ("op-get-intelligent-tiering", "GET", None, "intelligent-tiering&id=mbt", ()),
+        ("op-get-bucket-acl", "GET", None, "acl", ()),
+        ("op-get-bucket-tagging", "GET", None, "tagging", ()),
+        ("op-get-versioning", "GET", None, "versioning", ()),
+        ("op-get-object-acl", "GET", "obj", "acl", ()),
+        ("op-get-object-tagging", "GET", "obj", "tagging", ()),
+        ("op-get-object-retention", "GET", "obj", "retention", ()),
+        ("op-get-object-legal-hold", "GET", "obj", "legal-hold", ()),
+        ("op-get-object-torrent", "GET", "obj", "torrent", ()),
+        ("op-get-object-attributes", "GET", "obj", "attributes", (("x-amz-object-attributes", "ETag,ObjectSize"),)),
+        ("op-post-restore", "POST", "obj", "restore", ()),
+        ("op-post-select", "POST", "obj", "select&select-type=2", ()),
+    ]:
+        add(Case(cid, (lambda method, key, q, hdrs: lambda s, b, c: s.build_at(
+            method, b, key, query=q, headers=list(hdrs), body=b"" if method != "POST" else b"<x/>"))(method, key, q, hdrs),
+            setup=so, check=any_answer, source="backend feature coverage (report F8/C10)",
+            desc=f"{method} {'object' if key else 'bucket'}?{q}: any answer, passed through unchanged",
+            tags={"passthrough"}, compare_state=False))
     return C
 
 

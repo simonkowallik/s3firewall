@@ -29,7 +29,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.environ.get("MB_TOOLS", os.path.join(HERE, "..", "clients", ".tools"))
 BIN = os.path.join(TOOLS, "bin")
-OPS = ("put", "upload", "get", "head", "list", "copy", "delete-many", "delete", "presign-get")
+OPS = ("put", "upload", "get", "head", "list", "copy", "presign-get", "delete-many", "delete")
 VHOST_DOMAIN = "s3.mb.test"
 
 
@@ -150,8 +150,8 @@ class AwsCli(Client):
         aws = os.path.join(BIN, self.tool)
         env = {"AWS_CONFIG_FILE": self._config(ctx), "AWS_SHARED_CREDENTIALS_FILE": os.devnull,
                "AWS_ACCESS_KEY_ID": ctx.creds[0], "AWS_SECRET_ACCESS_KEY": ctx.creds[1],
-               "AWS_MAX_ATTEMPTS": "1", "AWS_RETRY_MODE": "standard"}
-        ep = ["--endpoint-url", ctx.url(self.addr == "virtual"), "--no-cli-pager"]
+               "AWS_MAX_ATTEMPTS": "1", "AWS_RETRY_MODE": "standard", "AWS_PAGER": ""}
+        ep = ["--endpoint-url", ctx.url(self.addr == "virtual")]   # no --no-cli-pager: v1 rejects it; AWS_PAGER="" is set in env
         s3u = f"s3://{ctx.bucket}/{ctx.key}"
         if op in ("put", "upload"):
             argv = [aws, "s3", "cp", ctx.file, s3u, "--only-show-errors"]
@@ -411,6 +411,14 @@ def catalog():
         S3cmd("s3cmd-sigv2", sigv2=True, expect={"auth": "AWS "}),
         S3cmd("s3cmd-noexpect", expect_100=False),
         Rclone("rclone", expect={"put_sha": "UNSIGNED-PAYLOAD"}),
+        # legacy SDKs: last releases before the default-checksum change (report F12 / C9)
+        A("boto3-legacy", family="boto3", tool="s3op-py-legacy", tier=1, expect={"put_sha": "hex"}),
+        A("go-v2-legacy", family="aws-sdk-go-v2", tool="s3op-go-legacy", sdk="aws"),
+        A("js-v3-legacy", family="aws-sdk-js-v3", tool="s3op-js-legacy", args=["--body", "buffer"]),
+        A("java-v2-legacy", family="aws-sdk-java-v2", tool="s3op-java-legacy", sdk="v2",
+          expect={"put_sha": "STREAMING-AWS4-HMAC-SHA256-PAYLOAD"}),
+        AwsCli("awscli1-legacy", tool="aws1-legacy"),
+        AwsCli("awscli2-legacy", tool="aws2-legacy"),
         S5cmd("s5cmd"),
         Mc("mc"),
     ]

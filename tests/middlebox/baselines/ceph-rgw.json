@@ -1,0 +1,185 @@
+{
+ "backend": "ceph-rgw",
+ "expected_failures": {
+  "dialects|copy-encoded-key|path": {
+   "direct": "200",
+   "note": "200; read-back 404 NoSuchKey len=153",
+   "desc": "CopyObject x-amz-copy-source form"
+  },
+  "dialects|copy-encoded-key|vhost": {
+   "direct": "200",
+   "note": "200; read-back 404 NoSuchKey len=153",
+   "desc": "CopyObject x-amz-copy-source form"
+  },
+  "dialects|copy-leading-slash|path": {
+   "direct": "200",
+   "note": "200; read-back 404 NoSuchKey len=153",
+   "desc": "CopyObject x-amz-copy-source form"
+  },
+  "dialects|copy-leading-slash|vhost": {
+   "direct": "200",
+   "note": "200; read-back 404 NoSuchKey len=153",
+   "desc": "CopyObject x-amz-copy-source form"
+  },
+  "dialects|copy-plain|path": {
+   "direct": "200",
+   "note": "200; read-back 404 NoSuchKey len=153",
+   "desc": "CopyObject x-amz-copy-source form"
+  },
+  "dialects|copy-plain|vhost": {
+   "direct": "200",
+   "note": "200; read-back 404 NoSuchKey len=153",
+   "desc": "CopyObject x-amz-copy-source form"
+  },
+  "dialects|copy-unencoded-space|path": {
+   "direct": "200",
+   "note": "200; read-back 404 NoSuchKey len=153",
+   "desc": "CopyObject x-amz-copy-source form"
+  },
+  "dialects|copy-unencoded-space|vhost": {
+   "direct": "200",
+   "note": "200; read-back 404 NoSuchKey len=153",
+   "desc": "CopyObject x-amz-copy-source form"
+  },
+  "dialects|createbucket-locconstraint-US|path": {
+   "direct": "400 IllegalLocationConstraintException",
+   "note": "400 IllegalLocationConstraintException; HeadBucket=404",
+   "desc": "legacy US location constraint"
+  },
+  "dialects|createbucket-locconstraint-US|vhost": {
+   "direct": "400 IllegalLocationConstraintException",
+   "note": "400 IllegalLocationConstraintException; HeadBucket=404",
+   "desc": "legacy US location constraint"
+  },
+  "dialects|createbucket-locconstraint-us-east-1|path": {
+   "direct": "400 IllegalLocationConstraintException",
+   "note": "400 IllegalLocationConstraintException; HeadBucket=404",
+   "desc": "AWS rejects us-east-1 here; stores differ"
+  },
+  "dialects|createbucket-locconstraint-us-east-1|vhost": {
+   "direct": "400 IllegalLocationConstraintException",
+   "note": "400 IllegalLocationConstraintException; HeadBucket=404",
+   "desc": "AWS rejects us-east-1 here; stores differ"
+  },
+  "dialects|get-hdr-dup-meta-headers|path": {
+   "direct": "403 SignatureDoesNotMatch",
+   "note": "403 SignatureDoesNotMatch len=123",
+   "desc": "GET with [('x-amz-meta-dup', 'one'), ('x-amz-meta-dup', 'two')]"
+  },
+  "dialects|get-hdr-dup-meta-headers|vhost": {
+   "direct": "403 SignatureDoesNotMatch",
+   "note": "403 SignatureDoesNotMatch len=123",
+   "desc": "GET with [('x-amz-meta-dup', 'one'), ('x-amz-meta-dup', 'two')]"
+  },
+  "dialects|get-hdr-header-odd-whitespace|path": {
+   "direct": "403 SignatureDoesNotMatch",
+   "note": "403 SignatureDoesNotMatch len=123",
+   "desc": "GET with [('x-amz-meta-ws', '  a   b\\t c  ')]"
+  },
+  "dialects|get-hdr-header-odd-whitespace|vhost": {
+   "direct": "403 SignatureDoesNotMatch",
+   "note": "403 SignatureDoesNotMatch len=123",
+   "desc": "GET with [('x-amz-meta-ws', '  a   b\\t c  ')]"
+  },
+  "dialects|get-range-mid|path": {
+   "direct": "206",
+   "note": "206 len=10",
+   "desc": "Range bytes=10-19"
+  },
+  "dialects|get-range-mid|vhost": {
+   "direct": "206",
+   "note": "206 len=10",
+   "desc": "Range bytes=10-19"
+  },
+  "dialects|get-range-open|path": {
+   "direct": "206",
+   "note": "206 len=10",
+   "desc": "Range bytes=1190-"
+  },
+  "dialects|get-range-open|vhost": {
+   "direct": "206",
+   "note": "206 len=10",
+   "desc": "Range bytes=1190-"
+  },
+  "dialects|get-range-suffix|path": {
+   "direct": "206",
+   "note": "206 len=10",
+   "desc": "Range bytes=-10"
+  },
+  "dialects|get-range-suffix|vhost": {
+   "direct": "206",
+   "note": "206 len=10",
+   "desc": "Range bytes=-10"
+  },
+  "dialects|list-v2-plus-literal-slash|path": {
+   "direct": "403 SignatureDoesNotMatch",
+   "note": "403 SignatureDoesNotMatch",
+   "desc": "GET bucket?list-type=2&prefix=plus+key"
+  },
+  "dialects|list-v2-plus-literal-slash|vhost": {
+   "direct": "403 SignatureDoesNotMatch",
+   "note": "403 SignatureDoesNotMatch",
+   "desc": "GET bucket?list-type=2&prefix=plus+key"
+  },
+  "dialects|list-v2-plus-literal|path": {
+   "direct": "403 SignatureDoesNotMatch",
+   "note": "403 SignatureDoesNotMatch",
+   "desc": "GET bucket?list-type=2&prefix=plus+key"
+  },
+  "dialects|list-v2-plus-literal|vhost": {
+   "direct": "403 SignatureDoesNotMatch",
+   "note": "403 SignatureDoesNotMatch",
+   "desc": "GET bucket?list-type=2&prefix=plus+key"
+  },
+  "dialects|mpu-param-order|path": {
+   "direct": "200",
+   "note": "200; read-back 200 len=5243880",
+   "desc": "CreateMPU/UploadPart/Complete"
+  },
+  "dialects|mpu-param-order|vhost": {
+   "direct": "200",
+   "note": "200; read-back 200 len=5243880",
+   "desc": "CreateMPU/UploadPart/Complete"
+  },
+  "dialects|mpu-uploads-bare|path": {
+   "direct": "200",
+   "note": "200; read-back 200 len=5243880",
+   "desc": "CreateMPU/UploadPart/Complete"
+  },
+  "dialects|mpu-uploads-bare|vhost": {
+   "direct": "200",
+   "note": "200; read-back 200 len=5243880",
+   "desc": "CreateMPU/UploadPart/Complete"
+  },
+  "dialects|mpu-uploads-empty|path": {
+   "direct": "200",
+   "note": "200; read-back 200 len=5243880",
+   "desc": "CreateMPU/UploadPart/Complete"
+  },
+  "dialects|mpu-uploads-empty|vhost": {
+   "direct": "200",
+   "note": "200; read-back 200 len=5243880",
+   "desc": "CreateMPU/UploadPart/Complete"
+  },
+  "dialects|mpu-uploads-xid|path": {
+   "direct": "200",
+   "note": "200; read-back 200 len=5243880",
+   "desc": "CreateMPU/UploadPart/Complete"
+  },
+  "dialects|mpu-uploads-xid|vhost": {
+   "direct": "200",
+   "note": "200; read-back 200 len=5243880",
+   "desc": "CreateMPU/UploadPart/Complete"
+  },
+  "dialects|put-if-none-match|path": {
+   "direct": "200",
+   "note": "200; obj unchanged",
+   "desc": "conditional create on existing key (expect 412)"
+  },
+  "dialects|put-if-none-match|vhost": {
+   "direct": "200",
+   "note": "200; obj unchanged",
+   "desc": "conditional create on existing key (expect 412)"
+  }
+ }
+}

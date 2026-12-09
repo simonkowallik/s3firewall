@@ -23,6 +23,7 @@ Environment:
     MB_VIA_TLS=1, MB_CA=/path/ca.pem          client->middlebox leg uses TLS
     MB_TAP_CONTROL=host:port                  tap control API (default 127.0.0.1:29999)
     MB_RW=AK:SK, MB_ALT=AK:SK                 identities
+    MB_WIRE_MODE=passthrough|resign           byte-level wire oracle decides (default) or is info only
 """
 import json
 import os
@@ -43,6 +44,8 @@ LAB_BACKENDS = {
     "versitygw":   (6, 7070, "us-east-1", {"versioning"}),
     "cloudserver": (7, 8000, "us-east-1", {"versioning", "sigv2"}),
     "s3proxy":     (8, 8080, "us-east-1", {"sigv2"}),
+    # not S3: parse-reporting HTTP origin (harness/echo.py) for framing/desync probes (report F9, C13)
+    "echo":        (9, 9900, "us-east-1", {"echo"}),
 }
 # impl -> (first port of the per-backend "via" listeners, first port of the faults listeners).
 # "direct" = no middlebox: via is the backend itself, reached only through the recording tapB
@@ -50,6 +53,10 @@ LAB_BACKENDS = {
 IMPL_BASE = {"direct": (20000, 24000), "null": (21000, 26000), "haproxy": (22000, 27000),
              "mutant": (23000, 28000)}
 DEFAULT_SMOKE = ["silo", "ceph-rgw"]
+# Host header template per backend ({port} = the port the client connects to). s3proxy with a
+# virtual-host domain treats any other Host (an IP, "localhost") as a bucket name, so it must be
+# addressed by the lab domain even for path-style requests.
+LAB_HOST_HEADER = {"s3proxy": "s3.mb.test:{port}"}
 
 
 class Backend:
@@ -76,6 +83,11 @@ class Config:
         self.allow_added_headers = ["via", "x-forwarded-for", "x-forwarded-proto", "x-forwarded-host",
                                     "x-forwarded-port", "x-real-ip", "forwarded"]
         self.allow_reframe = False
+        # passthrough: the middlebox forwards the client's own signature, so request/response bytes
+        #              must stay identical apart from hop-by-hop matters (the default; transport-only)
+        # resign:      the middlebox terminates and re-signs; wire differences are recorded as info
+        #              and only outcome/state oracles decide (research report, "Scope assumption")
+        self.wire_mode = "passthrough"
         self.backends = {}
         self._lab_defaults()
         self._load_file()
@@ -96,7 +108,7 @@ class Config:
                 via_faults=f"127.0.0.1:{fbase + k}" if fbase else None,
                 tapb=f"tapb-{name}", tapc=f"tapc-{name}",
                 toxi_listen=f"127.0.0.1:{24000 + k}", toxi_upstream=f"127.0.0.1:{20000 + k}",
-                features=feats)
+                features=feats, host_header=LAB_HOST_HEADER.get(name))
 
     def _load_file(self):
         path = os.environ.get("MB_CONFIG") or os.path.join(HERE, "mbtest.config.yaml")
@@ -118,6 +130,7 @@ class Config:
         wire = cfg.get("wire") or {}
         self.allow_added_headers = [h.lower() for h in wire.get("allow_added_headers", self.allow_added_headers)]
         self.allow_reframe = bool(wire.get("allow_reframe", self.allow_reframe))
+        self.wire_mode = wire.get("mode", self.wire_mode)
         if cfg.get("replace_backends"):
             self.backends = {}
         for name, spec in (cfg.get("backends") or {}).items():
@@ -131,6 +144,7 @@ class Config:
             self.backends[name] = b
 
     def _load_env(self):
+        self.wire_mode = os.environ.get("MB_WIRE_MODE", self.wire_mode)
         for env, attr in (("MB_RW", "rw"), ("MB_ALT", "alt")):
             v = os.environ.get(env)
             if v and ":" in v:

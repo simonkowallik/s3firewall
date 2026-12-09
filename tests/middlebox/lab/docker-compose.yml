@@ -37,6 +37,12 @@ services:
     profiles: [smoke, full, "null"]
     command: ["python", "lab/launch.py", "null"]
 
+  echo:
+    <<: *py
+    container_name: mb-echo
+    profiles: [smoke, full, echo]
+    command: ["python", "harness/echo.py", "--listen", "127.0.0.1:9900"]
+
   mb-haproxy:
     image: haproxy:3.2
     container_name: mb-haproxy

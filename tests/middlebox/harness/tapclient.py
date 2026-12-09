@@ -38,14 +38,18 @@ class TapClient:
             q["contains"] = contains
         return self._get("/records", **q)["records"]
 
-    def wait_for(self, after, listener, contains=None, count=1, timeout=5.0, start=None):
-        """Poll until `count` request records (optionally with this request line) are recorded."""
+    def wait_for(self, after, listener, contains=None, count=1, timeout=5.0, start=None, host=None):
+        """Poll until `count` request records (optionally with this request line and Host value)
+        are recorded. Host matters when concurrent runs share a backend-side tap listener: in
+        virtual-hosted style the request line does not name the bucket, the Host header does."""
         deadline = time.time() + timeout
         recs = []
         while time.time() < deadline:
             recs = [r for r in self.records(after, listener, contains) if r.get("request")]
             if start is not None:
                 recs = [r for r in recs if r["request"]["start"] == start]
+            if host is not None:
+                recs = [r for r in recs if header(r["request"], "host") == host]
             if len(recs) >= count:
                 return recs
             time.sleep(0.05)
@@ -72,3 +76,11 @@ class TapClient:
 
     def listeners(self):
         return self._get("/listeners")
+
+
+def header(msg, name):
+    """First value of header `name` (case-insensitive) in a parsed or recorded message."""
+    for h in msg.get("headers") or []:
+        if h[0].lower() == name:
+            return h[1]
+    return None

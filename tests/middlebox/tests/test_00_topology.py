@@ -25,7 +25,9 @@ def test_via_reaches_backend_through_tapb(s3v, tap, backend, bucket):
     assert recs, f"middlebox traffic did not pass {backend.tapb}; is the middlebox upstream set to the tapB listener?"
 
 
-def test_host_header_reaches_backend_unchanged(s3v, tap, backend, bucket):
+def test_host_header_reaches_backend_unchanged(s3v, tap, backend, bucket, cfg):
+    if cfg.wire_mode == "resign":
+        pytest.skip("re-signing middlebox may rewrite Host")
     mark = tap.mark()
     data = s3v.build("GET", f"/{bucket}", "list-type=2")
     from harness import rawhttp

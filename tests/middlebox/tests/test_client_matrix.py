@@ -161,12 +161,16 @@ def test_client(client, backend, direct, via_tapped, s3d, bucket_factory, tap, c
     for p, d in zip(paths, files):
         open(p, "wb").write(d)
     vh, vp = via_tapped.host, via_tapped.port
+    dh = direct.host
+    if backend.host_header:     # backend needs a DNS name in Host (e.g. s3proxy): clients use the lab domain
+        hosts.ensure([clients.VHOST_DOMAIN])
+        dh = vh = clients.VHOST_DOMAIN
     problems, backend_findings = [], []
     try:
         for op in clients.OPS:
             if not client.supports(op):
                 continue
-            cd = _ctx(op, direct.host, direct.port, cfg.rw, backend.region, bd, wd, paths, "d")
+            cd = _ctx(op, dh, direct.port, cfg.rw, backend.region, bd, wd, paths, "d")
             rd = client.run(op, cd)
             pd = _post_state(op, s3d, bd, cd, rd, files)
 
@@ -194,6 +198,10 @@ def test_client(client, backend, direct, via_tapped, s3d, bucket_factory, tap, c
             if pd[0] != pv[0]:
                 diffs.append(f"post-state: direct={pd} via={pv}")
             verdict = oracle.classify(ok_d, ok_v, not diffs)
+            if cfg.wire_mode == "resign":
+                wire_info, wire_diffs = wire_diffs, []
+            else:
+                wire_info = []
             if wire_diffs and verdict in (oracle.PASS, oracle.BACKEND_DEFECT):
                 verdict = oracle.MB_DEFECT
             findings({"kind": "case", "suite": "clients", "case": op, "style": client.name,
@@ -203,7 +211,7 @@ def test_client(client, backend, direct, via_tapped, s3d, bucket_factory, tap, c
                       "via": "ok" if ok_v else f"{rv.status or rv.rc} {rv.code}".strip(),
                       "ok_direct": ok_d, "ok_via": ok_v, "direct_note": f"{pd[1]} {rd.summary()['err']}"[:300],
                       "via_note": f"{pv[1]} {rv.summary()['err']}"[:300], "diffs": diffs[:10],
-                      "wire_diffs": wire_diffs[:10], "verdict": verdict,
+                      "wire_diffs": wire_diffs[:10], "wire_info": wire_info[:10], "verdict": verdict,
                       "wire_mode": [{k: v for k, v in m.items() if k != "_bucket"} for m in modes[:8]],
                       "requests": len(crecs), "mode_check": mode_miss, "took": [round(rd.took, 2), round(rv.took, 2)]})
             if verdict in (oracle.MB_DEFECT, oracle.DIVERGENT):

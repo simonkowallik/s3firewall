@@ -6,7 +6,8 @@
 
 For each mutation (lab/middlebox/mutant/mutant.py) the mutant is (re)started with only that defect,
 the selected tests run with MB_IMPL=mutant, and the mutation counts as killed when at least one test
-fails. The control run ("none") must pass. Prints the kill table and the mutation score
+fails. The control run ("none") must pass, and the benign transformations (allowed by the wire rules:
+X-Forwarded-For, header-name case, re-chunking) must not be flagged (false-positive control). Prints the kill table and the mutation score
 (killed / mutations). Exit status 1 when the control fails or a mutation survives.
 
 By default the mutant runs as a local process (needs only python3); --docker recreates the
@@ -23,9 +24,12 @@ import time
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MUTANTS = ["normalize-path", "decode-path", "merge-dup-headers", "rewrite-host", "add-amz-header", "drop-header",
            "strip-expect", "drop-100", "reframe", "drop-trailers", "gzip-response", "truncate-response",
-           "cross-wire", "status-rewrite"]
+           "cross-wire", "status-rewrite", "lenient-framing"]
+# allowed transformations under the transport-only wire rules: the suite must NOT flag them
+# (false-positive control, report C5)
+BENIGN = ["add-xff", "lowercase-headers", "rechunk"]
 DEFAULT_TESTS = ["tests/test_00_topology.py", "tests/test_http_framing.py", "tests/test_concurrency.py",
-                 "tests/test_payload_modes.py", "tests/test_dialects.py"]
+                 "tests/test_payload_modes.py", "tests/test_dialects.py", "tests/test_parse_differential.py"]
 # a dialect subset that touches paths, headers, checksums, conditionals and errors (keeps a run short)
 SMOKE_CASES = ("get-key-space,get-key-double-slash,get-key-tilde,put-key-dot-segment,get-key-ctrl-tab,"
                "get-hdr-dup-meta-headers,put-content-md5,put-checksum-crc32-hdr,put-checksum-crc64-hdr,delobjs-,"
@@ -68,7 +72,8 @@ def run_tests(tests, backends, cases, timeout):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--backends", default="silo")
+    ap.add_argument("--backends", default="silo,echo")
+    ap.add_argument("--benign", default=",".join(BENIGN), help="allowed transformations that must survive")
     ap.add_argument("--mutants", default=",".join(MUTANTS))
     ap.add_argument("--tests", default=" ".join(DEFAULT_TESTS))
     ap.add_argument("--cases", default=SMOKE_CASES, help="MB_CASES for the dialect/payload suites ('' = all)")
@@ -77,8 +82,9 @@ def main():
     ap.add_argument("-o", "--out")
     a = ap.parse_args()
     tests = a.tests.split()
-    rows, survived = [], []
-    for m in ["none"] + [x for x in a.mutants.split(",") if x]:
+    rows, survived, false_pos = [], [], []
+    benign = [x for x in a.benign.split(",") if x]
+    for m in ["none"] + [x for x in a.mutants.split(",") if x] + benign:
         proc = start_docker(m) if a.docker else start_local(m)
         try:
             rc, failed, summary, took = run_tests(tests, a.backends, a.cases, a.timeout)
@@ -86,25 +92,34 @@ def main():
             if not a.docker:
                 stop_local(proc)
         killed = bool(failed) or rc not in (0, 5)
-        rows.append((m, killed, failed, summary, took))
-        print(f"{m:20s} {'KILLED' if killed else ('pass' if m == 'none' else 'SURVIVED')}  {len(failed)} failing  "
-              f"({took:.0f}s)  {summary}", flush=True)
-        if m != "none" and not killed:
+        kind = "control" if m == "none" else ("benign" if m in benign else "defect")
+        rows.append((m, kind, killed, failed, summary, took))
+        label = {("control", False): "pass", ("control", True): "CONTROL FAILED", ("defect", True): "KILLED",
+                 ("defect", False): "SURVIVED", ("benign", False): "accepted (ok)",
+                 ("benign", True): "FALSE POSITIVE"}[(kind, killed)]
+        print(f"{m:20s} {label:15s} {len(failed)} failing  ({took:.0f}s)  {summary}", flush=True)
+        if kind == "defect" and not killed:
             survived.append(m)
-    muts = [r for r in rows if r[0] != "none"]
-    score = sum(1 for r in muts if r[1]) / len(muts) if muts else 0.0
-    control_ok = not rows[0][1]
+        if kind == "benign" and killed:
+            false_pos.append(m)
+    muts = [r for r in rows if r[1] == "defect"]
+    score = sum(1 for r in muts if r[2]) / len(muts) if muts else 0.0
+    control_ok = not rows[0][2]
     lines = ["# Mutation score", "", f"backends: {a.backends}; tests: {' '.join(tests)}", "",
              f"control (no mutation): {'pass' if control_ok else 'FAIL — results below are not meaningful'}", "",
-             f"**score: {sum(1 for r in muts if r[1])}/{len(muts)} = {score:.0%}**", "",
-             "| mutation | killed | failing tests | first killers |", "|---|---|---|---|"]
-    for m, killed, failed, summary, took in rows:
-        lines.append(f"| {m} | {'yes' if killed else 'no'} | {len(failed)} | {', '.join(f.split('::', 1)[-1] for f in failed[:4])} |")
+             f"**score: {sum(1 for r in muts if r[2])}/{len(muts)} = {score:.0%}**; "
+             f"false positives on allowed transformations: {len(false_pos)}/{len(benign)}", "",
+             "| mutation | kind | outcome | failing tests | first killers |", "|---|---|---|---|---|"]
+    for m, kind, killed, failed, summary, took in rows:
+        outcome = ("killed" if killed else "survived") if kind == "defect" else (
+            ("FALSE POSITIVE" if killed else "accepted") if kind == "benign" else ("FAILED" if killed else "pass"))
+        lines.append(f"| {m} | {kind} | {outcome} | {len(failed)} | "
+                     f"{', '.join(f.split('::', 1)[-1] for f in failed[:4])} |")
     text = "\n".join(lines)
     print("\n" + text)
     if a.out:
         open(a.out, "w").write(text + "\n")
-    sys.exit(0 if control_ok and not survived else 1)
+    sys.exit(0 if control_ok and not survived and not false_pos else 1)
 
 
 if __name__ == "__main__":

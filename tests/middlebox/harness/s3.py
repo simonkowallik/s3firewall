@@ -60,15 +60,19 @@ class S3:
         data = self.build_at(method, b, k, query, headers, body, **kw)
         return rawhttp.send(self.ep, data, timeout=timeout, method=method)
 
-    def presign(self, method, b, k=None, expires=3600, extra_query="", v2=False, amzdate=None):
-        """Return (host_hdr, request-target) of a pre-signed URL in this style."""
+    def presign(self, method, b, k=None, expires=3600, extra_query="", v2=False, amzdate=None,
+                signed_headers=()):
+        """Return (host_hdr, request-target) of a pre-signed URL in this style. signed_headers:
+        [(name, value)] signed into the URL besides Host (the request must then send them)."""
         from . import sigv4
         loc = self.at(b, k)
         if v2:
             q = sigv4.presign_v2_query(method, loc.v2_resource, self.creds, expires, extra_query)
         else:
             q = sigv4.presign_query(method, loc.path, loc.host, self.creds, self.ep.region, expires,
-                                    amzdate=amzdate, extra_query=extra_query)
+                                    amzdate=amzdate, extra_query=extra_query,
+                                    signed_extra=[n.lower() for n, _ in signed_headers],
+                                    extra_headers=list(signed_headers))
         return loc.host, (loc.target or loc.path) + "?" + q
 
     # -- buckets

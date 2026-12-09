@@ -105,6 +105,14 @@ def cases():
              desc="TE: chunked with HTTP-level trailer fields; the trailer section must reach the backend unchanged"))
     add(Case("P13-cl-and-te", plain(sigv4.UNSIGNED, cl_and_te=True), check=stored_exact_or_rejected(), tags=T,
              source="negative (request smuggling shape)", desc="Content-Length AND Transfer-Encoding"))
+    # report C6: signed streaming at several chunk sizes (8 KiB is the AWS minimum for non-final chunks;
+    # odd sizes, a chunk equal to the whole body, a final chunk of one byte)
+    for n in (8192, 8193, 65535, len(DATA), len(DATA) - 1, 17):
+        add(Case(f"P16-signed-chunk-{n}", streaming("signed", chunk=n), check=stored_exact_or_rejected(), tags=T,
+                 source="SigV4 streaming chunk-size ladder (report C6)", desc=f"signed aws-chunked, {n}-byte chunks"))
+        add(Case(f"P16t-unsigned-trailer-chunk-{n}", streaming("unsigned-trailer", trailer_alg="crc32", chunk=n),
+                 check=stored_exact_or_rejected(), tags=T, source="SDK default checksum mode (report C6/C7/F12)",
+                 desc=f"unsigned aws-chunked + crc32 trailer, {n}-byte chunks"))
     add(Case("P15-small-chunks-unsigned", streaming("unsigned-trailer", trailer_alg="crc32", chunk=1000),
              check=stored_exact_or_rejected(), tags=T, source="edge (only versitygw enforces >= 8 KiB)",
              desc="non-final chunks of 1,000 bytes"))

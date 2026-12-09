@@ -10,19 +10,21 @@ in two fresh buckets: once direct to the backend and once through the middlebox.
      middlebox failure) / MB-DEFECT / DIVERGENT,
   5. appends a record to the session findings file (results/*.jsonl, see tools/report.py).
 """
+import json
 import time
 
-from . import oracle, rawhttp
+from . import state, oracle, rawhttp
 from .s3 import S3
 
 
 class Case:
     def __init__(self, id, request, setup=None, check=None, desc="", source="", tags=(), bucket=True,
-                 compare_body=True, compare_headers=oracle.COMPARE_HEADERS, needs=()):
+                 compare_body=True, compare_headers=oracle.COMPARE_HEADERS, needs=(), compare_state=True):
         self.id, self.desc, self.source, self.tags = id, desc, source, set(tags)
         self.setup_fn, self.request_fn, self.check_fn = setup, request, check
         self.bucket, self.compare_body, self.compare_headers = bucket, compare_body, compare_headers
         self.needs = set(needs)   # backend features required for the check to be meaningful
+        self.compare_state = compare_state
 
     def __repr__(self):
         return f"<Case {self.id}>"
@@ -44,6 +46,17 @@ class Outcome:
             parts.append(f"{self.verdict}: direct={self.direct} ({self.direct_note}) via={self.via} "
                          f"({self.via_note}) diffs={self.diffs}")
         return " | ".join(parts)
+
+
+MUTATING = ("PUT", "POST", "DELETE")
+
+
+def _methods(steps):
+    return [d.split(b" ", 1)[0].decode("latin1", "replace") for d in steps if isinstance(d, (bytes, bytearray))]
+
+
+def _norm_state(snap, bucket):
+    return json.loads(json.dumps(snap).replace(bucket, "{B}"))
 
 
 def _send_steps(s3, steps):
@@ -95,6 +108,10 @@ def run_case(case, backend, s3d, s3v, new_bucket, tap=None, wire=None, findings=
     subst.update({s3d.ep.host_header: "{H}", s3v.ep.host_header: "{H}",
                   f"{s3d.domain}:{s3d.ep.port}": "{D}", f"{s3v.domain}:{s3v.ep.port}": "{D}"})
     diffs = oracle.compare(resp_d, resp_v, subst, headers=case.compare_headers, body=case.compare_body)
+    # post-state oracle (C12): a mutating scenario must leave the same bucket state on both paths
+    if bd and case.compare_state and any(m in MUTATING for m in _methods(steps_d)):
+        sd_, sv_ = _norm_state(state.snapshot(s3d, bd), bd), _norm_state(state.snapshot(s3d, bv), bv)
+        diffs += state.diff(sd_, sv_)
     verdict = oracle.classify(ok_d, ok_v, not diffs)
     if verdict == oracle.DIVERGENT and not ok_d and ok_v:
         verdict = oracle.DIVERGENT

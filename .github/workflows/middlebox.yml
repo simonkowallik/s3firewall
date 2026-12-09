@@ -1,0 +1,104 @@
+# S3 middlebox functional suite (tests/middlebox). See tests/middlebox/README.md.
+#
+# smoke  (pull requests touching tests/middlebox): silo + ceph-rgw + echo, transport/payload/dialect
+#        smoke subset, against the null reference middlebox (harness self-test, must be green) and
+#        haproxy (reference transport optimizer; known findings, reported but not gating).
+# full   (nightly / manual): all backends, every client, direct + null + haproxy, the swap
+#        comparison, the mutation score and ceph/s3-tests direct vs via.
+name: middlebox-suite
+
+on:
+  pull_request:
+    paths: ["tests/middlebox/**", ".github/workflows/middlebox.yml"]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      impl:
+        description: "middlebox implementations (comma separated: null,haproxy,mutant)"
+        default: "null,haproxy"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: tests/middlebox
+
+jobs:
+  smoke:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        impl: ["null", "haproxy"]
+    continue-on-error: ${{ matrix.impl == 'haproxy' }}   # haproxy defaults have known findings (QUESTIONS.md 3, 9)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - name: lab up
+        run: |
+          docker compose -f lab/docker-compose.yml --profile smoke --profile haproxy up -d
+          lab/seed.sh
+      - name: runner deps
+        run: |
+          pip install -r requirements.txt
+          clients/install.sh py
+      - name: smoke tier
+        run: |
+          export MB_CASES=$(python3 -c 'import runpy;print(runpy.run_path("tools/mutation.py")["SMOKE_CASES"])')
+          sudo -E env "PATH=$PATH" MB_IMPL=${{ matrix.impl }} MB_BACKENDS=silo,ceph-rgw,echo \
+            python -m pytest -m "not clients and not slow and not faults and not load" \
+              tests/test_00_topology.py tests/test_http_framing.py tests/test_concurrency.py \
+              tests/test_payload_modes.py tests/test_dialects.py tests/test_parse_differential.py
+      - name: report
+        if: always()
+        run: for f in results/*.jsonl; do python tools/report.py "$f" >> "$GITHUB_STEP_SUMMARY"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "smoke-${{ matrix.impl }}", path: tests/middlebox/results/}
+
+  full:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "21"}
+      - name: lab up
+        run: |
+          docker compose -f lab/docker-compose.yml --profile full up -d
+          lab/seed.sh
+      - name: clients
+        run: |
+          pip install -r requirements.txt
+          clients/install.sh
+      - name: direct + middleboxes
+        run: |
+          IMPLS="direct,${{ github.event.inputs.impl || 'null,haproxy' }}"
+          for impl in ${IMPLS//,/ }; do
+            sudo -E env "PATH=$PATH" MB_IMPL=$impl python -m pytest -m "not load" || true
+          done
+      - name: swap comparison and baselines
+        if: always()
+        run: |
+          for f in results/*.jsonl; do python tools/report.py "$f" >> "$GITHUB_STEP_SUMMARY"; done
+          python tools/compare.py "$(ls results/null-*.jsonl | paste -sd,)" \
+                                  "$(ls results/haproxy-*.jsonl | paste -sd,)" >> "$GITHUB_STEP_SUMMARY" || true
+          python tools/baseline.py --check "$(ls results/direct-*.jsonl | paste -sd,)" || true
+      - name: mutation score (suite self-test; gating)
+        run: python tools/mutation.py --docker --backends silo,echo
+      - name: ceph/s3-tests direct vs via
+        run: |
+          for b in silo ceph-rgw; do python tools/s3tests.py --backend $b --impl haproxy -n 4 || true; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: full-results, path: tests/middlebox/results/}
