@@ -1,0 +1,16 @@
+### awsgo2 rc=0 t=0.6s
+/tmp/claude-0/s/350887551722/scratchpad/lab/t5clients/goclient/t5client awsgo2 53847 t5-awsgo2-ceph-req-qjjy required ops /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/large.bin
+--stdout--
+{"extra":"","ok":"true","op":"create"}
+{"extra":"","ok":"true","op":"put-small"}
+{"extra":"","ok":"true","op":"put-large"}
+{"extra":"20971520","ok":"true","op":"get"}
+{"extra":";O4\ufffd#8\ufffd\n\ufffd\ufffd","ok":"true","op":"get-range"}
+{"extra":"2","ok":"true","op":"list"}
+{"extra":"","ok":"true","op":"delete"}
+{"extra":"","ok":"true","op":"multi-delete"}
+{"extra":"","ok":"true","op":"delete-bucket"}
+
+--stderr--
+2026/12/09 19:14:27 Unsolicited response received on idle HTTP channel starting with "\xfc\x036\xec\xf0\x1e\x8a*\xfa\x96K4\xacer\x17\x9cg\x82\xae\xd7J`W]3\x14\x00\xb9f\u05f5^\x13\x14\x03\xab7\x02\xc5\xedYz\rq\x10c\xb7\xa5\x86\xcdPM\xc4\xder\xe3\xc7Cy\x1c\r>\x9e\x0f\x1ctH\xf1m\xf1\xa2Y\x8a\xd1\xf4\x03\x03\xf2=.P\xaa\v\x17\x89\xf8\xa4\x9f\xfeO\x00o .R=\xf0RV"; err=<nil>
+

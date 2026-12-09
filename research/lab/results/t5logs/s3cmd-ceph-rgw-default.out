@@ -1,0 +1,66 @@
+### create rc=0 t=0.2s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/s3cmd -c /tmp/claude-0/s/350887551722/scratchpad/t5tmp/s3cmd-44209.cfg mb s3://t5-s3cmd-ceph-def-qjjy
+--stdout--
+Bucket 's3://t5-s3cmd-ceph-def-qjjy/' created
+
+--stderr--
+
+### put-small rc=0 t=0.2s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/s3cmd -c /tmp/claude-0/s/350887551722/scratchpad/t5tmp/s3cmd-44209.cfg put /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin s3://t5-s3cmd-ceph-def-qjjy/small
+--stdout--
+upload: '/tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin' -> 's3://t5-s3cmd-ceph-def-qjjy/small' (1024 bytes in 0.0 seconds, 119.68 KB/s) [1 of 1]
+
+--stderr--
+
+### put-large rc=0 t=0.5s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/s3cmd -c /tmp/claude-0/s/350887551722/scratchpad/t5tmp/s3cmd-44209.cfg put /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/large.bin s3://t5-s3cmd-ceph-def-qjjy/large
+--stdout--
+upload: '/tmp/claude-0/s/350887551722/scratchpad/lab/t5data/large.bin' -> 's3://t5-s3cmd-ceph-def-qjjy/large' (20971520 bytes in 0.2 seconds, 86.05 MB/s) [1 of 1]
+
+--stderr--
+
+### get rc=0 t=0.3s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/s3cmd -c /tmp/claude-0/s/350887551722/scratchpad/t5tmp/s3cmd-44209.cfg get --force s3://t5-s3cmd-ceph-def-qjjy/large /tmp/claude-0/s/350887551722/scratchpad/t5tmp/dl.bin
+--stdout--
+download: 's3://t5-s3cmd-ceph-def-qjjy/large' -> '/tmp/claude-0/s/350887551722/scratchpad/t5tmp/dl.bin' (20971520 bytes in 0.1 seconds, 297.78 MB/s)
+
+--stderr--
+WARNING: MD5 signatures do not match: computed=f9b9e4022e0998613b325b6fd8608abb, received=831de984996ff5d6b5568f1e778b4614
+
+### list rc=0 t=0.2s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/s3cmd -c /tmp/claude-0/s/350887551722/scratchpad/t5tmp/s3cmd-44209.cfg ls s3://t5-s3cmd-ceph-def-qjjy
+--stdout--
+2026-12-09 19:14     20971520  s3://t5-s3cmd-ceph-def-qjjy/large
+2026-12-09 19:14         1024  s3://t5-s3cmd-ceph-def-qjjy/small
+
+--stderr--
+
+### delete rc=0 t=0.2s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/s3cmd -c /tmp/claude-0/s/350887551722/scratchpad/t5tmp/s3cmd-44209.cfg del s3://t5-s3cmd-ceph-def-qjjy/small
+--stdout--
+delete: 's3://t5-s3cmd-ceph-def-qjjy/small'
+
+--stderr--
+
+### put-x1 rc=0 t=0.2s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/s3cmd -c /tmp/claude-0/s/350887551722/scratchpad/t5tmp/s3cmd-44209.cfg put /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin s3://t5-s3cmd-ceph-def-qjjy/x1
+--stdout--
+upload: '/tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin' -> 's3://t5-s3cmd-ceph-def-qjjy/x1' (1024 bytes in 0.0 seconds, 132.53 KB/s) [1 of 1]
+
+--stderr--
+
+### multi-delete rc=0 t=0.3s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/s3cmd -c /tmp/claude-0/s/350887551722/scratchpad/t5tmp/s3cmd-44209.cfg del --recursive --force s3://t5-s3cmd-ceph-def-qjjy/
+--stdout--
+delete: 's3://t5-s3cmd-ceph-def-qjjy/large'
+delete: 's3://t5-s3cmd-ceph-def-qjjy/x1'
+
+--stderr--
+
+### delete-bucket rc=0 t=0.4s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/s3cmd -c /tmp/claude-0/s/350887551722/scratchpad/t5tmp/s3cmd-44209.cfg rb s3://t5-s3cmd-ceph-def-qjjy
+--stdout--
+Bucket 's3://t5-s3cmd-ceph-def-qjjy/' removed
+
+--stderr--
+

@@ -1,0 +1,93 @@
+### create rc=0 t=0.7s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/aws --endpoint-url http://localhost:48637 s3 mb s3://t5-awscli1-ceph-def-qjjy
+--stdout--
+make_bucket: t5-awscli1-ceph-def-qjjy
+
+--stderr--
+
+### put-small rc=0 t=0.6s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/aws --endpoint-url http://localhost:48637 s3 cp /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin s3://t5-awscli1-ceph-def-qjjy/small
+--stdout--
+Completed 1.0 KiB/1.0 KiB (71.9 KiB/s) with 1 file(s) remainingupload: ../lab/t5data/small.bin to s3://t5-awscli1-ceph-def-qjjy/small
+
+--stderr--
+
+### put-large rc=0 t=0.7s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/aws --endpoint-url http://localhost:48637 s3 cp /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/large.bin s3://t5-awscli1-ceph-def-qjjy/large
+--stdout--
+0.0 MiB (232.6 MiB/s) with 1 file(s) remaining Completed 9.5 MiB/20.0 MiB (238.5 MiB/s) with 1 file(s) remaining Completed 9.8 MiB/20.0 MiB (243.6 MiB/s) with 1 file(s) remaining Completed 10.0 MiB/20.0 MiB (248.7 MiB/s) with 1 file(s) remainingCompleted 10.2 MiB/20.0 MiB (254.4 MiB/s) with 1 file(s) remainingCompleted 10.5 MiB/20.0 MiB (260.0 MiB/s) with 1 file(s) remainingCompleted 10.8 MiB/20.0 MiB (265.8 MiB/s) with 1 file(s) remainingCompleted 11.0 MiB/20.0 MiB (270.0 MiB/s) with 1 file(s) remainingCompleted 11.2 MiB/20.0 MiB (275.7 MiB/s) with 1 file(s) remainingCompleted 11.5 MiB/20.0 MiB (280.3 MiB/s) with 1 file(s) remainingCompleted 11.8 MiB/20.0 MiB (284.6 MiB/s) with 1 file(s) remainingCompleted 12.0 MiB/20.0 MiB (290.2 MiB/s) with 1 file(s) remainingCompleted 12.2 MiB/20.0 MiB (294.8 MiB/s) with 1 file(s) remainingCompleted 12.5 MiB/20.0 MiB (300.1 MiB/s) with 1 file(s) remainingCompleted 12.8 MiB/20.0 MiB (304.9 MiB/s) with 1 file(s) remainingCompleted 13.0 MiB/20.0 MiB (310.1 MiB/s) with 1 file(s) remainingCompleted 13.2 MiB/20.0 MiB (314.2 MiB/s) with 1 file(s) remainingCompleted 13.5 MiB/20.0 MiB (317.1 MiB/s) with 1 file(s) remainingCompleted 13.8 MiB/20.0 MiB (321.1 MiB/s) with 1 file(s) remainingCompleted 14.0 MiB/20.0 MiB (326.3 MiB/s) with 1 file(s) remainingCompleted 14.2 MiB/20.0 MiB (330.8 MiB/s) with 1 file(s) remainingCompleted 14.5 MiB/20.0 MiB (335.8 MiB/s) with 1 file(s) remainingCompleted 14.8 MiB/20.0 MiB (340.8 MiB/s) with 1 file(s) remainingCompleted 15.0 MiB/20.0 MiB (345.7 MiB/s) with 1 file(s) remainingCompleted 15.2 MiB/20.0 MiB (350.1 MiB/s) with 1 file(s) remainingCompleted 15.5 MiB/20.0 MiB (345.8 MiB/s) with 1 file(s) remainingCompleted 15.8 MiB/20.0 MiB (350.1 MiB/s) with 1 file(s) remainingCompleted 16.0 MiB/20.0 MiB (354.6 MiB/s) with 1 file(s) remainingCompleted 16.2 MiB/20.0 MiB (351.5 MiB/s) with 1 file(s) remainingCompleted 16.5 MiB/20.0 MiB (356.4 MiB/s) with 1 file(s) remainingCompleted 16.8 MiB/20.0 MiB (353.8 MiB/s) with 1 file(s) remainingCompleted 17.0 MiB/20.0 MiB (351.2 MiB/s) with 1 file(s) remainingCompleted 17.2 MiB/20.0 MiB (347.2 MiB/s) with 1 file(s) remainingCompleted 17.5 MiB/20.0 MiB (349.7 MiB/s) with 1 file(s) remainingCompleted 17.8 MiB/20.0 MiB (353.2 MiB/s) with 1 file(s) remainingCompleted 18.0 MiB/20.0 MiB (356.1 MiB/s) with 1 file(s) remainingCompleted 18.2 MiB/20.0 MiB (357.2 MiB/s) with 1 file(s) remainingCompleted 18.5 MiB/20.0 MiB (360.2 MiB/s) with 1 file(s) remainingCompleted 18.8 MiB/20.0 MiB (358.8 MiB/s) with 1 file(s) remainingCompleted 19.0 MiB/20.0 MiB (360.4 MiB/s) with 1 file(s) remainingCompleted 19.2 MiB/20.0 MiB (363.8 MiB/s) with 1 file(s) remainingCompleted 19.5 MiB/20.0 MiB (365.8 MiB/s) with 1 file(s) remainingCompleted 19.8 MiB/20.0 MiB (369.1 MiB/s) with 1 file(s) remainingCompleted 20.0 MiB/20.0 MiB (367.4 MiB/s) with 1 file(s) remainingupload: ../lab/t5data/large.bin to s3://t5-awscli1-ceph-def-qjjy/large
+
+--stderr--
+
+### get rc=0 t=0.6s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/aws --endpoint-url http://localhost:48637 s3 cp s3://t5-awscli1-ceph-def-qjjy/large /tmp/claude-0/s/350887551722/scratchpad/t5tmp/dl.bin
+--stdout--
+iB/20.0 MiB (173.0 MiB/s) with 1 file(s) remaining Completed 9.5 MiB/20.0 MiB (175.8 MiB/s) with 1 file(s) remaining Completed 9.8 MiB/20.0 MiB (178.9 MiB/s) with 1 file(s) remaining Completed 10.0 MiB/20.0 MiB (181.8 MiB/s) with 1 file(s) remainingCompleted 10.2 MiB/20.0 MiB (184.6 MiB/s) with 1 file(s) remainingCompleted 10.5 MiB/20.0 MiB (187.2 MiB/s) with 1 file(s) remainingCompleted 10.8 MiB/20.0 MiB (190.2 MiB/s) with 1 file(s) remainingCompleted 11.0 MiB/20.0 MiB (192.8 MiB/s) with 1 file(s) remainingCompleted 11.2 MiB/20.0 MiB (195.3 MiB/s) with 1 file(s) remainingCompleted 11.5 MiB/20.0 MiB (197.9 MiB/s) with 1 file(s) remainingCompleted 11.8 MiB/20.0 MiB (200.9 MiB/s) with 1 file(s) remainingCompleted 12.0 MiB/20.0 MiB (203.9 MiB/s) with 1 file(s) remainingCompleted 12.2 MiB/20.0 MiB (194.4 MiB/s) with 1 file(s) remainingCompleted 12.5 MiB/20.0 MiB (197.3 MiB/s) with 1 file(s) remainingCompleted 12.8 MiB/20.0 MiB (199.9 MiB/s) with 1 file(s) remainingCompleted 13.0 MiB/20.0 MiB (200.4 MiB/s) with 1 file(s) remainingCompleted 13.2 MiB/20.0 MiB (203.4 MiB/s) with 1 file(s) remainingCompleted 13.5 MiB/20.0 MiB (204.6 MiB/s) with 1 file(s) remainingCompleted 13.8 MiB/20.0 MiB (206.8 MiB/s) with 1 file(s) remainingCompleted 14.0 MiB/20.0 MiB (208.4 MiB/s) with 1 file(s) remainingCompleted 14.2 MiB/20.0 MiB (201.2 MiB/s) with 1 file(s) remainingCompleted 14.5 MiB/20.0 MiB (203.6 MiB/s) with 1 file(s) remainingCompleted 14.8 MiB/20.0 MiB (206.4 MiB/s) with 1 file(s) remainingCompleted 15.0 MiB/20.0 MiB (208.5 MiB/s) with 1 file(s) remainingCompleted 15.2 MiB/20.0 MiB (211.1 MiB/s) with 1 file(s) remainingCompleted 15.5 MiB/20.0 MiB (213.8 MiB/s) with 1 file(s) remainingCompleted 15.8 MiB/20.0 MiB (216.2 MiB/s) with 1 file(s) remainingCompleted 16.0 MiB/20.0 MiB (218.5 MiB/s) with 1 file(s) remainingCompleted 16.2 MiB/20.0 MiB (218.1 MiB/s) with 1 file(s) remainingCompleted 16.5 MiB/20.0 MiB (220.0 MiB/s) with 1 file(s) remainingCompleted 16.8 MiB/20.0 MiB (222.1 MiB/s) with 1 file(s) remainingCompleted 17.0 MiB/20.0 MiB (215.2 MiB/s) with 1 file(s) remainingCompleted 17.2 MiB/20.0 MiB (217.6 MiB/s) with 1 file(s) remainingCompleted 17.5 MiB/20.0 MiB (219.8 MiB/s) with 1 file(s) remainingCompleted 17.8 MiB/20.0 MiB (222.2 MiB/s) with 1 file(s) remainingCompleted 18.0 MiB/20.0 MiB (224.2 MiB/s) with 1 file(s) remainingCompleted 18.2 MiB/20.0 MiB (226.3 MiB/s) with 1 file(s) remainingCompleted 18.5 MiB/20.0 MiB (228.5 MiB/s) with 1 file(s) remainingCompleted 18.8 MiB/20.0 MiB (230.8 MiB/s) with 1 file(s) remainingCompleted 19.0 MiB/20.0 MiB (232.6 MiB/s) with 1 file(s) remainingCompleted 19.2 MiB/20.0 MiB (234.9 MiB/s) with 1 file(s) remainingCompleted 19.5 MiB/20.0 MiB (237.4 MiB/s) with 1 file(s) remainingCompleted 19.8 MiB/20.0 MiB (240.0 MiB/s) with 1 file(s) remainingCompleted 20.0 MiB/20.0 MiB (242.1 MiB/s) with 1 file(s) remainingdownload: s3://t5-awscli1-ceph-def-qjjy/large to ./dl.bin         
+
+--stderr--
+
+### get-range rc=0 t=0.5s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/aws --endpoint-url http://localhost:48637 s3api get-object --bucket t5-awscli1-ceph-def-qjjy --key small --range bytes=10-19 /tmp/claude-0/s/350887551722/scratchpad/t5tmp/rg.bin
+--stdout--
+{
+    "AcceptRanges": "bytes",
+    "LastModified": "Wed, 09 Dec 2026 19:13:01 GMT",
+    "ContentLength": 10,
+    "ETag": "\"61b9b72f7f81e182ec3977435e8d2ec0\"",
+    "VersionId": "null",
+    "ContentRange": "bytes 10-19/1024",
+    "ContentType": "application/octet-stream",
+    "Metadata": {}
+}
+
+--stderr--
+
+### list rc=0 t=0.5s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/aws --endpoint-url http://localhost:48637 s3 ls s3://t5-awscli1-ceph-def-qjjy
+--stdout--
+2026-12-09 19:13:01   20971520 large
+2026-12-09 19:13:01       1024 small
+
+--stderr--
+
+### delete rc=0 t=0.5s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/aws --endpoint-url http://localhost:48637 s3 rm s3://t5-awscli1-ceph-def-qjjy/small
+--stdout--
+delete: s3://t5-awscli1-ceph-def-qjjy/small
+
+--stderr--
+
+### put-x1 rc=0 t=0.5s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/aws --endpoint-url http://localhost:48637 s3api put-object --bucket t5-awscli1-ceph-def-qjjy --key x1 --body /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin
+--stdout--
+{
+    "ETag": "\"61b9b72f7f81e182ec3977435e8d2ec0\"",
+    "ChecksumCRC32": "ARqQog==",
+    "ChecksumType": "FULL_OBJECT"
+}
+
+--stderr--
+
+### multi-delete rc=0 t=0.5s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/aws --endpoint-url http://localhost:48637 s3api delete-objects --bucket t5-awscli1-ceph-def-qjjy --delete {"Objects":[{"Key":"large"},{"Key":"x1"}]}
+--stdout--
+{
+    "Deleted": [
+        {
+            "Key": "large"
+        },
+        {
+            "Key": "x1"
+        }
+    ]
+}
+
+--stderr--
+
+### delete-bucket rc=0 t=0.6s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/aws --endpoint-url http://localhost:48637 s3 rb s3://t5-awscli1-ceph-def-qjjy
+--stdout--
+remove_bucket: t5-awscli1-ceph-def-qjjy
+
+--stderr--
+

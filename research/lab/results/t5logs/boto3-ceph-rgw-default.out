@@ -1,0 +1,16 @@
+### boto3 rc=0 t=1.1s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/python /tmp/claude-0/s/350887551722/scratchpad/lab/t5clients/boto_ops.py 47743 t5-boto3-ceph-def-qjjy default /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/large.bin
+--stdout--
+{"op": "create", "ok": "True", "extra": ""}
+{"op": "put-small", "ok": "True", "extra": ""}
+{"op": "put-small-bytes", "ok": "True", "extra": ""}
+{"op": "put-large", "ok": "True", "extra": ""}
+{"op": "get", "ok": "True", "extra": "20971520"}
+{"op": "get-range", "ok": "True", "extra": "3b4f34c52338900ab5c9"}
+{"op": "list", "ok": "True", "extra": "3"}
+{"op": "delete", "ok": "True", "extra": ""}
+{"op": "multi-delete", "ok": "True", "extra": ""}
+{"op": "delete-bucket", "ok": "True", "extra": ""}
+
+--stderr--
+

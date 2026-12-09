@@ -1,0 +1,73 @@
+### create rc=0 t=0.1s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/rclone --config /tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf --retries 1 --low-level-retries 1 mkdir :s3,provider=Minio,access_key_id=AKADMIN0000000000001,secret_access_key=secretadmin000000000000000000000000000001,endpoint='http://localhost:44567',region=us-east-1:t5-rclone-minio-def-qjjy
+--stdout--
+
+--stderr--
+2026/12/09 19:14:05 NOTICE: Config file "/tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf" not found - using defaults
+
+### put-small rc=0 t=0.1s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/rclone --config /tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf --retries 1 --low-level-retries 1 copyto /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin :s3,provider=Minio,access_key_id=AKADMIN0000000000001,secret_access_key=secretadmin000000000000000000000000000001,endpoint='http://localhost:44567',region=us-east-1:t5-rclone-minio-def-qjjy/small
+--stdout--
+
+--stderr--
+2026/12/09 19:14:05 NOTICE: Config file "/tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf" not found - using defaults
+
+### put-large rc=0 t=0.2s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/rclone --config /tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf --retries 1 --low-level-retries 1 copyto /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/large.bin :s3,provider=Minio,access_key_id=AKADMIN0000000000001,secret_access_key=secretadmin000000000000000000000000000001,endpoint='http://localhost:44567',region=us-east-1:t5-rclone-minio-def-qjjy/large
+--stdout--
+
+--stderr--
+2026/12/09 19:14:05 NOTICE: Config file "/tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf" not found - using defaults
+
+### put-large-mp rc=0 t=0.2s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/rclone --config /tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf --retries 1 --low-level-retries 1 copyto --s3-upload-cutoff 5M /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/large.bin :s3,provider=Minio,access_key_id=AKADMIN0000000000001,secret_access_key=secretadmin000000000000000000000000000001,endpoint='http://localhost:44567',region=us-east-1:t5-rclone-minio-def-qjjy/largemp
+--stdout--
+
+--stderr--
+2026/12/09 19:14:05 NOTICE: Config file "/tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf" not found - using defaults
+
+### get rc=0 t=0.2s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/rclone --config /tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf --retries 1 --low-level-retries 1 copyto :s3,provider=Minio,access_key_id=AKADMIN0000000000001,secret_access_key=secretadmin000000000000000000000000000001,endpoint='http://localhost:44567',region=us-east-1:t5-rclone-minio-def-qjjy/large /tmp/claude-0/s/350887551722/scratchpad/t5tmp/dl.bin
+--stdout--
+
+--stderr--
+2026/12/09 19:14:06 NOTICE: Config file "/tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf" not found - using defaults
+
+### get-range rc=0 t=0.1s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/rclone --config /tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf --retries 1 --low-level-retries 1 cat --offset 10 --count 10 :s3,provider=Minio,access_key_id=AKADMIN0000000000001,secret_access_key=secretadmin000000000000000000000000000001,endpoint='http://localhost:44567',region=us-east-1:t5-rclone-minio-def-qjjy/small
+--stdout--
+�6���*��
+--stderr--
+2026/12/09 19:14:06 NOTICE: Config file "/tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf" not found - using defaults
+
+### list rc=0 t=0.1s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/rclone --config /tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf --retries 1 --low-level-retries 1 lsf :s3,provider=Minio,access_key_id=AKADMIN0000000000001,secret_access_key=secretadmin000000000000000000000000000001,endpoint='http://localhost:44567',region=us-east-1:t5-rclone-minio-def-qjjy
+--stdout--
+large
+largemp
+small
+
+--stderr--
+2026/12/09 19:14:06 NOTICE: Config file "/tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf" not found - using defaults
+
+### delete rc=0 t=0.1s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/rclone --config /tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf --retries 1 --low-level-retries 1 deletefile :s3,provider=Minio,access_key_id=AKADMIN0000000000001,secret_access_key=secretadmin000000000000000000000000000001,endpoint='http://localhost:44567',region=us-east-1:t5-rclone-minio-def-qjjy/small
+--stdout--
+
+--stderr--
+2026/12/09 19:14:06 NOTICE: Config file "/tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf" not found - using defaults
+
+### multi-delete rc=0 t=0.1s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/rclone --config /tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf --retries 1 --low-level-retries 1 delete :s3,provider=Minio,access_key_id=AKADMIN0000000000001,secret_access_key=secretadmin000000000000000000000000000001,endpoint='http://localhost:44567',region=us-east-1:t5-rclone-minio-def-qjjy
+--stdout--
+
+--stderr--
+2026/12/09 19:14:06 NOTICE: Config file "/tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf" not found - using defaults
+
+### delete-bucket rc=0 t=0.1s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/rclone --config /tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf --retries 1 --low-level-retries 1 rmdir :s3,provider=Minio,access_key_id=AKADMIN0000000000001,secret_access_key=secretadmin000000000000000000000000000001,endpoint='http://localhost:44567',region=us-east-1:t5-rclone-minio-def-qjjy
+--stdout--
+
+--stderr--
+2026/12/09 19:14:06 NOTICE: Config file "/tmp/claude-0/s/350887551722/scratchpad/t5tmp/rclone.conf" not found - using defaults
+

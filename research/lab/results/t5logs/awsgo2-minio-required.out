@@ -1,0 +1,15 @@
+### awsgo2 rc=0 t=0.2s
+/tmp/claude-0/s/350887551722/scratchpad/lab/t5clients/goclient/t5client awsgo2 58201 t5-awsgo2-minio-req-qjjy required ops /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/large.bin
+--stdout--
+{"extra":"","ok":"true","op":"create"}
+{"extra":"","ok":"true","op":"put-small"}
+{"extra":"","ok":"true","op":"put-large"}
+{"extra":"20971520","ok":"true","op":"get"}
+{"extra":"\ufffd\u00036\ufffd\ufffd\u001e\ufffd*\ufffd\ufffd","ok":"true","op":"get-range"}
+{"extra":"2","ok":"true","op":"list"}
+{"extra":"","ok":"true","op":"delete"}
+{"extra":"","ok":"true","op":"multi-delete"}
+{"extra":"","ok":"true","op":"delete-bucket"}
+
+--stderr--
+

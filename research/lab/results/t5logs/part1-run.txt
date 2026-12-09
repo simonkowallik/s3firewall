@@ -1,0 +1,36 @@
+boto3-minio-default create:ok put-small:ok put-small-bytes:ok put-large:ok get:ok get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+boto3-minio-required create:ok put-small:ok put-small-bytes:ok put-large:ok get:ok get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+boto3-ceph-rgw-default create:ok put-small:ok put-small-bytes:ok put-large:ok get:ok get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+boto3-ceph-rgw-required create:ok put-small:ok put-small-bytes:ok put-large:ok get:ok get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+awscli1-minio-default create:ok put-small:ok put-large:ok get:ok get-range:ok list:ok delete:ok put-x1:ok multi-delete:ok delete-bucket:ok
+awscli1-minio-required create:ok put-small:ok put-large:ok get:ok get-range:ok list:ok delete:ok put-x1:ok multi-delete:ok delete-bucket:ok
+awscli1-ceph-rgw-default create:ok put-small:ok put-large:ok get:ok get-range:ok list:ok delete:ok put-x1:ok multi-delete:ok delete-bucket:ok
+awscli1-ceph-rgw-required create:ok put-small:ok put-large:ok get:ok get-range:ok list:ok delete:ok put-x1:ok multi-delete:ok delete-bucket:ok
+awscli2-minio-default create:ok put-small:ok put-large:ok get:ok get-range:ok list:ok delete:ok put-x1:ok multi-delete:ok delete-bucket:ok
+awscli2-minio-required create:ok put-small:ok put-large:ok get:ok get-range:ok list:ok delete:ok put-x1:ok multi-delete:ok delete-bucket:ok
+awscli2-ceph-rgw-default create:ok put-small:ok put-large:ok get:ok get-range:ok list:ok delete:ok put-x1:ok multi-delete:ok delete-bucket:ok
+awscli2-ceph-rgw-required create:ok put-small:ok put-large:ok get:ok get-range:ok list:ok delete:ok put-x1:ok multi-delete:ok delete-bucket:ok
+s3cmd-minio-default create:ok put-small:ok put-large:ok get:ok list:ok delete:ok put-x1:ok multi-delete:ok delete-bucket:ok
+s3cmd-ceph-rgw-default create:ok put-small:ok put-large:ok get:ok list:ok delete:ok put-x1:ok multi-delete:ok delete-bucket:ok
+rclone-minio-default create:ok put-small:ok put-large:ok put-large-mp:ok get:ok get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+rclone-minio-integrity create:ok put-small:ok put-large:ok put-large-mp:ok get:ok get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+rclone-ceph-rgw-default create:ok put-small:ok put-large:ok put-large-mp:ok get:ok get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+rclone-ceph-rgw-integrity create:ok put-small:ok put-large:ok put-large-mp:ok get:ok get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+s5cmd-minio-default create:ok put-small:ok put-large:ok get:ok list:ok delete:ok put-x1:ok multi-delete:ok delete-bucket:ok
+s5cmd-ceph-rgw-default create:ok put-small:ok put-large:ok get:ok list:ok delete:ok put-x1:ok multi-delete:ok delete-bucket:ok
+miniogo-minio-default create:ok put-small:ok put-large:ok get:ok get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+miniogo-minio-trailer create:ok put-small:ok put-large:ok get:ok get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+miniogo-ceph-rgw-default create:ok put-small:ok put-large:ok get:ok get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+miniogo-ceph-rgw-trailer create:ok put-small:ok put-large:FAIL get:FAIL get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+awsgo2-minio-default create:ok put-small:ok put-large:ok get:ok get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+awsgo2-minio-required create:ok put-small:ok put-large:ok get:ok get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+awsgo2-ceph-rgw-default create:ok put-small:ok put-large:ok get:ok get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+awsgo2-ceph-rgw-required create:ok put-small:ok put-large:ok get:ok get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+jsv3-minio-default create:ok put-small:ok put-large:ok get:ok get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+jsv3-minio-required create:ok put-small:ok put-large:ok get:ok get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+jsv3-ceph-rgw-default create:ok put-small:ok put-large:ok get:ok get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+jsv3-ceph-rgw-required create:ok put-small:ok put-large:ok get:ok get-range:ok list:ok delete:ok multi-delete:ok delete-bucket:ok
+javav2-minio-default create:ok put-small:ok put-large:ok get:ok get-range:FAIL list:ok delete:ok multi-delete:ok delete-bucket:ok
+javav2-minio-required create:ok put-small:ok put-large:ok get:ok get-range:FAIL list:ok delete:ok multi-delete:ok delete-bucket:ok
+javav2-ceph-rgw-default create:ok put-small:ok put-large:ok get:ok get-range:FAIL list:ok delete:ok multi-delete:ok delete-bucket:ok
+javav2-ceph-rgw-required create:ok put-small:ok put-large:ok get:ok get-range:FAIL list:ok delete:ok multi-delete:ok delete-bucket:ok

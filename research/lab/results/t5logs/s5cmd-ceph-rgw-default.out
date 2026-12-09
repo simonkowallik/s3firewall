@@ -1,0 +1,65 @@
+### create rc=0 t=0.0s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/s5cmd --endpoint-url http://localhost:38701 --retry-count 1 mb s3://t5-s5cmd-ceph-def-qjjy
+--stdout--
+mb s3://t5-s5cmd-ceph-def-qjjy
+
+--stderr--
+
+### put-small rc=0 t=0.0s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/s5cmd --endpoint-url http://localhost:38701 --retry-count 1 cp /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin s3://t5-s5cmd-ceph-def-qjjy/small
+--stdout--
+cp /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin s3://t5-s5cmd-ceph-def-qjjy/small
+
+--stderr--
+
+### put-large rc=0 t=0.2s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/s5cmd --endpoint-url http://localhost:38701 --retry-count 1 cp /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/large.bin s3://t5-s5cmd-ceph-def-qjjy/large
+--stdout--
+cp /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/large.bin s3://t5-s5cmd-ceph-def-qjjy/large
+
+--stderr--
+
+### get rc=0 t=0.1s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/s5cmd --endpoint-url http://localhost:38701 --retry-count 1 cp s3://t5-s5cmd-ceph-def-qjjy/large /tmp/claude-0/s/350887551722/scratchpad/t5tmp/dl.bin
+--stdout--
+cp s3://t5-s5cmd-ceph-def-qjjy/large /tmp/claude-0/s/350887551722/scratchpad/t5tmp/dl.bin
+
+--stderr--
+
+### list rc=0 t=0.0s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/s5cmd --endpoint-url http://localhost:38701 --retry-count 1 ls s3://t5-s5cmd-ceph-def-qjjy
+--stdout--
+2026/12/09 19:14:16          20971520  large
+2026/12/09 19:14:16              1024  small
+
+--stderr--
+
+### delete rc=0 t=0.0s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/s5cmd --endpoint-url http://localhost:38701 --retry-count 1 rm s3://t5-s5cmd-ceph-def-qjjy/small
+--stdout--
+rm s3://t5-s5cmd-ceph-def-qjjy/small
+
+--stderr--
+
+### put-x1 rc=0 t=0.0s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/s5cmd --endpoint-url http://localhost:38701 --retry-count 1 cp /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin s3://t5-s5cmd-ceph-def-qjjy/x1
+--stdout--
+cp /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin s3://t5-s5cmd-ceph-def-qjjy/x1
+
+--stderr--
+
+### multi-delete rc=0 t=0.0s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/s5cmd --endpoint-url http://localhost:38701 --retry-count 1 rm s3://t5-s5cmd-ceph-def-qjjy/large s3://t5-s5cmd-ceph-def-qjjy/x1
+--stdout--
+rm s3://t5-s5cmd-ceph-def-qjjy/x1
+rm s3://t5-s5cmd-ceph-def-qjjy/large
+
+--stderr--
+
+### delete-bucket rc=0 t=0.1s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/s5cmd --endpoint-url http://localhost:38701 --retry-count 1 rb s3://t5-s5cmd-ceph-def-qjjy
+--stdout--
+rb s3://t5-s5cmd-ceph-def-qjjy
+
+--stderr--
+

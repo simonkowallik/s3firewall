@@ -1,0 +1,15 @@
+### jsv3 rc=0 t=0.5s
+node /tmp/claude-0/s/350887551722/scratchpad/lab/t5clients/jsclient/t5.mjs 38223 t5-jsv3-minio-req-qjjy required ops /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/large.bin
+--stdout--
+{"op":"create","ok":"true","extra":""}
+{"op":"put-small","ok":"true","extra":""}
+{"op":"put-large","ok":"true","extra":""}
+{"op":"get","ok":"true","extra":"20971520"}
+{"op":"get-range","ok":"true","extra":"�\u00036��\u001e�*��"}
+{"op":"list","ok":"true","extra":"2"}
+{"op":"delete","ok":"true","extra":""}
+{"op":"multi-delete","ok":"true","extra":""}
+{"op":"delete-bucket","ok":"true","extra":""}
+
+--stderr--
+

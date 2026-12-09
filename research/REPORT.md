@@ -44,9 +44,18 @@ must not reach the backend just because no S3 rule matched it.
 
 ## 1. Reliability of this research
 
-- All findings come from documentation, vendor source code and advisories. **No request was sent to any S3
-  backend or BIG-IP.** Every statement about how a backend or TMOS *behaves* on edge cases is unverified
-  until lab-tested; the findings files mark these `UNVERIFIED` (341 occurrences across the eight files).
+- The findings files come from documentation, vendor source code and advisories. **No BIG-IP was available**,
+  so every TMOS statement remains unverified by test.
+- **A lab round then tested the backend claims against nine real servers** (section 2b): Ceph RGW 20.2.5,
+  MinIO (last community release), SILO, Garage 2.6.0, SeaweedFS 4.57, RustFS 1.0.7, Versity 1.12.0,
+  Scality CloudServer 9.6.4 and s3proxy 4.3.0, driven by a byte-exact raw-HTTP harness with an independent
+  SigV4 signer and by ten real client stacks. Harness and results are in `lab/`. This verified the core
+  dispatch, auth-strictness, key/path, XML and payload-mode claims, refuted several, and found new issues.
+  Where section 2b and a findings file disagree, **section 2b is the measured truth**; the findings files
+  are left as first-round source analysis.
+- Statements still unverified: everything BIG-IP/TMOS; the commercial backends (StorageGRID, Dell ECS/
+  ObjectScale — no lab build obtainable); AWS S3's own edge-case behaviour; ICAP through BIG-IP. The
+  findings files mark these `UNVERIFIED` (341 occurrences).
 - Checked independently after the agents finished: twelve of the 2025/2026 CVE IDs that carry the main
   conclusions were looked up on the CVE.org record API; all are published and match their descriptions.
   The attack-surface agent reports that all 98 of its IDs resolve.
@@ -200,6 +209,116 @@ below the scanner's size limit.** Everything else needs scanning after upload pl
 - Advanced WAF antivirus buffers at most 30 MB and scans only form-file uploads, not PutObject/UploadPart.
 - Alternative: backend notification → scan → move to a clean bucket or tag; the firewall allows reads only
   from clean buckets. The bucket-split variant needs no state in the firewall.
+
+## 2b. Lab verification (9 backends, 2026-12-09)
+
+Tested with a byte-exact raw-HTTP harness (`lab/s3lab.py`, independent SigV4 signer) and ten real client
+stacks. Backends: Ceph RGW 20.2.5 (dbstore), MinIO `RELEASE.2025-10-15`, SILO `2026-12-07`, Garage 2.6.0,
+SeaweedFS 4.57, RustFS 1.0.7, Versity 1.12.0, CloudServer 9.6.4, s3proxy 4.3.0. Scripts and raw results:
+`lab/` (`t1` dispatch, `t2` auth, `t3` keys/XML, `t5` payload/clients, `t6` non-S3, `t8` full catalog).
+Caveat: these are open-source backends and in some cases non-default lab setups (RGW dbstore is
+experimental); AWS, StorageGRID and ECS were not testable. Each "success" below was proven by a side
+effect (object read back and byte-compared, copy target vs source, tag/metadata via read-back), not by a
+status code alone.
+
+### 2b.1 Confirmed — the governing design facts
+
+1. **Fall-through is real and destructive** (t1, t8). An unrecognised sub-resource executes as the plain
+   operation for the method, on real servers:
+   - `DELETE /bucket?<unknown>` (e.g. `?ownershipControls`, `?zzunknown`) deletes an **empty** bucket on
+     Ceph, MinIO, SILO, Garage, RustFS, Versity and CloudServer (non-empty → BucketNotEmpty).
+   - `PUT /bucket/key?<unknown>` (e.g. `?encryption`, `?annotation`, `?zzunknown`) **overwrites** the object,
+     and `DELETE` **deletes** it, on all nine.
+   - SeaweedFS is the only backend that rejects unknown sub-resources, and only at bucket level.
+   - RustFS: `?x-id=<Op>` **selects** the operation — `PUT ?x-id=PutObjectAcl` changes the ACL, not the body.
+   Consequence: the classifier must hold a per-backend operation list and reject everything else; `x-id`
+   must be rejected (not ignored) for RustFS. (Confirms findings/10, FW rows of findings/07.)
+2. **Parameter name handling** (t1, t3): all nine percent-decode query names (`?%61cl` = `?acl`) and accept
+   `?acl=x` (value on a marker). Case variants (`?ACL`, `?Tagging`) are not recognised and fall through.
+   So the classifier must decode once, reject case variants, and reject values on markers.
+3. **Signed-header coverage matters and backends disagree** (t2): `host` may be omitted from SignedHeaders
+   on SeaweedFS and RustFS; the firewall rule "host must be signed" cannot be delegated to the backend.
+4. **The firewall must add checks most backends skip** (t2): UNSIGNED-PAYLOAD over plain HTTP accepted by
+   all 9; wrong credential-scope region ignored by 7/9; future-dated presign accepted by 3/9; Garage ignores
+   clock skew entirely. These structural checks are load-bearing because the backend will not make them.
+5. **SigV2 is live**: accepted by default on 7/9 (all but Garage and Versity) — supports the decision to
+   detect and block it by default.
+6. **Keys must not be normalised, and whether they are is per backend** (t3). Three classes:
+   - store literally (AWS-faithful): Ceph, Garage, CloudServer;
+   - reject `.`/`..`/`//` segments: MinIO, SILO, RustFS, s3proxy;
+   - **silently normalise** (`a//b`→`a/b`, `a\b`→`a/b`): **SeaweedFS, Versity**.
+   The third class is the proxy/backend key-confusion the report warned of, now demonstrated. Strict
+   backends re-canonicalise the path (proven: `SignatureDoesNotMatch` on `%2f`, `+`, `;`, `\`), which is
+   direct evidence for the byte-exact-forward requirement. `%252F` single-decodes on all 9.
+7. **XML parser differentials** (t3) exactly as findings/04 predicted: Ceph (libexpat) expands internal DTD
+   entities into stored values and accepts DOCTYPE and UTF-16; Go-based servers reject these as
+   MalformedXML. Duplicate `<Status>`: Ceph/CloudServer first-wins, MinIO/SILO/SeaweedFS last-wins, RustFS
+   rejects. Comments stripped, `&#47;` decoded on all 9. External-entity XXE did not reproduce.
+8. **Client wire formats** (t5) confirm findings/05–06: botocore path-style, hex body hash over HTTP;
+   Go v2/JS v3 virtual-hosted and add `x-id`; CLI v2 uses the CRT client and CRC64NVME; DeleteObjects sends
+   a CRC, not Content-MD5; part sizes as documented; s3cmd uses ListObjects V1. The aws-chunked framing and
+   the Expect-desync leftover-body behaviour both reproduced.
+9. **Backends do not verify streaming integrity uniformly** (t5): a wrong trailer CRC, wrong CRC32 header
+   and wrong Content-MD5 are rejected everywhere, but RGW accepts a bad signature on the final 0-byte chunk;
+   `decoded-length ≠ real size` is mishandled by Garage, SeaweedFS and CloudServer (CloudServer zero-pads
+   to the declared length).
+
+### 2b.2 Live CVE reproductions (MinIO build under test)
+
+Each proven by the actual side effect.
+
+| Shape | Result | Research ref |
+|---|---|---|
+| Unsigned `x-amz-*` header not in SignedHeaders, header auth | **MinIO only** honours it (meta/tag stored); Ceph 20.2.5, SILO and 6 others reject | CVE-2026-54330 class, findings/03 §5d |
+| Pre-signed PUT + unsigned `x-amz-copy-source` | **MinIO only** performs the copy (target held source bytes) | CVE-2026-97731, findings/03 §6 |
+| `STREAMING-UNSIGNED-PAYLOAD-TRAILER` + credential only in query, no signature | **MinIO only** writes the object | CVE-2026-41145, findings/03 §7 |
+| Wrong-secret unsigned trailer; snowball auto-extract | rejected by all 9 (this MinIO is patched for CVE-2025-31489 / 2026-40344) | findings/07 §2.5 |
+| Anonymous GET with `response-content-type` on a public-read object | **CloudServer** honours it (attacker `text/html`); Ceph/SeaweedFS ignore it (safe); no CR/LF reflection | CVE-2020-1760 class, findings/07 §2.1 |
+
+The three MinIO signature bypasses are distinct code paths, as the research stated: this build is
+vulnerable to CVE-2026-41145 but patched against its two siblings.
+
+### 2b.3 Non-S3 surface on the S3 port (t6)
+
+- **RustFS** answers a real STS `AssumeRole` on `POST /` and serves a MinIO-style admin API (`/rustfs/admin/v3`,
+  `/minio/admin/v3`) on the S3 port.
+- **MinIO / SILO** treat any form-encoded `POST` to any path, `/bucket/key` included, as an STS call.
+- **Unauthenticated health/metrics** answer on MinIO, SILO, RustFS, SeaweedFS and s3proxy.
+- **Garage** answers `PATCH /` and `POST /` as ListBuckets (no method check there).
+- Confirms the requirement to block non-S3 paths, `Action=` form POSTs and vendor markers by default.
+
+### 2b.4 Corrections to the first-round findings
+
+The lab refuted or corrected these source-only claims (findings files left as-is; this list governs):
+
+1. "Unsigned-trailer mode only over TLS" (findings/06 §1.3) — **false**: CLI v2, JS v3 and Java v2 use it
+   over plain HTTP.
+2. "Plain `Transfer-Encoding: chunked` without `x-amz-decoded-content-length` → 411 everywhere"
+   (findings/05 §2.1) — holds on only 5/9; RGW, Garage, SeaweedFS and s3proxy accept it.
+3. "MinIO rejects a trailing slash in a key" (findings/01 §4.4) — this build stored `a/`.
+4. "1024-byte key cap" — not universal; Garage stored a 1025-byte key and a NUL byte.
+5. Java default is the **signed-trailer** form, not plain signed chunks; Java sends no `x-amz-checksum-mode`
+   on GET (findings/06 §3.1).
+6. CLI v2 uses the CRT client by default, not only on EC2 (findings/05 §2.7).
+7. The old Ceph RGW unsigned-trailer breakage is **not** present on 20.2.5.
+8. `STREAMING-AWS4-HMAC-SHA256-PAYLOAD-TRAILER` (signed trailer) is rejected by Garage and CloudServer,
+   accepted by the other 7.
+
+### 2b.5 New issues found in the lab
+
+- **Ceph RGW 20.2.5 (dbstore) ranged GET returns wrong bytes**: a 206 with correct headers but a body from
+  an aligned offset, running past Content-Length; `bytes=10-19` returned bytes 0–9, and multipart downloads
+  decode corrupt while clients exit 0. Likely specific to the experimental dbstore backend — flagged for
+  retest on a production RADOS backend, not relied on.
+- **RGW Expect-desync**: after an early 403/404 it kept the connection open and then executed the 119
+  requests embedded in the unread body — a concrete request-smuggling vector for the firewall to prevent
+  (one connection per in-flight body; do not reuse after early final response).
+- **Robustness bugs**: Garage stores NUL bytes and >1024-byte keys and accepts 1001 DeleteObjects keys;
+  Versity returns HTTP 500 on a NUL byte or a trailing-dot Host; RustFS stores empty CDATA with a
+  parser/store mismatch.
+- **Multi-range GET**: no backend returns `multipart/byteranges`; 7 send the whole object, RGW serves the
+  first range, RustFS returns 400 — so a single-range-only firewall rule is safe.
+
 
 ## 3. What the firewall has to understand
 
@@ -528,19 +647,24 @@ affected and to "block" for community MinIO when the firewall runs in structural
 remains in every mode: the firewall must parse the `aws-chunked` framing correctly (decoded length,
 trailer names), otherwise it breaks current clients.
 
-## 7. Lab tests required before design freeze
+## 7. Lab tests — status
 
-1. Per backend: two markers, `?acl=x`, case variants, percent-encoded names, duplicate parameters, unknown
-   sub-resources, `+` in path, lowercase `%xx`, `/bucket` vs `/bucket/`.
-2. Per backend: unknown and unsigned `x-amz-*` headers, `response-*` on unsigned requests, SigV2 default.
-3. Per backend: XML namespace, unknown/duplicate elements, DOCTYPE, UTF-16, oversize bodies.
-4. Per backend: accepted payload modes and checksum algorithms (CRC32, CRC64NVME trailers).
-5. BIG-IP: `HTTP::uri` byte-exactness; header-name case and order; `Expect: 100-continue` with and without
-   `HTTP::collect`; aws-chunked and nested chunking through `sustain`; trailers; `:authority` vs Host on h2.
-6. BIG-IP: CPU cost of the classifier and of the SigV4 HMAC chain at target request rate; iRule size limit.
-7. BIG-IP: request-adapt/ICAP with multi-GB bodies; framing of the body returned to the backend
-   (re-chunking would be rejected); who answers `Expect: 100-continue`; scanner over-limit behaviour.
-9. Per backend: every fall-through in `findings/10` (start with MinIO `DELETE ?publicAccessBlock` and
-   Swift `PUT ?retention`), on a disposable bucket.
-8. Client matrix through the firewall: default and `WHEN_REQUIRED` checksum configuration, single,
-   multipart and ranged transfers.
+The backend lab tests of the first list are **done** (section 2b, `lab/`). What remains needs hardware or
+systems not in this container:
+
+Still to do:
+1. **BIG-IP / TMOS** (no device was available): `HTTP::uri` byte-exactness; header-name case and order;
+   `Expect: 100-continue` with and without `HTTP::collect`; aws-chunked and nested chunking through
+   `sustain`; trailers; `:authority` vs Host on h2; CPU cost of the classifier and the SigV4 HMAC chain at
+   target rate; iRule size limit; request-adapt/ICAP with multi-GB bodies and the framing of the body
+   returned to the backend.
+2. **Commercial backends** (no lab build obtainable): StorageGRID, Dell ECS/ObjectScale, ONTAP S3 — repeat
+   the `t1`–`t8` suites to confirm fall-through, key normalisation, auth strictness and payload modes.
+3. **AWS S3 itself**: the same suites, to confirm AWS edge-case behaviour that is undocumented.
+4. Re-test the Ceph RGW ranged-GET and Expect-desync findings (2b.5) on a production RADOS backend rather
+   than the experimental dbstore used here.
+
+Done (section 2b): dispatch/fall-through, parameter case/encoding, auth strictness and the CVE shapes,
+key/path normalisation, XML parser differentials, payload modes and checksums, the non-S3 surface, and the
+real-client wire-format matrix, across nine open-source backends. The harness (`lab/s3lab.py`) is reusable
+for items 2–3 by adding the backend to its table.

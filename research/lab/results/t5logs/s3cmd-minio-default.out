@@ -1,0 +1,65 @@
+### create rc=0 t=0.2s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/s3cmd -c /tmp/claude-0/s/350887551722/scratchpad/t5tmp/s3cmd-34739.cfg mb s3://t5-s3cmd-minio-def-qjjy
+--stdout--
+Bucket 's3://t5-s3cmd-minio-def-qjjy/' created
+
+--stderr--
+
+### put-small rc=0 t=0.2s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/s3cmd -c /tmp/claude-0/s/350887551722/scratchpad/t5tmp/s3cmd-34739.cfg put /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin s3://t5-s3cmd-minio-def-qjjy/small
+--stdout--
+upload: '/tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin' -> 's3://t5-s3cmd-minio-def-qjjy/small' (1024 bytes in 0.0 seconds, 180.24 KB/s) [1 of 1]
+
+--stderr--
+
+### put-large rc=0 t=0.3s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/s3cmd -c /tmp/claude-0/s/350887551722/scratchpad/t5tmp/s3cmd-34739.cfg put /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/large.bin s3://t5-s3cmd-minio-def-qjjy/large
+--stdout--
+upload: '/tmp/claude-0/s/350887551722/scratchpad/lab/t5data/large.bin' -> 's3://t5-s3cmd-minio-def-qjjy/large' (20971520 bytes in 0.1 seconds, 161.04 MB/s) [1 of 1]
+
+--stderr--
+
+### get rc=0 t=0.3s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/s3cmd -c /tmp/claude-0/s/350887551722/scratchpad/t5tmp/s3cmd-34739.cfg get --force s3://t5-s3cmd-minio-def-qjjy/large /tmp/claude-0/s/350887551722/scratchpad/t5tmp/dl.bin
+--stdout--
+download: 's3://t5-s3cmd-minio-def-qjjy/large' -> '/tmp/claude-0/s/350887551722/scratchpad/t5tmp/dl.bin' (20971520 bytes in 0.1 seconds, 331.47 MB/s)
+
+--stderr--
+
+### list rc=0 t=0.2s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/s3cmd -c /tmp/claude-0/s/350887551722/scratchpad/t5tmp/s3cmd-34739.cfg ls s3://t5-s3cmd-minio-def-qjjy
+--stdout--
+2026-12-09 19:13     20971520  s3://t5-s3cmd-minio-def-qjjy/large
+2026-12-09 19:13         1024  s3://t5-s3cmd-minio-def-qjjy/small
+
+--stderr--
+
+### delete rc=0 t=0.2s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/s3cmd -c /tmp/claude-0/s/350887551722/scratchpad/t5tmp/s3cmd-34739.cfg del s3://t5-s3cmd-minio-def-qjjy/small
+--stdout--
+delete: 's3://t5-s3cmd-minio-def-qjjy/small'
+
+--stderr--
+
+### put-x1 rc=0 t=0.2s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/s3cmd -c /tmp/claude-0/s/350887551722/scratchpad/t5tmp/s3cmd-34739.cfg put /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin s3://t5-s3cmd-minio-def-qjjy/x1
+--stdout--
+upload: '/tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin' -> 's3://t5-s3cmd-minio-def-qjjy/x1' (1024 bytes in 0.0 seconds, 148.08 KB/s) [1 of 1]
+
+--stderr--
+
+### multi-delete rc=0 t=0.2s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/s3cmd -c /tmp/claude-0/s/350887551722/scratchpad/t5tmp/s3cmd-34739.cfg del --recursive --force s3://t5-s3cmd-minio-def-qjjy/
+--stdout--
+delete: 's3://t5-s3cmd-minio-def-qjjy/large'
+delete: 's3://t5-s3cmd-minio-def-qjjy/x1'
+
+--stderr--
+
+### delete-bucket rc=0 t=0.2s
+/tmp/claude-0/s/350887551722/scratchpad/venv/bin/s3cmd -c /tmp/claude-0/s/350887551722/scratchpad/t5tmp/s3cmd-34739.cfg rb s3://t5-s3cmd-minio-def-qjjy
+--stdout--
+Bucket 's3://t5-s3cmd-minio-def-qjjy/' removed
+
+--stderr--
+

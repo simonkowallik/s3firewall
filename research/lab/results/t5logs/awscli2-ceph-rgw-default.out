@@ -1,0 +1,93 @@
+### create rc=0 t=1.0s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/aws --endpoint-url http://localhost:54931 s3 mb s3://t5-awscli2-ceph-def-qjjy
+--stdout--
+make_bucket: t5-awscli2-ceph-def-qjjy
+
+--stderr--
+
+### put-small rc=0 t=1.0s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/aws --endpoint-url http://localhost:54931 s3 cp /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin s3://t5-awscli2-ceph-def-qjjy/small
+--stdout--
+Completed 1.0 KiB/1.0 KiB (64.9 KiB/s) with 1 file(s) remainingupload: ../lab/t5data/small.bin to s3://t5-awscli2-ceph-def-qjjy/small
+
+--stderr--
+
+### put-large rc=0 t=1.1s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/aws --endpoint-url http://localhost:54931 s3 cp /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/large.bin s3://t5-awscli2-ceph-def-qjjy/large
+--stdout--
+Completed 20.0 MiB/20.0 MiB (124.6 MiB/s) with 1 file(s) remainingupload: ../lab/t5data/large.bin to s3://t5-awscli2-ceph-def-qjjy/large
+
+--stderr--
+
+### get rc=0 t=1.1s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/aws --endpoint-url http://localhost:54931 s3 cp s3://t5-awscli2-ceph-def-qjjy/large /tmp/claude-0/s/350887551722/scratchpad/t5tmp/dl.bin
+--stdout--
+Completed 20.0 MiB/20.0 MiB (243.7 MiB/s) with 1 file(s) remainingdownload: s3://t5-awscli2-ceph-def-qjjy/large to ./dl.bin         
+
+--stderr--
+
+### get-range rc=0 t=0.9s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/aws --endpoint-url http://localhost:54931 s3api get-object --bucket t5-awscli2-ceph-def-qjjy --key small --range bytes=10-19 /tmp/claude-0/s/350887551722/scratchpad/t5tmp/rg.bin
+--stdout--
+{
+    "AcceptRanges": "bytes",
+    "LastModified": "2026-12-09T19:13:38+00:00",
+    "ContentLength": 10,
+    "ETag": "\"61b9b72f7f81e182ec3977435e8d2ec0\"",
+    "VersionId": "null",
+    "ContentRange": "bytes 10-19/1024",
+    "ContentType": "application/octet-stream",
+    "Metadata": {}
+}
+
+--stderr--
+
+### list rc=0 t=0.9s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/aws --endpoint-url http://localhost:54931 s3 ls s3://t5-awscli2-ceph-def-qjjy
+--stdout--
+2026-12-09 19:13:39   20971520 large
+2026-12-09 19:13:38       1024 small
+
+--stderr--
+
+### delete rc=0 t=0.9s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/aws --endpoint-url http://localhost:54931 s3 rm s3://t5-awscli2-ceph-def-qjjy/small
+--stdout--
+delete: s3://t5-awscli2-ceph-def-qjjy/small
+
+--stderr--
+
+### put-x1 rc=0 t=0.9s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/aws --endpoint-url http://localhost:54931 s3api put-object --bucket t5-awscli2-ceph-def-qjjy --key x1 --body /tmp/claude-0/s/350887551722/scratchpad/lab/t5data/small.bin
+--stdout--
+{
+    "ETag": "\"61b9b72f7f81e182ec3977435e8d2ec0\"",
+    "ChecksumCRC64NVME": "A5U2m83t80M=",
+    "ChecksumType": "FULL_OBJECT"
+}
+
+--stderr--
+
+### multi-delete rc=0 t=0.9s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/aws --endpoint-url http://localhost:54931 s3api delete-objects --bucket t5-awscli2-ceph-def-qjjy --delete {"Objects":[{"Key":"large"},{"Key":"x1"}]}
+--stdout--
+{
+    "Deleted": [
+        {
+            "Key": "large"
+        },
+        {
+            "Key": "x1"
+        }
+    ]
+}
+
+--stderr--
+
+### delete-bucket rc=0 t=1.1s
+/tmp/claude-0/s/350887551722/scratchpad/tools/bin/aws --endpoint-url http://localhost:54931 s3 rb s3://t5-awscli2-ceph-def-qjjy
+--stdout--
+remove_bucket: t5-awscli2-ceph-def-qjjy
+
+--stderr--
+

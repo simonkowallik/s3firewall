@@ -1,0 +1,297 @@
+ceph-rgw P1-unsigned-payload 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+ceph-rgw P2-signed-sha256 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+ceph-rgw P3-unsigned-trailer-crc32 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg==', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+ceph-rgw P4-unsigned-trailer-crc64nvme 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc64nvme': '03jvbvxGgFU=', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+ceph-rgw P5-unsigned-trailer-wrong-crc32 400 BadDigest {} {}
+ceph-rgw P3b-unsigned-trailer-crc32-TE-chunked-noCL 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg==', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+ceph-rgw P6-signed-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+ceph-rgw P7-signed-chunks-bad-sig-chunk0 403 SignatureDoesNotMatch {} {}
+ceph-rgw P7b-signed-chunks-bad-sig-final-chunk 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+ceph-rgw P8-signed-chunks-trailer-crc32 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg==', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+ceph-rgw P8b-signed-trailer-wrong-crc32 400 BadDigest {} {}
+ceph-rgw P6b-signed-chunks-TE-chunked-noCL 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+ceph-rgw P9a-decoded-len-larger(+100) 400 InvalidArgument {} {}
+ceph-rgw P9b-decoded-len-smaller(-100) 400 BadDigest {} {}
+ceph-rgw P9c-signed-decoded-len-smaller(-100) 400 XAmzContentSHA256Mismatch {} {}
+ceph-rgw P10-content-md5-wrong 400 BadDigest {} {}
+ceph-rgw P10b-content-md5-right 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+ceph-rgw P11-checksum-crc32-header-wrong 400 BadDigest {} {}
+ceph-rgw P11b-checksum-crc32-header-right 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg==', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+ceph-rgw P12-TE-chunked-plain-unsigned 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+ceph-rgw P12b-TE-chunked-plain-signed-sha 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+ceph-rgw P13-CL-and-TE 400  {} {}
+ceph-rgw P14-expect-100-valid {'t_first': 0.0, 'first_status': 'HTTP/1.1 100 CONTINUE', 'statuses': ['HTTP/1.1 100 CONTINUE', 'HTTP/1.1 200 OK']}
+ceph-rgw P14-expect-100-bad-signature {'t_first': 0.0, 'first_status': 'HTTP/1.1 403 Forbidden', 'closed_after_early_final': False, 'statuses': ['HTTP/1.1 403 Forbidden', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found']}
+ceph-rgw P14-expect-100-no-bucket {'t_first': 0.0, 'first_status': 'HTTP/1.1 404 Not Found', 'closed_after_early_final': False, 'statuses': ['HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found', 'HTTP/1.1 404 Not Found']}
+ceph-rgw P15a-unsigned-trailer-1000B-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg==', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+ceph-rgw P15b-signed-1000B-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+ceph-rgw P16-multi-range 206  {} {'ctype': 'binary/octet-stream', 'content_range': 'bytes 0-1/100', 'resp_len': 2, 'body_head': '01'}
+ceph-rgw P17-get-partNumber=1 200  {'match': False} {'complete': 200, 'resp_len': 5243904, 'match': False, 'parts_count': None, 'content_range': None}
+ceph-rgw P17-get-partNumber=2 200  {'match': False} {'complete': 200, 'resp_len': 5243904, 'match': False, 'parts_count': None, 'content_range': None}
+ceph-rgw P17b-get-partNumber=1-on-singlepart 200  {'match': True} {'resp_len': 70000, 'match': True, 'parts_count': None}
+ceph-rgw P18-complete-wrong-etag {'status': 'HTTP/1.1 400 Bad Request', 'te': None, 'cl': '155', 'leading_ws': 0, 'body_root': 'Error', 'code': 'InvalidPart', 'body_head': '<?xml version="1.0" encoding="UTF-8"?><Error><Code>InvalidPart</Code><Message></Message><BucketName>t5-p-cephrgw-vlzx</BucketName><HostId></HostId></Error>'}
+ceph-rgw P18b-complete-valid {'status': 'HTTP/1.1 200 OK', 'te': None, 'cl': '320', 'leading_ws': 0, 'body_root': 'CompleteMultipartUploadResult', 'code': None, 'body_head': '<?xml version="1.0" encoding="UTF-8"?><CompleteMultipartUploadResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Location>http://127.0.0.1:7480/t5-p-cephrg'} False
+minio P1-unsigned-payload 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+minio P2-signed-sha256 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+minio P3-unsigned-trailer-crc32 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'X-Amz-Checksum-Crc32': 'A7TeIg==', 'X-Amz-Checksum-Type': 'FULL_OBJECT'}} {}
+minio P4-unsigned-trailer-crc64nvme 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'X-Amz-Checksum-Crc64nvme': '03jvbvxGgFU=', 'X-Amz-Checksum-Type': 'FULL_OBJECT'}} {}
+minio P5-unsigned-trailer-wrong-crc32 400 XAmzContentChecksumMismatch {} {}
+minio P3b-unsigned-trailer-crc32-TE-chunked-noCL 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'X-Amz-Checksum-Crc32': 'A7TeIg==', 'X-Amz-Checksum-Type': 'FULL_OBJECT'}} {}
+minio P6-signed-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+minio P7-signed-chunks-bad-sig-chunk0 403 SignatureDoesNotMatch {} {}
+minio P7b-signed-chunks-bad-sig-final-chunk 403 SignatureDoesNotMatch {} {}
+minio P8-signed-chunks-trailer-crc32 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'X-Amz-Checksum-Crc32': 'A7TeIg==', 'X-Amz-Checksum-Type': 'FULL_OBJECT'}} {}
+minio P8b-signed-trailer-wrong-crc32 400 XAmzContentChecksumMismatch {} {}
+minio P6b-signed-chunks-TE-chunked-noCL 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+minio P9a-decoded-len-larger(+100) 400 IncompleteBody {} {}
+minio P9b-decoded-len-smaller(-100) 400 ExcessData {} {}
+minio P9c-signed-decoded-len-smaller(-100) 400 ExcessData {} {}
+minio P10-content-md5-wrong 400 BadDigest {} {}
+minio P10b-content-md5-right 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+minio P11-checksum-crc32-header-wrong 400 XAmzContentChecksumMismatch {} {}
+minio P11b-checksum-crc32-header-right 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'X-Amz-Checksum-Crc32': 'A7TeIg==', 'X-Amz-Checksum-Type': 'FULL_OBJECT'}} {}
+minio P12-TE-chunked-plain-unsigned 411 MissingContentLength {} {}
+minio P12b-TE-chunked-plain-signed-sha 411 MissingContentLength {} {}
+minio P13-CL-and-TE 411 MissingContentLength {} {}
+minio P14-expect-100-valid {'t_first': 0.0, 'first_status': 'HTTP/1.1 100 Continue', 'statuses': ['HTTP/1.1 100 Continue', 'HTTP/1.1 200 OK']}
+minio P14-expect-100-bad-signature {'t_first': 0.0, 'first_status': 'HTTP/1.1 403 Forbidden', 'closed_after_early_final': False, 'statuses': ['HTTP/1.1 403 Forbidden']}
+minio P14-expect-100-no-bucket {'t_first': 0.0, 'first_status': 'HTTP/1.1 404 Not Found', 'closed_after_early_final': False, 'statuses': ['HTTP/1.1 404 Not Found']}
+minio P15a-unsigned-trailer-1000B-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'X-Amz-Checksum-Crc32': 'A7TeIg==', 'X-Amz-Checksum-Type': 'FULL_OBJECT'}} {}
+minio P15b-signed-1000B-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+minio P16-multi-range 200  {} {'ctype': 'binary/octet-stream', 'content_range': None, 'resp_len': 100, 'body_head': '01234567890123456789012345678901234567890123456789012345678901234567890123456789'}
+minio P17-get-partNumber=1 206  {'match': True} {'complete': 200, 'resp_len': 5242880, 'match': True, 'parts_count': '2', 'content_range': 'bytes 0-5242879/5243904'}
+minio P17-get-partNumber=2 206  {'match': True} {'complete': 200, 'resp_len': 1024, 'match': True, 'parts_count': '2', 'content_range': 'bytes 5242880-5243903/5243904'}
+minio P17b-get-partNumber=1-on-singlepart 206  {'match': True} {'resp_len': 70000, 'match': True, 'parts_count': None}
+minio P18-complete-wrong-etag {'status': 'HTTP/1.1 400 Bad Request', 'te': None, 'cl': '473', 'leading_ws': 0, 'body_root': 'Error', 'code': 'InvalidPart', 'body_head': '<?xml version="1.0" encoding="UTF-8"?>\n<Error><Code>InvalidPart</Code><Message>One or more of the specified parts could not be found.  The part may not have bee'}
+minio P18b-complete-valid {'status': 'HTTP/1.1 200 OK', 'te': None, 'cl': '315', 'leading_ws': 0, 'body_root': 'CompleteMultipartUploadResult', 'code': None, 'body_head': '<?xml version="1.0" encoding="UTF-8"?>\n<CompleteMultipartUploadResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Location>http://127.0.0.1:9000/t5-p-minio'} True
+silo P1-unsigned-payload 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+silo P2-signed-sha256 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+silo P3-unsigned-trailer-crc32 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'X-Amz-Checksum-Crc32': 'A7TeIg==', 'X-Amz-Checksum-Type': 'FULL_OBJECT'}} {}
+silo P4-unsigned-trailer-crc64nvme 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'X-Amz-Checksum-Crc64nvme': '03jvbvxGgFU=', 'X-Amz-Checksum-Type': 'FULL_OBJECT'}} {}
+silo P5-unsigned-trailer-wrong-crc32 400 XAmzContentChecksumMismatch {} {}
+silo P3b-unsigned-trailer-crc32-TE-chunked-noCL 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'X-Amz-Checksum-Crc32': 'A7TeIg==', 'X-Amz-Checksum-Type': 'FULL_OBJECT'}} {}
+silo P6-signed-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+silo P7-signed-chunks-bad-sig-chunk0 403 SignatureDoesNotMatch {} {}
+silo P7b-signed-chunks-bad-sig-final-chunk 403 SignatureDoesNotMatch {} {}
+silo P8-signed-chunks-trailer-crc32 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'X-Amz-Checksum-Crc32': 'A7TeIg==', 'X-Amz-Checksum-Type': 'FULL_OBJECT'}} {}
+silo P8b-signed-trailer-wrong-crc32 400 XAmzContentChecksumMismatch {} {}
+silo P6b-signed-chunks-TE-chunked-noCL 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+silo P9a-decoded-len-larger(+100) 400 IncompleteBody {} {}
+silo P9b-decoded-len-smaller(-100) 400 ExcessData {} {}
+silo P9c-signed-decoded-len-smaller(-100) 400 ExcessData {} {}
+silo P10-content-md5-wrong 400 BadDigest {} {}
+silo P10b-content-md5-right 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+silo P11-checksum-crc32-header-wrong 400 XAmzContentChecksumMismatch {} {}
+silo P11b-checksum-crc32-header-right 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'X-Amz-Checksum-Crc32': 'A7TeIg==', 'X-Amz-Checksum-Type': 'FULL_OBJECT'}} {}
+silo P12-TE-chunked-plain-unsigned 411 MissingContentLength {} {}
+silo P12b-TE-chunked-plain-signed-sha 411 MissingContentLength {} {}
+silo P13-CL-and-TE 411 MissingContentLength {} {}
+silo P14-expect-100-valid {'t_first': 0.0, 'first_status': 'HTTP/1.1 100 Continue', 'statuses': ['HTTP/1.1 100 Continue', 'HTTP/1.1 200 OK']}
+silo P14-expect-100-bad-signature {'t_first': 0.0, 'first_status': 'HTTP/1.1 403 Forbidden', 'closed_after_early_final': False, 'statuses': ['HTTP/1.1 403 Forbidden']}
+silo P14-expect-100-no-bucket {'t_first': 0.0, 'first_status': 'HTTP/1.1 404 Not Found', 'closed_after_early_final': False, 'statuses': ['HTTP/1.1 404 Not Found']}
+silo P15a-unsigned-trailer-1000B-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'X-Amz-Checksum-Crc32': 'A7TeIg==', 'X-Amz-Checksum-Type': 'FULL_OBJECT'}} {}
+silo P15b-signed-1000B-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+silo P16-multi-range 200  {} {'ctype': 'binary/octet-stream', 'content_range': None, 'resp_len': 100, 'body_head': '01234567890123456789012345678901234567890123456789012345678901234567890123456789'}
+silo P17-get-partNumber=1 206  {'match': True} {'complete': 200, 'resp_len': 5242880, 'match': True, 'parts_count': '2', 'content_range': 'bytes 0-5242879/5243904'}
+silo P17-get-partNumber=2 206  {'match': True} {'complete': 200, 'resp_len': 1024, 'match': True, 'parts_count': '2', 'content_range': 'bytes 5242880-5243903/5243904'}
+silo P17b-get-partNumber=1-on-singlepart 206  {'match': True} {'resp_len': 70000, 'match': True, 'parts_count': None}
+silo P18-complete-wrong-etag {'status': 'HTTP/1.1 400 Bad Request', 'te': None, 'cl': '471', 'leading_ws': 0, 'body_root': 'Error', 'code': 'InvalidPart', 'body_head': '<?xml version="1.0" encoding="UTF-8"?>\n<Error><Code>InvalidPart</Code><Message>One or more of the specified parts could not be found.  The part may not have bee'}
+silo P18b-complete-valid {'status': 'HTTP/1.1 200 OK', 'te': None, 'cl': '313', 'leading_ws': 0, 'body_root': 'CompleteMultipartUploadResult', 'code': None, 'body_head': '<?xml version="1.0" encoding="UTF-8"?>\n<CompleteMultipartUploadResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Location>http://127.0.0.1:9010/t5-p-silo-'} True
+garage P1-unsigned-payload 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+garage P2-signed-sha256 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+garage P3-unsigned-trailer-crc32 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg=='}} {}
+garage P4-unsigned-trailer-crc64nvme 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc64nvme': '03jvbvxGgFU='}} {}
+garage P5-unsigned-trailer-wrong-crc32 400 InvalidDigest {} {}
+garage P3b-unsigned-trailer-crc32-TE-chunked-noCL 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg=='}} {}
+garage P6-signed-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+garage P7-signed-chunks-bad-sig-chunk0 400 InvalidRequest {} {}
+garage P7b-signed-chunks-bad-sig-final-chunk 400 InvalidRequest {} {}
+garage P8-signed-chunks-trailer-crc32 400 InvalidRequest {} {}
+garage P8b-signed-trailer-wrong-crc32 400 InvalidRequest {} {}
+garage P6b-signed-chunks-TE-chunked-noCL 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+garage P9a-decoded-len-larger(+100) 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg=='}} {}
+garage P9b-decoded-len-smaller(-100) 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg=='}} {}
+garage P9c-signed-decoded-len-smaller(-100) 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+garage P10-content-md5-wrong 400 BadDigest {} {}
+garage P10b-content-md5-right 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+garage P11-checksum-crc32-header-wrong 400 InvalidDigest {} {}
+garage P11b-checksum-crc32-header-right 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg==', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+garage P12-TE-chunked-plain-unsigned 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+garage P12b-TE-chunked-plain-signed-sha 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+garage P13-CL-and-TE 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+garage P14-expect-100-valid {'t_first': 0.0, 'first_status': 'HTTP/1.1 100 Continue', 'statuses': ['HTTP/1.1 100 Continue', 'HTTP/1.1 200 OK']}
+garage P14-expect-100-bad-signature {'t_first': 0.0, 'first_status': 'HTTP/1.1 403 Forbidden', 'closed_after_early_final': True, 'statuses': ['HTTP/1.1 403 Forbidden']}
+garage P14-expect-100-no-bucket {'t_first': 0.0, 'first_status': 'HTTP/1.1 404 Not Found', 'closed_after_early_final': True, 'statuses': ['HTTP/1.1 404 Not Found']}
+garage P15a-unsigned-trailer-1000B-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg=='}} {}
+garage P15b-signed-1000B-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+garage P16-multi-range 200  {} {'ctype': None, 'content_range': None, 'resp_len': 100, 'body_head': '01234567890123456789012345678901234567890123456789012345678901234567890123456789'}
+garage P17-get-partNumber=1 206  {'match': True} {'complete': 200, 'resp_len': 5242880, 'match': True, 'parts_count': '2', 'content_range': 'bytes 0-5242879/5243904'}
+garage P17-get-partNumber=2 206  {'match': True} {'complete': 200, 'resp_len': 1024, 'match': True, 'parts_count': '2', 'content_range': 'bytes 5242880-5243903/5243904'}
+garage P17b-get-partNumber=1-on-singlepart 206  {'match': True} {'resp_len': 70000, 'match': True, 'parts_count': '1'}
+garage P18-complete-wrong-etag {'status': 'HTTP/1.1 400 Bad Request', 'te': None, 'cl': '227', 'leading_ws': 0, 'body_root': 'Error', 'code': 'InvalidPart', 'body_head': '<?xml version="1.0" encoding="UTF-8"?><Error><Code>InvalidPart</Code><Message>Parts given to CompleteMultipartUpload do not match uploaded parts</Message><Resou'}
+garage P18b-complete-valid {'status': 'HTTP/1.1 200 OK', 'te': None, 'cl': '324', 'leading_ws': 0, 'body_root': 'CompleteMultipartUploadResult', 'code': None, 'body_head': '<?xml version="1.0" encoding="UTF-8"?><CompleteMultipartUploadResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Location>https://t5-p-garage-vlzx.s3.garag'} True
+seaweedfs P1-unsigned-payload 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+seaweedfs P2-signed-sha256 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+seaweedfs P3-unsigned-trailer-crc32 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'X-Amz-Checksum-Crc32': 'A7TeIg=='}} {}
+seaweedfs P4-unsigned-trailer-crc64nvme 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'X-Amz-Checksum-Crc64nvme': '03jvbvxGgFU='}} {}
+seaweedfs P5-unsigned-trailer-wrong-crc32 400 InvalidDigest {} {}
+seaweedfs P3b-unsigned-trailer-crc32-TE-chunked-noCL 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'X-Amz-Checksum-Crc32': 'A7TeIg=='}} {}
+seaweedfs P6-signed-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+seaweedfs P7-signed-chunks-bad-sig-chunk0 500 InternalError {} {}
+seaweedfs P7b-signed-chunks-bad-sig-final-chunk 500 InternalError {} {}
+seaweedfs P8-signed-chunks-trailer-crc32 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'X-Amz-Checksum-Crc32': 'A7TeIg=='}} {}
+seaweedfs P8b-signed-trailer-wrong-crc32 400 InvalidDigest {} {}
+seaweedfs P6b-signed-chunks-TE-chunked-noCL 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+seaweedfs P9a-decoded-len-larger(+100) 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'X-Amz-Checksum-Crc32': 'A7TeIg=='}} {}
+seaweedfs P9b-decoded-len-smaller(-100) 400 InvalidRequest {} {}
+seaweedfs P9c-signed-decoded-len-smaller(-100) 400 InvalidRequest {} {}
+seaweedfs P10-content-md5-wrong 400 BadDigest {} {}
+seaweedfs P10b-content-md5-right 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+seaweedfs P11-checksum-crc32-header-wrong 400 BadDigest {} {}
+seaweedfs P11b-checksum-crc32-header-right 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'X-Amz-Checksum-Crc32': 'A7TeIg=='}} {}
+seaweedfs P12-TE-chunked-plain-unsigned 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+seaweedfs P12b-TE-chunked-plain-signed-sha 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+seaweedfs P13-CL-and-TE 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+seaweedfs P14-expect-100-valid {'t_first': 0.0, 'first_status': 'HTTP/1.1 100 Continue', 'statuses': ['HTTP/1.1 100 Continue', 'HTTP/1.1 200 OK']}
+seaweedfs P14-expect-100-bad-signature {'t_first': 0.0, 'first_status': 'HTTP/1.1 100 Continue', 'statuses': ['HTTP/1.1 100 Continue', 'HTTP/1.1 403 Forbidden']}
+seaweedfs P14-expect-100-no-bucket {'t_first': 0.0, 'first_status': 'HTTP/1.1 100 Continue', 'statuses': ['HTTP/1.1 100 Continue', 'HTTP/1.1 200 OK']}
+seaweedfs P15a-unsigned-trailer-1000B-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'X-Amz-Checksum-Crc32': 'A7TeIg=='}} {}
+seaweedfs P15b-signed-1000B-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+seaweedfs P16-multi-range 200  {} {'ctype': 'text/plain; charset=utf-8', 'content_range': None, 'resp_len': 100, 'body_head': '01234567890123456789012345678901234567890123456789012345678901234567890123456789'}
+seaweedfs P17-get-partNumber=1 206  {'match': True} {'complete': 200, 'resp_len': 5242880, 'match': True, 'parts_count': '2', 'content_range': 'bytes 0-5242879/5243904'}
+seaweedfs P17-get-partNumber=2 206  {'match': True} {'complete': 200, 'resp_len': 1024, 'match': True, 'parts_count': '2', 'content_range': 'bytes 5242880-5243903/5243904'}
+seaweedfs P17b-get-partNumber=1-on-singlepart 206  {'match': True} {'resp_len': 70000, 'match': True, 'parts_count': '1'}
+seaweedfs P18-complete-wrong-etag {'status': 'HTTP/1.1 400 Bad Request', 'te': None, 'cl': '408', 'leading_ws': 0, 'body_root': 'Error', 'code': 'InvalidPart', 'body_head': '<?xml version="1.0" encoding="UTF-8"?>\n<Error><Code>InvalidPart</Code><Message>One or more of the specified parts could not be found.  The part may not have bee'}
+seaweedfs P18b-complete-valid {'status': 'HTTP/1.1 200 OK', 'te': None, 'cl': '323', 'leading_ws': 0, 'body_root': 'CompleteMultipartUploadResult', 'code': None, 'body_head': '<?xml version="1.0" encoding="UTF-8"?>\n<CompleteMultipartUploadResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Location>http://127.0.0.1:8333/t5-p-seawe'} True
+rustfs P1-unsigned-payload 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+rustfs P2-signed-sha256 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+rustfs P3-unsigned-trailer-crc32 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg=='}} {}
+rustfs P4-unsigned-trailer-crc64nvme 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc64nvme': '03jvbvxGgFU='}} {}
+rustfs P5-unsigned-trailer-wrong-crc32 400 BadDigest {} {}
+rustfs P3b-unsigned-trailer-crc32-TE-chunked-noCL 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg=='}} {}
+rustfs P6-signed-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+rustfs P7-signed-chunks-bad-sig-chunk0 403 SignatureDoesNotMatch {} {}
+rustfs P7b-signed-chunks-bad-sig-final-chunk 403 SignatureDoesNotMatch {} {}
+rustfs P8-signed-chunks-trailer-crc32 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg=='}} {}
+rustfs P8b-signed-trailer-wrong-crc32 400 BadDigest {} {}
+rustfs P6b-signed-chunks-TE-chunked-noCL 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+rustfs P9a-decoded-len-larger(+100) 400 IncompleteBody {} {}
+rustfs P9b-decoded-len-smaller(-100) 400 IncompleteBody {} {}
+rustfs P9c-signed-decoded-len-smaller(-100) 400 IncompleteBody {} {}
+rustfs P10-content-md5-wrong 400 BadDigest {} {}
+rustfs P10b-content-md5-right 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+rustfs P11-checksum-crc32-header-wrong 400 BadDigest {} {}
+rustfs P11b-checksum-crc32-header-right 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg=='}} {}
+rustfs P12-TE-chunked-plain-unsigned 411 MissingContentLength {} {}
+rustfs P12b-TE-chunked-plain-signed-sha 411 MissingContentLength {} {}
+rustfs P13-CL-and-TE 411 MissingContentLength {} {}
+rustfs P14-expect-100-valid {'t_first': 0.0, 'first_status': 'HTTP/1.1 100 Continue', 'statuses': ['HTTP/1.1 100 Continue', 'HTTP/1.1 200 OK']}
+rustfs P14-expect-100-bad-signature {'t_first': 0.0, 'first_status': 'HTTP/1.1 403 Forbidden', 'closed_after_early_final': False, 'statuses': ['HTTP/1.1 403 Forbidden']}
+rustfs P14-expect-100-no-bucket {'t_first': 0.0, 'first_status': 'HTTP/1.1 404 Not Found', 'closed_after_early_final': False, 'statuses': ['HTTP/1.1 404 Not Found']}
+rustfs P15a-unsigned-trailer-1000B-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg=='}} {}
+rustfs P15b-signed-1000B-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+rustfs P16-multi-range 400 InvalidArgument {} {'ctype': 'application/xml', 'content_range': None, 'resp_len': 148, 'body_head': '<?xml version="1.0" encoding="UTF-8"?><Error><Code>InvalidArgument</Code><Messag'}
+rustfs P17-get-partNumber=1 206  {'match': True} {'complete': 200, 'resp_len': 5242880, 'match': True, 'parts_count': '2', 'content_range': 'bytes 0-5242879/5243904'}
+rustfs P17-get-partNumber=2 206  {'match': True} {'complete': 200, 'resp_len': 1024, 'match': True, 'parts_count': '2', 'content_range': 'bytes 5242880-5243903/5243904'}
+rustfs P17b-get-partNumber=1-on-singlepart 206  {'match': True} {'resp_len': 70000, 'match': True, 'parts_count': None}
+rustfs P18-complete-wrong-etag {'status': 'HTTP/1.1 400 Bad Request', 'te': None, 'cl': '258', 'leading_ws': 0, 'body_root': 'Error', 'code': 'InvalidPart', 'body_head': '<?xml version="1.0" encoding="UTF-8"?><Error><Code>InvalidPart</Code><Message>One or more of the specified parts could not be found.  The part may not have been'}
+rustfs P18b-complete-valid {'status': 'HTTP/1.1 200 OK', 'te': None, 'cl': '308', 'leading_ws': 0, 'body_root': 'CompleteMultipartUploadResult', 'code': None, 'body_head': '<?xml version="1.0" encoding="UTF-8"?><CompleteMultipartUploadResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Bucket>t5-p-rustfs-vlzx</Bucket><ETag>"67c'} True
+versitygw P1-unsigned-payload 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc64nvme': '03jvbvxGgFU=', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+versitygw P2-signed-sha256 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-type': 'FULL_OBJECT', 'x-amz-checksum-crc64nvme': '03jvbvxGgFU='}} {}
+versitygw P3-unsigned-trailer-crc32 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg==', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+versitygw P4-unsigned-trailer-crc64nvme 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc64nvme': '03jvbvxGgFU=', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+versitygw P5-unsigned-trailer-wrong-crc32 400 BadDigest {} {}
+versitygw P3b-unsigned-trailer-crc32-TE-chunked-noCL 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-type': 'FULL_OBJECT', 'x-amz-checksum-crc32': 'A7TeIg=='}} {}
+versitygw P6-signed-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-type': 'FULL_OBJECT', 'x-amz-checksum-crc64nvme': '03jvbvxGgFU='}} {}
+versitygw P7-signed-chunks-bad-sig-chunk0 403 SignatureDoesNotMatch {} {}
+versitygw P7b-signed-chunks-bad-sig-final-chunk 403 SignatureDoesNotMatch {} {}
+versitygw P8-signed-chunks-trailer-crc32 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg==', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+versitygw P8b-signed-trailer-wrong-crc32 400 BadDigest {} {}
+versitygw P6b-signed-chunks-TE-chunked-noCL 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-type': 'FULL_OBJECT', 'x-amz-checksum-crc64nvme': '03jvbvxGgFU='}} {}
+versitygw P9a-decoded-len-larger(+100) 400 IncompleteBody {} {}
+versitygw P9b-decoded-len-smaller(-100) 400 IncompleteBody {} {}
+versitygw P9c-signed-decoded-len-smaller(-100) 400 IncompleteBody {} {}
+versitygw P10-content-md5-wrong 400 BadDigest {} {}
+versitygw P10b-content-md5-right 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-type': 'FULL_OBJECT', 'x-amz-checksum-crc64nvme': '03jvbvxGgFU='}} {}
+versitygw P11-checksum-crc32-header-wrong 400 BadDigest {} {}
+versitygw P11b-checksum-crc32-header-right 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-type': 'FULL_OBJECT', 'x-amz-checksum-crc32': 'A7TeIg=='}} {}
+versitygw P12-TE-chunked-plain-unsigned 411 MissingContentLength {} {}
+versitygw P12b-TE-chunked-plain-signed-sha 411 MissingContentLength {} {}
+versitygw P13-CL-and-TE 411 MissingContentLength {} {}
+versitygw P14-expect-100-valid {'t_first': 0.0, 'first_status': 'HTTP/1.1 100 Continue', 'statuses': ['HTTP/1.1 100 Continue', 'HTTP/1.1 200 OK']}
+versitygw P14-expect-100-bad-signature {'t_first': 0.0, 'first_status': 'HTTP/1.1 100 Continue', 'statuses': ['HTTP/1.1 100 Continue', 'HTTP/1.1 403 Forbidden']}
+versitygw P14-expect-100-no-bucket {'t_first': 0.0, 'first_status': 'HTTP/1.1 100 Continue', 'statuses': ['HTTP/1.1 100 Continue', 'HTTP/1.1 404 Not Found']}
+versitygw P15a-unsigned-trailer-1000B-chunks 400 InvalidChunkSizeError {} {}
+versitygw P15b-signed-1000B-chunks 400 InvalidChunkSizeError {} {}
+versitygw P16-multi-range 200  {} {'ctype': 'binary/octet-stream', 'content_range': None, 'resp_len': 100, 'body_head': '01234567890123456789012345678901234567890123456789012345678901234567890123456789'}
+versitygw P17-get-partNumber=1 206  {'match': True} {'complete': 200, 'resp_len': 5242880, 'match': True, 'parts_count': '2', 'content_range': 'bytes 0-5242879/5243904'}
+versitygw P17-get-partNumber=2 206  {'match': True} {'complete': 200, 'resp_len': 1024, 'match': True, 'parts_count': '2', 'content_range': 'bytes 5242880-5243903/5243904'}
+versitygw P17b-get-partNumber=1-on-singlepart 206  {'match': True} {'resp_len': 70000, 'match': True, 'parts_count': None}
+versitygw P18-complete-wrong-etag {'status': 'HTTP/1.1 400 Bad Request', 'te': None, 'cl': '530', 'leading_ws': 0, 'body_root': 'Error', 'code': 'InvalidPart', 'body_head': '<?xml version="1.0" encoding="UTF-8"?>\n<Error><Code>InvalidPart</Code><Message>One or more of the specified parts could not be found.  The part may not have bee'}
+versitygw P18b-complete-valid {'status': 'HTTP/1.1 200 OK', 'te': None, 'cl': '414', 'leading_ws': 0, 'body_root': 'CompleteMultipartUploadResult', 'code': None, 'body_head': '<?xml version="1.0" encoding="UTF-8"?>\n<CompleteMultipartUploadResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Location>http://127.0.0.1:7070/t5-p-versi'} True
+cloudserver P1-unsigned-payload 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc64nvme': '03jvbvxGgFU=', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+cloudserver P2-signed-sha256 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc64nvme': '03jvbvxGgFU=', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+cloudserver P3-unsigned-trailer-crc32 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg==', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+cloudserver P4-unsigned-trailer-crc64nvme 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc64nvme': '03jvbvxGgFU=', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+cloudserver P5-unsigned-trailer-wrong-crc32 400 BadDigest {} {}
+cloudserver P3b-unsigned-trailer-crc32-TE-chunked-noCL 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg==', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+cloudserver P6-signed-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc64nvme': '03jvbvxGgFU=', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+cloudserver P7-signed-chunks-bad-sig-chunk0 403 SignatureDoesNotMatch {} {}
+cloudserver P7b-signed-chunks-bad-sig-final-chunk 403 SignatureDoesNotMatch {} {}
+cloudserver P8-signed-chunks-trailer-crc32 400 BadRequest {} {}
+cloudserver P8b-signed-trailer-wrong-crc32 400 BadRequest {} {}
+cloudserver P6b-signed-chunks-TE-chunked-noCL 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc64nvme': '03jvbvxGgFU=', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+cloudserver P9a-decoded-len-larger(+100) 200  {'stored_len': 70100, 'match': False, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg==', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+cloudserver P9b-decoded-len-smaller(-100) 500 InternalError {} {}
+cloudserver P9c-signed-decoded-len-smaller(-100) 500 InternalError {} {}
+cloudserver P10-content-md5-wrong 400 BadDigest {} {}
+cloudserver P10b-content-md5-right 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc64nvme': '03jvbvxGgFU=', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+cloudserver P11-checksum-crc32-header-wrong 400 BadDigest {} {}
+cloudserver P11b-checksum-crc32-header-right 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg==', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+cloudserver P12-TE-chunked-plain-unsigned 411 MissingContentLength {} {}
+cloudserver P12b-TE-chunked-plain-signed-sha 411 MissingContentLength {} {}
+cloudserver P13-CL-and-TE 0  {} {}
+cloudserver P14-expect-100-valid {'t_first': 0.0, 'first_status': 'HTTP/1.1 100 Continue', 'statuses': ['HTTP/1.1 100 Continue', 'HTTP/1.1 200 OK']}
+cloudserver P14-expect-100-bad-signature {'t_first': 0.0, 'first_status': 'HTTP/1.1 403 Forbidden', 'closed_after_early_final': True, 'statuses': ['HTTP/1.1 403 Forbidden']}
+cloudserver P14-expect-100-no-bucket {'t_first': 0.0, 'first_status': 'HTTP/1.1 404 Not Found', 'closed_after_early_final': True, 'statuses': ['HTTP/1.1 404 Not Found']}
+cloudserver P15a-unsigned-trailer-1000B-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg==', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+cloudserver P15b-signed-1000B-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc64nvme': '03jvbvxGgFU=', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+cloudserver P16-multi-range 200  {} {'ctype': None, 'content_range': None, 'resp_len': 100, 'body_head': '01234567890123456789012345678901234567890123456789012345678901234567890123456789'}
+cloudserver P17-get-partNumber=1 200  {'match': True} {'complete': 200, 'resp_len': 5242880, 'match': True, 'parts_count': '2', 'content_range': None}
+cloudserver P17-get-partNumber=2 200  {'match': True} {'complete': 200, 'resp_len': 1024, 'match': True, 'parts_count': '2', 'content_range': None}
+cloudserver P17b-get-partNumber=1-on-singlepart 200  {'match': True} {'resp_len': 70000, 'match': True, 'parts_count': None}
+cloudserver P18-complete-wrong-etag {'status': 'HTTP/1.1 400 Bad Request', 'te': None, 'cl': '327', 'leading_ws': 0, 'body_root': 'Error', 'code': 'InvalidPart', 'body_head': '<?xml version="1.0" encoding="UTF-8"?><Error><Code>InvalidPart</Code><Message>One or more of the specified parts could not be found. The part might not have bee'}
+cloudserver P18b-complete-valid {'status': 'HTTP/1.1 200 OK', 'te': 'chunked', 'cl': None, 'leading_ws': 0, 'body_root': 'CompleteMultipartUploadResult', 'code': None, 'body_head': '<?xml version="1.0" encoding="UTF-8"?>\n        <CompleteMultipartUploadResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">\n            <Location>http://t5-p'} True
+s3proxy P1-unsigned-payload 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+s3proxy P2-signed-sha256 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+s3proxy P3-unsigned-trailer-crc32 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg==', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+s3proxy P4-unsigned-trailer-crc64nvme 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc64nvme': '03jvbvxGgFU=', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+s3proxy P5-unsigned-trailer-wrong-crc32 400 BadDigest {} {}
+s3proxy P3b-unsigned-trailer-crc32-TE-chunked-noCL 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg==', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+s3proxy P6-signed-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+s3proxy P7-signed-chunks-bad-sig-chunk0 403 SignatureDoesNotMatch {} {}
+s3proxy P7b-signed-chunks-bad-sig-final-chunk 403 SignatureDoesNotMatch {} {}
+s3proxy P8-signed-chunks-trailer-crc32 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg==', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+s3proxy P8b-signed-trailer-wrong-crc32 400 BadDigest {} {}
+s3proxy P6b-signed-chunks-TE-chunked-noCL 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+s3proxy P9a-decoded-len-larger(+100) 400 IncompleteBody {} {}
+s3proxy P9b-decoded-len-smaller(-100) 400 InvalidRequest {} {}
+s3proxy P9c-signed-decoded-len-smaller(-100) 400 InvalidRequest {} {}
+s3proxy P10-content-md5-wrong 400 BadDigest {} {}
+s3proxy P10b-content-md5-right 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+s3proxy P11-checksum-crc32-header-wrong 400 BadDigest {} {}
+s3proxy P11b-checksum-crc32-header-right 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg==', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+s3proxy P12-TE-chunked-plain-unsigned 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+s3proxy P12b-TE-chunked-plain-signed-sha 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+s3proxy P13-CL-and-TE 400 InvalidRequest {} {}
+s3proxy P14-expect-100-valid {'t_first': 0.0, 'first_status': 'HTTP/1.1 100 Continue', 'statuses': ['HTTP/1.1 100 Continue', 'HTTP/1.1 200 OK']}
+s3proxy P14-expect-100-bad-signature {'t_first': 0.0, 'first_status': 'HTTP/1.1 100 Continue', 'statuses': ['HTTP/1.1 100 Continue', 'HTTP/1.1 403 Forbidden']}
+s3proxy P14-expect-100-no-bucket {'t_first': 0.0, 'first_status': 'HTTP/1.1 100 Continue', 'statuses': ['HTTP/1.1 100 Continue', 'HTTP/1.1 404 Not Found']}
+s3proxy P15a-unsigned-trailer-1000B-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {'x-amz-checksum-crc32': 'A7TeIg==', 'x-amz-checksum-type': 'FULL_OBJECT'}} {}
+s3proxy P15b-signed-1000B-chunks 200  {'stored_len': 70000, 'match': True, 'get_content_encoding': None, 'get_checksums': {}} {}
+s3proxy P16-multi-range 200  {} {'ctype': 'binary/octet-stream', 'content_range': None, 'resp_len': 100, 'body_head': '01234567890123456789012345678901234567890123456789012345678901234567890123456789'}
+s3proxy P17-get-partNumber=1 501 NotImplemented {'match': False} {'complete': 200, 'resp_len': 194, 'match': False, 'parts_count': None, 'content_range': None}
+s3proxy P17-get-partNumber=2 501 NotImplemented {'match': False} {'complete': 200, 'resp_len': 194, 'match': False, 'parts_count': None, 'content_range': None}
+s3proxy P17b-get-partNumber=1-on-singlepart 200  {'match': True} {'resp_len': 70000, 'match': True, 'parts_count': None}
+s3proxy P18-complete-wrong-etag {'status': 'HTTP/1.1 400 Bad Request', 'te': None, 'cl': '420', 'leading_ws': 0, 'body_root': 'Error', 'code': 'InvalidPart', 'body_head': "<?xml version='1.0' encoding='UTF-8'?><Error><Code>InvalidPart</Code><Message>One or more of the specified parts could not be found.  The part may not have been"}
+s3proxy P18b-complete-valid {'status': 'HTTP/1.1 200 OK', 'te': None, 'cl': None, 'leading_ws': 0, 'body_root': 'CompleteMultipartUploadResult', 'code': None, 'body_head': '<?xml version=\'1.0\' encoding=\'UTF-8\'?>\n<CompleteMultipartUploadResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Location>http://Example-Bucket.s3.amazona'} True
