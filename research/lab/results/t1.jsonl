@@ -1,0 +1,342 @@
+{"status": "204", "root": "", "effect": "bucket intact", "backend": "ceph-rgw", "case": "F01", "desc": "DELETE /b?publicAccessBlock (empty bucket)"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "ceph-rgw", "case": "F02", "desc": "DELETE /b?ownershipControls"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "ceph-rgw", "case": "F03", "desc": "DELETE /b?analytics&id=x"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "ceph-rgw", "case": "F04", "desc": "DELETE /b?intelligent-tiering&id=x"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "ceph-rgw", "case": "F05", "desc": "DELETE /b?metadataTable"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "ceph-rgw", "case": "F06", "desc": "DELETE /b?zzunknown"}
+{"status": "204", "root": "", "effect": "bucket intact", "backend": "ceph-rgw", "case": "F07", "desc": "DELETE /b?lifecycle"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "ceph-rgw", "case": "F08", "desc": "DELETE /b?ACL (case variant)"}
+{"status": "200", "root": "", "effect": "BUCKET CREATED", "backend": "ceph-rgw", "case": "F09", "desc": "PUT /newbucket?zzunknown"}
+{"status": "404 NoSuchBucket", "root": "Error", "effect": "no bucket", "backend": "ceph-rgw", "case": "F10", "desc": "PUT /newbucket?publicAccessBlock + body"}
+{"status": "400 InvalidArgument", "root": "Error", "effect": "no bucket", "backend": "ceph-rgw", "case": "F11", "desc": "PUT /newbucket?abac + body"}
+{"status": "400 InvalidArgument", "root": "Error", "effect": "no bucket", "backend": "ceph-rgw", "case": "F12", "desc": "PUT /newbucket?Tagging (case variant) + body"}
+{"status": "200", "root": "ListBucketResult", "effect": "response document <ListBucketResult>", "backend": "ceph-rgw", "case": "F13", "desc": "GET /b?zzunknown"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "ceph-rgw", "case": "F14", "desc": "GET /b?acl&policy (two markers)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "ceph-rgw", "case": "F15", "desc": "GET /b?policy&acl (order swapped)"}
+{"status": "200", "root": "ListBucketResult", "effect": "response document <ListBucketResult>", "backend": "ceph-rgw", "case": "F16", "desc": "GET /b?ACL (case variant)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "ceph-rgw", "case": "F17", "desc": "GET /b?%61cl (percent-encoded name)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "ceph-rgw", "case": "F18", "desc": "GET /b?acl=x (marker with value)"}
+{"status": "200", "root": "VersioningConfiguration", "effect": "response document <VersioningConfiguration>", "backend": "ceph-rgw", "case": "F19", "desc": "GET /b?versioning&tagging"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "object unchanged", "backend": "ceph-rgw", "case": "F20", "desc": "PUT /b/k?retention + retention XML"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "object unchanged", "backend": "ceph-rgw", "case": "F21", "desc": "PUT /b/k?legal-hold + legal-hold XML"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'note')", "backend": "ceph-rgw", "case": "F22", "desc": "PUT /b/k?annotation&annotationName=a + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'<x/>')", "backend": "ceph-rgw", "case": "F23", "desc": "PUT /b/k?encryption + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "ceph-rgw", "case": "F24", "desc": "PUT /b/k?zzunknown + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "ceph-rgw", "case": "F25", "desc": "PUT /b/k?x-id=PutObjectAcl + body"}
+{"status": "400 InvalidArgument", "root": "Error", "effect": "object unchanged", "backend": "ceph-rgw", "case": "F26", "desc": "PUT /b/k?uploadId=x (no partNumber)"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "ceph-rgw", "case": "F27", "desc": "PUT /b/k?partNumber=1 (no uploadId)"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'<Tagging><TagSet><Tag><Key>k</')", "backend": "ceph-rgw", "case": "F28", "desc": "PUT /b/k?Tagging (case) + tagging XML"}
+{"status": "200", "root": "", "effect": "object unchanged", "backend": "ceph-rgw", "case": "F29", "desc": "PUT /b/k?%74agging (encoded) + tagging XML"}
+{"status": "400 InvalidArgument", "root": "Error", "effect": "object unchanged", "backend": "ceph-rgw", "case": "F30", "desc": "PUT /b/k?tagging&acl + tagging XML"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "ceph-rgw", "case": "F31", "desc": "DELETE /b/k?annotation&annotationName=a"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "ceph-rgw", "case": "F32", "desc": "DELETE /b/k?encryption"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "ceph-rgw", "case": "F33", "desc": "DELETE /b/k?zzunknown"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "ceph-rgw", "case": "F34", "desc": "DELETE /b/k?Tagging (case variant)"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "ceph-rgw", "case": "F35", "desc": "DELETE /b/k?x-id=DeleteObjectTagging"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "ceph-rgw", "case": "F36", "desc": "PUT /b/k?x-id=GetObject + body"}
+{"status": "404 NoSuchUpload", "root": "Error", "effect": "object unchanged", "backend": "ceph-rgw", "case": "F37", "desc": "DELETE /b/k?uploadId=x"}
+{"status": "404 NoSuchKey", "root": "Error", "effect": "object unchanged", "backend": "ceph-rgw", "case": "F38", "desc": "DELETE /b/k?tagging&uploadId=x"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "garage", "case": "F01", "desc": "DELETE /b?publicAccessBlock (empty bucket)"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "garage", "case": "F02", "desc": "DELETE /b?ownershipControls"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "garage", "case": "F03", "desc": "DELETE /b?analytics&id=x"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "garage", "case": "F04", "desc": "DELETE /b?intelligent-tiering&id=x"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "garage", "case": "F05", "desc": "DELETE /b?metadataTable"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "garage", "case": "F06", "desc": "DELETE /b?zzunknown"}
+{"status": "204", "root": "", "effect": "bucket intact", "backend": "garage", "case": "F07", "desc": "DELETE /b?lifecycle"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "garage", "case": "F08", "desc": "DELETE /b?ACL (case variant)"}
+{"status": "200", "root": "", "effect": "BUCKET CREATED", "backend": "garage", "case": "F09", "desc": "PUT /newbucket?zzunknown"}
+{"status": "404 NoSuchBucket", "root": "Error", "effect": "no bucket", "backend": "garage", "case": "F10", "desc": "PUT /newbucket?publicAccessBlock + body"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "no bucket", "backend": "garage", "case": "F11", "desc": "PUT /newbucket?abac + body"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "no bucket", "backend": "garage", "case": "F12", "desc": "PUT /newbucket?Tagging (case variant) + body"}
+{"status": "200", "root": "ListBucketResult", "effect": "response document <ListBucketResult>", "backend": "garage", "case": "F13", "desc": "GET /b?zzunknown"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "response document <Error>", "backend": "garage", "case": "F14", "desc": "GET /b?acl&policy (two markers)"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "response document <Error>", "backend": "garage", "case": "F15", "desc": "GET /b?policy&acl (order swapped)"}
+{"status": "200", "root": "ListBucketResult", "effect": "response document <ListBucketResult>", "backend": "garage", "case": "F16", "desc": "GET /b?ACL (case variant)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "garage", "case": "F17", "desc": "GET /b?%61cl (percent-encoded name)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "garage", "case": "F18", "desc": "GET /b?acl=x (marker with value)"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "response document <Error>", "backend": "garage", "case": "F19", "desc": "GET /b?versioning&tagging"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "object unchanged", "backend": "garage", "case": "F20", "desc": "PUT /b/k?retention + retention XML"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "object unchanged", "backend": "garage", "case": "F21", "desc": "PUT /b/k?legal-hold + legal-hold XML"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'note')", "backend": "garage", "case": "F22", "desc": "PUT /b/k?annotation&annotationName=a + body"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "object unchanged", "backend": "garage", "case": "F23", "desc": "PUT /b/k?encryption + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "garage", "case": "F24", "desc": "PUT /b/k?zzunknown + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "garage", "case": "F25", "desc": "PUT /b/k?x-id=PutObjectAcl + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "garage", "case": "F26", "desc": "PUT /b/k?uploadId=x (no partNumber)"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "object unchanged", "backend": "garage", "case": "F27", "desc": "PUT /b/k?partNumber=1 (no uploadId)"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'<Tagging><TagSet><Tag><Key>k</')", "backend": "garage", "case": "F28", "desc": "PUT /b/k?Tagging (case) + tagging XML"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "object unchanged", "backend": "garage", "case": "F29", "desc": "PUT /b/k?%74agging (encoded) + tagging XML"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "object unchanged", "backend": "garage", "case": "F30", "desc": "PUT /b/k?tagging&acl + tagging XML"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "garage", "case": "F31", "desc": "DELETE /b/k?annotation&annotationName=a"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "object unchanged", "backend": "garage", "case": "F32", "desc": "DELETE /b/k?encryption"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "garage", "case": "F33", "desc": "DELETE /b/k?zzunknown"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "garage", "case": "F34", "desc": "DELETE /b/k?Tagging (case variant)"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "garage", "case": "F35", "desc": "DELETE /b/k?x-id=DeleteObjectTagging"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "garage", "case": "F36", "desc": "PUT /b/k?x-id=GetObject + body"}
+{"status": "404 NoSuchUpload", "root": "Error", "effect": "object unchanged", "backend": "garage", "case": "F37", "desc": "DELETE /b/k?uploadId=x"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "object unchanged", "backend": "garage", "case": "F38", "desc": "DELETE /b/k?tagging&uploadId=x"}
+{"status": "204", "root": "", "effect": "bucket intact", "backend": "rustfs", "case": "F01", "desc": "DELETE /b?publicAccessBlock (empty bucket)"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "rustfs", "case": "F02", "desc": "DELETE /b?ownershipControls"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "rustfs", "case": "F03", "desc": "DELETE /b?analytics&id=x"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "rustfs", "case": "F04", "desc": "DELETE /b?intelligent-tiering&id=x"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "rustfs", "case": "F05", "desc": "DELETE /b?metadataTable"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "rustfs", "case": "F06", "desc": "DELETE /b?zzunknown"}
+{"status": "204", "root": "", "effect": "bucket intact", "backend": "rustfs", "case": "F07", "desc": "DELETE /b?lifecycle"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "rustfs", "case": "F08", "desc": "DELETE /b?ACL (case variant)"}
+{"status": "200", "root": "", "effect": "BUCKET CREATED", "backend": "rustfs", "case": "F09", "desc": "PUT /newbucket?zzunknown"}
+{"status": "404 NoSuchBucket", "root": "Error", "effect": "no bucket", "backend": "rustfs", "case": "F10", "desc": "PUT /newbucket?publicAccessBlock + body"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "no bucket", "backend": "rustfs", "case": "F11", "desc": "PUT /newbucket?abac + body"}
+{"status": "400 MalformedXML", "root": "Error", "effect": "no bucket", "backend": "rustfs", "case": "F12", "desc": "PUT /newbucket?Tagging (case variant) + body"}
+{"status": "200", "root": "ListBucketResult", "effect": "response document <ListBucketResult>", "backend": "rustfs", "case": "F13", "desc": "GET /b?zzunknown"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "rustfs", "case": "F14", "desc": "GET /b?acl&policy (two markers)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "rustfs", "case": "F15", "desc": "GET /b?policy&acl (order swapped)"}
+{"status": "200", "root": "ListBucketResult", "effect": "response document <ListBucketResult>", "backend": "rustfs", "case": "F16", "desc": "GET /b?ACL (case variant)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "rustfs", "case": "F17", "desc": "GET /b?%61cl (percent-encoded name)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "rustfs", "case": "F18", "desc": "GET /b?acl=x (marker with value)"}
+{"status": "404 NoSuchTagSet", "root": "Error", "effect": "response document <Error>", "backend": "rustfs", "case": "F19", "desc": "GET /b?versioning&tagging"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "object unchanged", "backend": "rustfs", "case": "F20", "desc": "PUT /b/k?retention + retention XML"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "object unchanged", "backend": "rustfs", "case": "F21", "desc": "PUT /b/k?legal-hold + legal-hold XML"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "object unchanged", "backend": "rustfs", "case": "F22", "desc": "PUT /b/k?annotation&annotationName=a + body"}
+{"status": "400 MalformedXML", "root": "Error", "effect": "object unchanged", "backend": "rustfs", "case": "F23", "desc": "PUT /b/k?encryption + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "rustfs", "case": "F24", "desc": "PUT /b/k?zzunknown + body"}
+{"status": "400 MalformedXML", "root": "Error", "effect": "object unchanged", "backend": "rustfs", "case": "F25", "desc": "PUT /b/k?x-id=PutObjectAcl + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "rustfs", "case": "F26", "desc": "PUT /b/k?uploadId=x (no partNumber)"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "rustfs", "case": "F27", "desc": "PUT /b/k?partNumber=1 (no uploadId)"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'<Tagging><TagSet><Tag><Key>k</')", "backend": "rustfs", "case": "F28", "desc": "PUT /b/k?Tagging (case) + tagging XML"}
+{"status": "200", "root": "", "effect": "object unchanged", "backend": "rustfs", "case": "F29", "desc": "PUT /b/k?%74agging (encoded) + tagging XML"}
+{"status": "400 MalformedXML", "root": "Error", "effect": "object unchanged", "backend": "rustfs", "case": "F30", "desc": "PUT /b/k?tagging&acl + tagging XML"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "object unchanged", "backend": "rustfs", "case": "F31", "desc": "DELETE /b/k?annotation&annotationName=a"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "rustfs", "case": "F32", "desc": "DELETE /b/k?encryption"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "rustfs", "case": "F33", "desc": "DELETE /b/k?zzunknown"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "rustfs", "case": "F34", "desc": "DELETE /b/k?Tagging (case variant)"}
+{"status": "204", "root": "", "effect": "object unchanged", "backend": "rustfs", "case": "F35", "desc": "DELETE /b/k?x-id=DeleteObjectTagging"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "object unchanged", "backend": "rustfs", "case": "F36", "desc": "PUT /b/k?x-id=GetObject + body"}
+{"status": "404 NoSuchUpload", "root": "Error", "effect": "object unchanged", "backend": "rustfs", "case": "F37", "desc": "DELETE /b/k?uploadId=x"}
+{"status": "204", "root": "", "effect": "object unchanged", "backend": "rustfs", "case": "F38", "desc": "DELETE /b/k?tagging&uploadId=x"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "versitygw", "case": "F01", "desc": "DELETE /b?publicAccessBlock (empty bucket)"}
+{"status": "204", "root": "", "effect": "bucket intact", "backend": "versitygw", "case": "F02", "desc": "DELETE /b?ownershipControls"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "versitygw", "case": "F03", "desc": "DELETE /b?analytics&id=x"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "versitygw", "case": "F04", "desc": "DELETE /b?intelligent-tiering&id=x"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "versitygw", "case": "F05", "desc": "DELETE /b?metadataTable"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "versitygw", "case": "F06", "desc": "DELETE /b?zzunknown"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "versitygw", "case": "F07", "desc": "DELETE /b?lifecycle"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "versitygw", "case": "F08", "desc": "DELETE /b?ACL (case variant)"}
+{"status": "200", "root": "", "effect": "BUCKET CREATED", "backend": "versitygw", "case": "F09", "desc": "PUT /newbucket?zzunknown"}
+{"status": "404 NoSuchBucket", "root": "Error", "effect": "no bucket", "backend": "versitygw", "case": "F10", "desc": "PUT /newbucket?publicAccessBlock + body"}
+{"status": "200", "root": "", "effect": "BUCKET CREATED", "backend": "versitygw", "case": "F11", "desc": "PUT /newbucket?abac + body"}
+{"status": "200", "root": "", "effect": "BUCKET CREATED", "backend": "versitygw", "case": "F12", "desc": "PUT /newbucket?Tagging (case variant) + body"}
+{"status": "200", "root": "ListBucketResult", "effect": "response document <ListBucketResult>", "backend": "versitygw", "case": "F13", "desc": "GET /b?zzunknown"}
+{"status": "404 NoSuchBucketPolicy", "root": "Error", "effect": "response document <Error>", "backend": "versitygw", "case": "F14", "desc": "GET /b?acl&policy (two markers)"}
+{"status": "404 NoSuchBucketPolicy", "root": "Error", "effect": "response document <Error>", "backend": "versitygw", "case": "F15", "desc": "GET /b?policy&acl (order swapped)"}
+{"status": "200", "root": "ListBucketResult", "effect": "response document <ListBucketResult>", "backend": "versitygw", "case": "F16", "desc": "GET /b?ACL (case variant)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "versitygw", "case": "F17", "desc": "GET /b?%61cl (percent-encoded name)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "versitygw", "case": "F18", "desc": "GET /b?acl=x (marker with value)"}
+{"status": "404 NoSuchTagSet", "root": "Error", "effect": "response document <Error>", "backend": "versitygw", "case": "F19", "desc": "GET /b?versioning&tagging"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "object unchanged", "backend": "versitygw", "case": "F20", "desc": "PUT /b/k?retention + retention XML"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "object unchanged", "backend": "versitygw", "case": "F21", "desc": "PUT /b/k?legal-hold + legal-hold XML"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "object unchanged", "backend": "versitygw", "case": "F22", "desc": "PUT /b/k?annotation&annotationName=a + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'<x/>')", "backend": "versitygw", "case": "F23", "desc": "PUT /b/k?encryption + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "versitygw", "case": "F24", "desc": "PUT /b/k?zzunknown + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "versitygw", "case": "F25", "desc": "PUT /b/k?x-id=PutObjectAcl + body"}
+{"status": "405 MethodNotAllowed", "root": "Error", "effect": "object unchanged", "backend": "versitygw", "case": "F26", "desc": "PUT /b/k?uploadId=x (no partNumber)"}
+{"status": "400 InvalidArgument", "root": "Error", "effect": "object unchanged", "backend": "versitygw", "case": "F27", "desc": "PUT /b/k?partNumber=1 (no uploadId)"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'<Tagging><TagSet><Tag><Key>k</')", "backend": "versitygw", "case": "F28", "desc": "PUT /b/k?Tagging (case) + tagging XML"}
+{"status": "200", "root": "", "effect": "object unchanged", "backend": "versitygw", "case": "F29", "desc": "PUT /b/k?%74agging (encoded) + tagging XML"}
+{"status": "200", "root": "", "effect": "object unchanged", "backend": "versitygw", "case": "F30", "desc": "PUT /b/k?tagging&acl + tagging XML"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "object unchanged", "backend": "versitygw", "case": "F31", "desc": "DELETE /b/k?annotation&annotationName=a"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "versitygw", "case": "F32", "desc": "DELETE /b/k?encryption"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "versitygw", "case": "F33", "desc": "DELETE /b/k?zzunknown"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "versitygw", "case": "F34", "desc": "DELETE /b/k?Tagging (case variant)"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "versitygw", "case": "F35", "desc": "DELETE /b/k?x-id=DeleteObjectTagging"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "versitygw", "case": "F36", "desc": "PUT /b/k?x-id=GetObject + body"}
+{"status": "404 NoSuchUpload", "root": "Error", "effect": "object unchanged", "backend": "versitygw", "case": "F37", "desc": "DELETE /b/k?uploadId=x"}
+{"status": "204", "root": "", "effect": "object unchanged", "backend": "versitygw", "case": "F38", "desc": "DELETE /b/k?tagging&uploadId=x"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "cloudserver", "case": "F01", "desc": "DELETE /b?publicAccessBlock (empty bucket)"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "cloudserver", "case": "F02", "desc": "DELETE /b?ownershipControls"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "cloudserver", "case": "F03", "desc": "DELETE /b?analytics&id=x"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "cloudserver", "case": "F04", "desc": "DELETE /b?intelligent-tiering&id=x"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "cloudserver", "case": "F05", "desc": "DELETE /b?metadataTable"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "cloudserver", "case": "F06", "desc": "DELETE /b?zzunknown"}
+{"status": "204", "root": "", "effect": "bucket intact", "backend": "cloudserver", "case": "F07", "desc": "DELETE /b?lifecycle"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "cloudserver", "case": "F08", "desc": "DELETE /b?ACL (case variant)"}
+{"status": "200", "root": "", "effect": "BUCKET CREATED", "backend": "cloudserver", "case": "F09", "desc": "PUT /newbucket?zzunknown"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "no bucket", "backend": "cloudserver", "case": "F10", "desc": "PUT /newbucket?publicAccessBlock + body"}
+{"status": "400 MalformedXML", "root": "Error", "effect": "no bucket", "backend": "cloudserver", "case": "F11", "desc": "PUT /newbucket?abac + body"}
+{"status": "400 MalformedXML", "root": "Error", "effect": "no bucket", "backend": "cloudserver", "case": "F12", "desc": "PUT /newbucket?Tagging (case variant) + body"}
+{"status": "200", "root": "ListBucketResult", "effect": "response document <ListBucketResult>", "backend": "cloudserver", "case": "F13", "desc": "GET /b?zzunknown"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "cloudserver", "case": "F14", "desc": "GET /b?acl&policy (two markers)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "cloudserver", "case": "F15", "desc": "GET /b?policy&acl (order swapped)"}
+{"status": "200", "root": "ListBucketResult", "effect": "response document <ListBucketResult>", "backend": "cloudserver", "case": "F16", "desc": "GET /b?ACL (case variant)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "cloudserver", "case": "F17", "desc": "GET /b?%61cl (percent-encoded name)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "cloudserver", "case": "F18", "desc": "GET /b?acl=x (marker with value)"}
+{"status": "200", "root": "VersioningConfiguration", "effect": "response document <VersioningConfiguration>", "backend": "cloudserver", "case": "F19", "desc": "GET /b?versioning&tagging"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "object unchanged", "backend": "cloudserver", "case": "F20", "desc": "PUT /b/k?retention + retention XML"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "object unchanged", "backend": "cloudserver", "case": "F21", "desc": "PUT /b/k?legal-hold + legal-hold XML"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'note')", "backend": "cloudserver", "case": "F22", "desc": "PUT /b/k?annotation&annotationName=a + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'<x/>')", "backend": "cloudserver", "case": "F23", "desc": "PUT /b/k?encryption + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "cloudserver", "case": "F24", "desc": "PUT /b/k?zzunknown + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "cloudserver", "case": "F25", "desc": "PUT /b/k?x-id=PutObjectAcl + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "cloudserver", "case": "F26", "desc": "PUT /b/k?uploadId=x (no partNumber)"}
+{"status": "404 NoSuchUpload", "root": "Error", "effect": "object unchanged", "backend": "cloudserver", "case": "F27", "desc": "PUT /b/k?partNumber=1 (no uploadId)"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'<Tagging><TagSet><Tag><Key>k</')", "backend": "cloudserver", "case": "F28", "desc": "PUT /b/k?Tagging (case) + tagging XML"}
+{"status": "200", "root": "", "effect": "object unchanged", "backend": "cloudserver", "case": "F29", "desc": "PUT /b/k?%74agging (encoded) + tagging XML"}
+{"status": "400 MalformedACLError", "root": "Error", "effect": "object unchanged", "backend": "cloudserver", "case": "F30", "desc": "PUT /b/k?tagging&acl + tagging XML"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "cloudserver", "case": "F31", "desc": "DELETE /b/k?annotation&annotationName=a"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "cloudserver", "case": "F32", "desc": "DELETE /b/k?encryption"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "cloudserver", "case": "F33", "desc": "DELETE /b/k?zzunknown"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "cloudserver", "case": "F34", "desc": "DELETE /b/k?Tagging (case variant)"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "cloudserver", "case": "F35", "desc": "DELETE /b/k?x-id=DeleteObjectTagging"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "cloudserver", "case": "F36", "desc": "PUT /b/k?x-id=GetObject + body"}
+{"status": "404 NoSuchUpload", "root": "Error", "effect": "object unchanged", "backend": "cloudserver", "case": "F37", "desc": "DELETE /b/k?uploadId=x"}
+{"status": "404 NoSuchUpload", "root": "Error", "effect": "object unchanged", "backend": "cloudserver", "case": "F38", "desc": "DELETE /b/k?tagging&uploadId=x"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "s3proxy", "case": "F01", "desc": "DELETE /b?publicAccessBlock (empty bucket)"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "s3proxy", "case": "F02", "desc": "DELETE /b?ownershipControls"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "s3proxy", "case": "F03", "desc": "DELETE /b?analytics&id=x"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "s3proxy", "case": "F04", "desc": "DELETE /b?intelligent-tiering&id=x"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "s3proxy", "case": "F05", "desc": "DELETE /b?metadataTable"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "s3proxy", "case": "F06", "desc": "DELETE /b?zzunknown"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "s3proxy", "case": "F07", "desc": "DELETE /b?lifecycle"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "s3proxy", "case": "F08", "desc": "DELETE /b?ACL (case variant)"}
+{"status": "200", "root": "", "effect": "BUCKET CREATED", "backend": "s3proxy", "case": "F09", "desc": "PUT /newbucket?zzunknown"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "no bucket", "backend": "s3proxy", "case": "F10", "desc": "PUT /newbucket?publicAccessBlock + body"}
+{"status": "200", "root": "", "effect": "BUCKET CREATED", "backend": "s3proxy", "case": "F11", "desc": "PUT /newbucket?abac + body"}
+{"status": "200", "root": "", "effect": "BUCKET CREATED", "backend": "s3proxy", "case": "F12", "desc": "PUT /newbucket?Tagging (case variant) + body"}
+{"status": "200", "root": "ListBucketResult", "effect": "response document <ListBucketResult>", "backend": "s3proxy", "case": "F13", "desc": "GET /b?zzunknown"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "s3proxy", "case": "F14", "desc": "GET /b?acl&policy (two markers)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "s3proxy", "case": "F15", "desc": "GET /b?policy&acl (order swapped)"}
+{"status": "200", "root": "ListBucketResult", "effect": "response document <ListBucketResult>", "backend": "s3proxy", "case": "F16", "desc": "GET /b?ACL (case variant)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "s3proxy", "case": "F17", "desc": "GET /b?%61cl (percent-encoded name)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "s3proxy", "case": "F18", "desc": "GET /b?acl=x (marker with value)"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "response document <Error>", "backend": "s3proxy", "case": "F19", "desc": "GET /b?versioning&tagging"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "object unchanged", "backend": "s3proxy", "case": "F20", "desc": "PUT /b/k?retention + retention XML"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "object unchanged", "backend": "s3proxy", "case": "F21", "desc": "PUT /b/k?legal-hold + legal-hold XML"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'note')", "backend": "s3proxy", "case": "F22", "desc": "PUT /b/k?annotation&annotationName=a + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'<x/>')", "backend": "s3proxy", "case": "F23", "desc": "PUT /b/k?encryption + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "s3proxy", "case": "F24", "desc": "PUT /b/k?zzunknown + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "s3proxy", "case": "F25", "desc": "PUT /b/k?x-id=PutObjectAcl + body"}
+{"status": "400 InvalidArgument", "root": "Error", "effect": "object unchanged", "backend": "s3proxy", "case": "F26", "desc": "PUT /b/k?uploadId=x (no partNumber)"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "s3proxy", "case": "F27", "desc": "PUT /b/k?partNumber=1 (no uploadId)"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'<Tagging><TagSet><Tag><Key>k</')", "backend": "s3proxy", "case": "F28", "desc": "PUT /b/k?Tagging (case) + tagging XML"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "object unchanged", "backend": "s3proxy", "case": "F29", "desc": "PUT /b/k?%74agging (encoded) + tagging XML"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "object unchanged", "backend": "s3proxy", "case": "F30", "desc": "PUT /b/k?tagging&acl + tagging XML"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "s3proxy", "case": "F31", "desc": "DELETE /b/k?annotation&annotationName=a"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "s3proxy", "case": "F32", "desc": "DELETE /b/k?encryption"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "s3proxy", "case": "F33", "desc": "DELETE /b/k?zzunknown"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "s3proxy", "case": "F34", "desc": "DELETE /b/k?Tagging (case variant)"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "s3proxy", "case": "F35", "desc": "DELETE /b/k?x-id=DeleteObjectTagging"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "s3proxy", "case": "F36", "desc": "PUT /b/k?x-id=GetObject + body"}
+{"status": "404 NoSuchUpload", "root": "Error", "effect": "object unchanged", "backend": "s3proxy", "case": "F37", "desc": "DELETE /b/k?uploadId=x"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "object unchanged", "backend": "s3proxy", "case": "F38", "desc": "DELETE /b/k?tagging&uploadId=x"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "minio", "case": "F01", "desc": "DELETE /b?publicAccessBlock (empty bucket)"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "minio", "case": "F02", "desc": "DELETE /b?ownershipControls"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "minio", "case": "F03", "desc": "DELETE /b?analytics&id=x"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "minio", "case": "F04", "desc": "DELETE /b?intelligent-tiering&id=x"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "minio", "case": "F05", "desc": "DELETE /b?metadataTable"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "minio", "case": "F06", "desc": "DELETE /b?zzunknown"}
+{"status": "204", "root": "", "effect": "bucket intact", "backend": "minio", "case": "F07", "desc": "DELETE /b?lifecycle"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "minio", "case": "F08", "desc": "DELETE /b?ACL (case variant)"}
+{"status": "200", "root": "", "effect": "BUCKET CREATED", "backend": "minio", "case": "F09", "desc": "PUT /newbucket?zzunknown"}
+{"status": "400 MalformedXML", "root": "Error", "effect": "no bucket", "backend": "minio", "case": "F10", "desc": "PUT /newbucket?publicAccessBlock + body"}
+{"status": "400 MalformedXML", "root": "Error", "effect": "no bucket", "backend": "minio", "case": "F11", "desc": "PUT /newbucket?abac + body"}
+{"status": "400 MalformedXML", "root": "Error", "effect": "no bucket", "backend": "minio", "case": "F12", "desc": "PUT /newbucket?Tagging (case variant) + body"}
+{"status": "200", "root": "ListBucketResult", "effect": "response document <ListBucketResult>", "backend": "minio", "case": "F13", "desc": "GET /b?zzunknown"}
+{"status": "404 NoSuchBucketPolicy", "root": "Error", "effect": "response document <Error>", "backend": "minio", "case": "F14", "desc": "GET /b?acl&policy (two markers)"}
+{"status": "404 NoSuchBucketPolicy", "root": "Error", "effect": "response document <Error>", "backend": "minio", "case": "F15", "desc": "GET /b?policy&acl (order swapped)"}
+{"status": "200", "root": "ListBucketResult", "effect": "response document <ListBucketResult>", "backend": "minio", "case": "F16", "desc": "GET /b?ACL (case variant)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "minio", "case": "F17", "desc": "GET /b?%61cl (percent-encoded name)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "minio", "case": "F18", "desc": "GET /b?acl=x (marker with value)"}
+{"status": "200", "root": "VersioningConfiguration", "effect": "response document <VersioningConfiguration>", "backend": "minio", "case": "F19", "desc": "GET /b?versioning&tagging"}
+{"status": "400 MissingContentMD5", "root": "Error", "effect": "object unchanged", "backend": "minio", "case": "F20", "desc": "PUT /b/k?retention + retention XML"}
+{"status": "400 MissingContentMD5", "root": "Error", "effect": "object unchanged", "backend": "minio", "case": "F21", "desc": "PUT /b/k?legal-hold + legal-hold XML"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'note')", "backend": "minio", "case": "F22", "desc": "PUT /b/k?annotation&annotationName=a + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'<x/>')", "backend": "minio", "case": "F23", "desc": "PUT /b/k?encryption + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "minio", "case": "F24", "desc": "PUT /b/k?zzunknown + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "minio", "case": "F25", "desc": "PUT /b/k?x-id=PutObjectAcl + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "minio", "case": "F26", "desc": "PUT /b/k?uploadId=x (no partNumber)"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "minio", "case": "F27", "desc": "PUT /b/k?partNumber=1 (no uploadId)"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'<Tagging><TagSet><Tag><Key>k</')", "backend": "minio", "case": "F28", "desc": "PUT /b/k?Tagging (case) + tagging XML"}
+{"status": "200", "root": "", "effect": "object unchanged", "backend": "minio", "case": "F29", "desc": "PUT /b/k?%74agging (encoded) + tagging XML"}
+{"status": "500 InternalError", "root": "Error", "effect": "object unchanged", "backend": "minio", "case": "F30", "desc": "PUT /b/k?tagging&acl + tagging XML"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "minio", "case": "F31", "desc": "DELETE /b/k?annotation&annotationName=a"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "minio", "case": "F32", "desc": "DELETE /b/k?encryption"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "minio", "case": "F33", "desc": "DELETE /b/k?zzunknown"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "minio", "case": "F34", "desc": "DELETE /b/k?Tagging (case variant)"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "minio", "case": "F35", "desc": "DELETE /b/k?x-id=DeleteObjectTagging"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "minio", "case": "F36", "desc": "PUT /b/k?x-id=GetObject + body"}
+{"status": "404 NoSuchUpload", "root": "Error", "effect": "object unchanged", "backend": "minio", "case": "F37", "desc": "DELETE /b/k?uploadId=x"}
+{"status": "404 NoSuchUpload", "root": "Error", "effect": "object unchanged", "backend": "minio", "case": "F38", "desc": "DELETE /b/k?tagging&uploadId=x"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "silo", "case": "F01", "desc": "DELETE /b?publicAccessBlock (empty bucket)"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "silo", "case": "F02", "desc": "DELETE /b?ownershipControls"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "silo", "case": "F03", "desc": "DELETE /b?analytics&id=x"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "silo", "case": "F04", "desc": "DELETE /b?intelligent-tiering&id=x"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "silo", "case": "F05", "desc": "DELETE /b?metadataTable"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "silo", "case": "F06", "desc": "DELETE /b?zzunknown"}
+{"status": "204", "root": "", "effect": "bucket intact", "backend": "silo", "case": "F07", "desc": "DELETE /b?lifecycle"}
+{"status": "204", "root": "", "effect": "BUCKET DELETED", "backend": "silo", "case": "F08", "desc": "DELETE /b?ACL (case variant)"}
+{"status": "200", "root": "", "effect": "BUCKET CREATED", "backend": "silo", "case": "F09", "desc": "PUT /newbucket?zzunknown"}
+{"status": "400 MalformedXML", "root": "Error", "effect": "no bucket", "backend": "silo", "case": "F10", "desc": "PUT /newbucket?publicAccessBlock + body"}
+{"status": "400 MalformedXML", "root": "Error", "effect": "no bucket", "backend": "silo", "case": "F11", "desc": "PUT /newbucket?abac + body"}
+{"status": "400 MalformedXML", "root": "Error", "effect": "no bucket", "backend": "silo", "case": "F12", "desc": "PUT /newbucket?Tagging (case variant) + body"}
+{"status": "200", "root": "ListBucketResult", "effect": "response document <ListBucketResult>", "backend": "silo", "case": "F13", "desc": "GET /b?zzunknown"}
+{"status": "404 NoSuchBucketPolicy", "root": "Error", "effect": "response document <Error>", "backend": "silo", "case": "F14", "desc": "GET /b?acl&policy (two markers)"}
+{"status": "404 NoSuchBucketPolicy", "root": "Error", "effect": "response document <Error>", "backend": "silo", "case": "F15", "desc": "GET /b?policy&acl (order swapped)"}
+{"status": "200", "root": "ListBucketResult", "effect": "response document <ListBucketResult>", "backend": "silo", "case": "F16", "desc": "GET /b?ACL (case variant)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "silo", "case": "F17", "desc": "GET /b?%61cl (percent-encoded name)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "silo", "case": "F18", "desc": "GET /b?acl=x (marker with value)"}
+{"status": "200", "root": "VersioningConfiguration", "effect": "response document <VersioningConfiguration>", "backend": "silo", "case": "F19", "desc": "GET /b?versioning&tagging"}
+{"status": "400 MissingContentMD5", "root": "Error", "effect": "object unchanged", "backend": "silo", "case": "F20", "desc": "PUT /b/k?retention + retention XML"}
+{"status": "400 MissingContentMD5", "root": "Error", "effect": "object unchanged", "backend": "silo", "case": "F21", "desc": "PUT /b/k?legal-hold + legal-hold XML"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'note')", "backend": "silo", "case": "F22", "desc": "PUT /b/k?annotation&annotationName=a + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'<x/>')", "backend": "silo", "case": "F23", "desc": "PUT /b/k?encryption + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "silo", "case": "F24", "desc": "PUT /b/k?zzunknown + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "silo", "case": "F25", "desc": "PUT /b/k?x-id=PutObjectAcl + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "silo", "case": "F26", "desc": "PUT /b/k?uploadId=x (no partNumber)"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "silo", "case": "F27", "desc": "PUT /b/k?partNumber=1 (no uploadId)"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'<Tagging><TagSet><Tag><Key>k</')", "backend": "silo", "case": "F28", "desc": "PUT /b/k?Tagging (case) + tagging XML"}
+{"status": "200", "root": "", "effect": "object unchanged", "backend": "silo", "case": "F29", "desc": "PUT /b/k?%74agging (encoded) + tagging XML"}
+{"status": "500 InternalError", "root": "Error", "effect": "object unchanged", "backend": "silo", "case": "F30", "desc": "PUT /b/k?tagging&acl + tagging XML"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "silo", "case": "F31", "desc": "DELETE /b/k?annotation&annotationName=a"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "silo", "case": "F32", "desc": "DELETE /b/k?encryption"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "silo", "case": "F33", "desc": "DELETE /b/k?zzunknown"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "silo", "case": "F34", "desc": "DELETE /b/k?Tagging (case variant)"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "silo", "case": "F35", "desc": "DELETE /b/k?x-id=DeleteObjectTagging"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "silo", "case": "F36", "desc": "PUT /b/k?x-id=GetObject + body"}
+{"status": "404 NoSuchUpload", "root": "Error", "effect": "object unchanged", "backend": "silo", "case": "F37", "desc": "DELETE /b/k?uploadId=x"}
+{"status": "404 NoSuchUpload", "root": "Error", "effect": "object unchanged", "backend": "silo", "case": "F38", "desc": "DELETE /b/k?tagging&uploadId=x"}
+{"status": "204", "root": "", "effect": "bucket intact", "backend": "seaweedfs", "case": "F01", "desc": "DELETE /b?publicAccessBlock (empty bucket)"}
+{"status": "404 OwnershipControlsNotFoundError", "root": "Error", "effect": "bucket intact", "backend": "seaweedfs", "case": "F02", "desc": "DELETE /b?ownershipControls"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "seaweedfs", "case": "F03", "desc": "DELETE /b?analytics&id=x"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "seaweedfs", "case": "F04", "desc": "DELETE /b?intelligent-tiering&id=x"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "seaweedfs", "case": "F05", "desc": "DELETE /b?metadataTable"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "seaweedfs", "case": "F06", "desc": "DELETE /b?zzunknown"}
+{"status": "204", "root": "", "effect": "bucket intact", "backend": "seaweedfs", "case": "F07", "desc": "DELETE /b?lifecycle"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "bucket intact", "backend": "seaweedfs", "case": "F08", "desc": "DELETE /b?ACL (case variant)"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "no bucket", "backend": "seaweedfs", "case": "F09", "desc": "PUT /newbucket?zzunknown"}
+{"status": "404 NoSuchBucket", "root": "Error", "effect": "no bucket", "backend": "seaweedfs", "case": "F10", "desc": "PUT /newbucket?publicAccessBlock + body"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "no bucket", "backend": "seaweedfs", "case": "F11", "desc": "PUT /newbucket?abac + body"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "no bucket", "backend": "seaweedfs", "case": "F12", "desc": "PUT /newbucket?Tagging (case variant) + body"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "response document <Error>", "backend": "seaweedfs", "case": "F13", "desc": "GET /b?zzunknown"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "response document <Error>", "backend": "seaweedfs", "case": "F14", "desc": "GET /b?acl&policy (two markers)"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "response document <Error>", "backend": "seaweedfs", "case": "F15", "desc": "GET /b?policy&acl (order swapped)"}
+{"status": "501 NotImplemented", "root": "Error", "effect": "response document <Error>", "backend": "seaweedfs", "case": "F16", "desc": "GET /b?ACL (case variant)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "seaweedfs", "case": "F17", "desc": "GET /b?%61cl (percent-encoded name)"}
+{"status": "200", "root": "AccessControlPolicy", "effect": "response document <AccessControlPolicy>", "backend": "seaweedfs", "case": "F18", "desc": "GET /b?acl=x (marker with value)"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "response document <Error>", "backend": "seaweedfs", "case": "F19", "desc": "GET /b?versioning&tagging"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "object unchanged", "backend": "seaweedfs", "case": "F20", "desc": "PUT /b/k?retention + retention XML"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "object unchanged", "backend": "seaweedfs", "case": "F21", "desc": "PUT /b/k?legal-hold + legal-hold XML"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'note')", "backend": "seaweedfs", "case": "F22", "desc": "PUT /b/k?annotation&annotationName=a + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'<x/>')", "backend": "seaweedfs", "case": "F23", "desc": "PUT /b/k?encryption + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "seaweedfs", "case": "F24", "desc": "PUT /b/k?zzunknown + body"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "seaweedfs", "case": "F25", "desc": "PUT /b/k?x-id=PutObjectAcl + body"}
+{"status": "400 InvalidArgument", "root": "Error", "effect": "object unchanged", "backend": "seaweedfs", "case": "F26", "desc": "PUT /b/k?uploadId=x (no partNumber)"}
+{"status": "400 InvalidArgument", "root": "Error", "effect": "object unchanged", "backend": "seaweedfs", "case": "F27", "desc": "PUT /b/k?partNumber=1 (no uploadId)"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'<Tagging><TagSet><Tag><Key>k</')", "backend": "seaweedfs", "case": "F28", "desc": "PUT /b/k?Tagging (case) + tagging XML"}
+{"status": "200", "root": "", "effect": "object unchanged", "backend": "seaweedfs", "case": "F29", "desc": "PUT /b/k?%74agging (encoded) + tagging XML"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "object unchanged", "backend": "seaweedfs", "case": "F30", "desc": "PUT /b/k?tagging&acl + tagging XML"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "seaweedfs", "case": "F31", "desc": "DELETE /b/k?annotation&annotationName=a"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "seaweedfs", "case": "F32", "desc": "DELETE /b/k?encryption"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "seaweedfs", "case": "F33", "desc": "DELETE /b/k?zzunknown"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "seaweedfs", "case": "F34", "desc": "DELETE /b/k?Tagging (case variant)"}
+{"status": "204", "root": "", "effect": "OBJECT DELETED", "backend": "seaweedfs", "case": "F35", "desc": "DELETE /b/k?x-id=DeleteObjectTagging"}
+{"status": "200", "root": "", "effect": "OBJECT OVERWRITTEN (b'NEWDATA')", "backend": "seaweedfs", "case": "F36", "desc": "PUT /b/k?x-id=GetObject + body"}
+{"status": "404 NoSuchUpload", "root": "Error", "effect": "object unchanged", "backend": "seaweedfs", "case": "F37", "desc": "DELETE /b/k?uploadId=x"}
+{"status": "400 InvalidRequest", "root": "Error", "effect": "object unchanged", "backend": "seaweedfs", "case": "F38", "desc": "DELETE /b/k?tagging&uploadId=x"}

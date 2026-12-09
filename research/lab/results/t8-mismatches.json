@@ -1,0 +1,1297 @@
+{
+ "ceph-rgw": [
+  [
+   "CreateSession",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "DeleteBucketAnalyticsConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketIntelligentTieringConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketInventoryConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketMetadataConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketMetadataTableConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketMetricsConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteObjectAnnotation",
+   "no",
+   "204",
+   ""
+  ],
+  [
+   "GetBucketAbac",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketAccelerateConfiguration",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketAnalyticsConfiguration",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketDefaultStorageClass",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketIntelligentTieringConfiguration",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketInventoryConfiguration",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketMetadataConfiguration",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketMetadataTableConfiguration",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketMetricsConfiguration",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetObjectAnnotation",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "GetPart",
+   "no",
+   "404 NoSuchKey",
+   "Error"
+  ],
+  [
+   "ListBucketAnalyticsConfigurations",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "ListBucketIntelligentTieringConfigurations",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "ListBucketInventoryConfigurations",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "ListBucketMetricsConfigurations",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "ListDirectoryBuckets",
+   "no",
+   "200",
+   "ListAllMyBucketsResult"
+  ],
+  [
+   "ListObjectAnnotations",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "PutBucketAbac",
+   "no",
+   "400 InvalidArgument",
+   "Error"
+  ],
+  [
+   "PutBucketAccelerateConfiguration",
+   "no",
+   "400 InvalidArgument",
+   "Error"
+  ],
+  [
+   "PutBucketAnalyticsConfiguration",
+   "no",
+   "400 InvalidArgument",
+   "Error"
+  ],
+  [
+   "PutBucketDefaultStorageClass",
+   "no",
+   "400 InvalidArgument",
+   "Error"
+  ],
+  [
+   "PutBucketIntelligentTieringConfiguration",
+   "no",
+   "400 InvalidArgument",
+   "Error"
+  ],
+  [
+   "PutBucketInventoryConfiguration",
+   "no",
+   "400 InvalidArgument",
+   "Error"
+  ],
+  [
+   "PutBucketMetricsConfiguration",
+   "no",
+   "400 InvalidArgument",
+   "Error"
+  ],
+  [
+   "PutObjectAnnotation",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "RenameObject",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "UpdateBucketMetadataAnnotationTableConfiguration",
+   "no",
+   "400 InvalidArgument",
+   "Error"
+  ],
+  [
+   "UpdateBucketMetadataInventoryTableConfiguration",
+   "no",
+   "400 InvalidArgument",
+   "Error"
+  ],
+  [
+   "UpdateBucketMetadataJournalTableConfiguration",
+   "no",
+   "400 InvalidArgument",
+   "Error"
+  ],
+  [
+   "UpdateObjectEncryption",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "WriteGetObjectResponse",
+   "no",
+   "405 MethodNotAllowed",
+   "Error"
+  ]
+ ],
+ "minio": [
+  [
+   "CreateBucketMetadataConfiguration",
+   "no",
+   "400 BadRequest",
+   "Error"
+  ],
+  [
+   "CreateBucketMetadataTableConfiguration",
+   "no",
+   "400 BadRequest",
+   "Error"
+  ],
+  [
+   "CreateSession",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "DeleteBucketAnalyticsConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketIntelligentTieringConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketInventoryConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketMetadataConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketMetadataTableConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketMetricsConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketOwnershipControls",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteObjectAnnotation",
+   "no",
+   "204",
+   ""
+  ],
+  [
+   "DeletePublicAccessBlock",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "GetBucketAbac",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketDefaultStorageClass",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketMetadataConfiguration",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketMetadataTableConfiguration",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetObjectAnnotation",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "GetPart",
+   "no",
+   "404 NoSuchUpload",
+   "Error"
+  ],
+  [
+   "ListDirectoryBuckets",
+   "no",
+   "200",
+   "ListAllMyBucketsResult"
+  ],
+  [
+   "ListObjectAnnotations",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "PutBucketAbac",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketAccelerateConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketAcl",
+   "partial",
+   "501 NotImplemented",
+   "Error"
+  ],
+  [
+   "PutBucketAnalyticsConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketDefaultStorageClass",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketIntelligentTieringConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketInventoryConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketLogging",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketMetricsConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketOwnershipControls",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketRequestPayment",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketWebsite",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutObjectAcl",
+   "partial",
+   "501 NotImplemented",
+   "Error"
+  ],
+  [
+   "PutObjectAnnotation",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "PutPublicAccessBlock",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "RenameObject",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "UpdateBucketMetadataAnnotationTableConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "UpdateBucketMetadataInventoryTableConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "UpdateBucketMetadataJournalTableConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "UpdateObjectEncryption",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "WriteGetObjectResponse",
+   "no",
+   "400 BadRequest",
+   "Error"
+  ]
+ ],
+ "silo": [
+  [
+   "CreateBucketMetadataConfiguration",
+   "no",
+   "400 BadRequest",
+   "Error"
+  ],
+  [
+   "CreateBucketMetadataTableConfiguration",
+   "no",
+   "400 BadRequest",
+   "Error"
+  ],
+  [
+   "CreateSession",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "DeleteBucketAnalyticsConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketIntelligentTieringConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketInventoryConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketMetadataConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketMetadataTableConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketMetricsConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketOwnershipControls",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteObjectAnnotation",
+   "no",
+   "204",
+   ""
+  ],
+  [
+   "DeletePublicAccessBlock",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "GetBucketAbac",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketDefaultStorageClass",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketMetadataConfiguration",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketMetadataTableConfiguration",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetObjectAnnotation",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "GetPart",
+   "no",
+   "404 NoSuchUpload",
+   "Error"
+  ],
+  [
+   "ListDirectoryBuckets",
+   "no",
+   "200",
+   "ListAllMyBucketsResult"
+  ],
+  [
+   "ListObjectAnnotations",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "PutBucketAbac",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketAccelerateConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketAcl",
+   "partial",
+   "501 NotImplemented",
+   "Error"
+  ],
+  [
+   "PutBucketAnalyticsConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketDefaultStorageClass",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketIntelligentTieringConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketInventoryConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketLogging",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketMetricsConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketOwnershipControls",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketRequestPayment",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketWebsite",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutObjectAcl",
+   "partial",
+   "501 NotImplemented",
+   "Error"
+  ],
+  [
+   "PutObjectAnnotation",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "PutPublicAccessBlock",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "RenameObject",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "UpdateBucketMetadataAnnotationTableConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "UpdateBucketMetadataInventoryTableConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "UpdateBucketMetadataJournalTableConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "UpdateObjectEncryption",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "WriteGetObjectResponse",
+   "no",
+   "400 BadRequest",
+   "Error"
+  ]
+ ],
+ "garage": [
+  [
+   "CreateBucketMetadataConfiguration",
+   "no",
+   "400 InvalidRequest",
+   "Error"
+  ],
+  [
+   "CreateBucketMetadataTableConfiguration",
+   "no",
+   "400 InvalidRequest",
+   "Error"
+  ],
+  [
+   "CreateSession",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "DeleteBucketMetadataConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketMetadataTableConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteObjectAnnotation",
+   "no",
+   "204",
+   ""
+  ],
+  [
+   "GetBucketAbac",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketDefaultStorageClass",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketMetadataConfiguration",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketMetadataTableConfiguration",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetObjectAnnotation",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "GetObjectAttributes",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "GetPart",
+   "no",
+   "404 NoSuchUpload",
+   "Error"
+  ],
+  [
+   "ListDirectoryBuckets",
+   "no",
+   "200",
+   "ListAllMyBucketsResult"
+  ],
+  [
+   "ListObjectAnnotations",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "PutBucketAbac",
+   "no",
+   "400 InvalidRequest",
+   "Error"
+  ],
+  [
+   "PutBucketDefaultStorageClass",
+   "no",
+   "400 InvalidRequest",
+   "Error"
+  ],
+  [
+   "PutObjectAnnotation",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "RenameObject",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "UpdateBucketMetadataAnnotationTableConfiguration",
+   "no",
+   "400 InvalidRequest",
+   "Error"
+  ],
+  [
+   "UpdateBucketMetadataInventoryTableConfiguration",
+   "no",
+   "400 InvalidRequest",
+   "Error"
+  ],
+  [
+   "UpdateBucketMetadataJournalTableConfiguration",
+   "no",
+   "400 InvalidRequest",
+   "Error"
+  ],
+  [
+   "UpdateObjectEncryption",
+   "no",
+   "400 InvalidRequest",
+   "Error"
+  ],
+  [
+   "WriteGetObjectResponse",
+   "no",
+   "200",
+   "ListAllMyBucketsResult"
+  ]
+ ],
+ "seaweedfs": [
+  [
+   "CreateBucketMetadataConfiguration",
+   "no",
+   "405 MethodNotAllowed",
+   "Error"
+  ],
+  [
+   "CreateBucketMetadataTableConfiguration",
+   "no",
+   "405 MethodNotAllowed",
+   "Error"
+  ],
+  [
+   "DeleteObjectAnnotation",
+   "no",
+   "204",
+   ""
+  ],
+  [
+   "GetObjectAnnotation",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "GetObjectTorrent",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "ListDirectoryBuckets",
+   "no",
+   "200",
+   "ListAllMyBucketsResult"
+  ],
+  [
+   "ListObjectAnnotations",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "PutObjectAnnotation",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "RestoreObject",
+   "no",
+   "405 MethodNotAllowed",
+   "Error"
+  ],
+  [
+   "SelectObjectContent",
+   "no",
+   "405 MethodNotAllowed",
+   "Error"
+  ],
+  [
+   "UpdateObjectEncryption",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "WriteGetObjectResponse",
+   "no",
+   "403 AccessDenied",
+   "ErrorResponse"
+  ]
+ ],
+ "rustfs": [
+  [
+   "GetBucketDefaultStorageClass",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetPart",
+   "no",
+   "404 NoSuchUpload",
+   "Error"
+  ],
+  [
+   "ListDirectoryBuckets",
+   "no",
+   "200",
+   "ListAllMyBucketsResult"
+  ],
+  [
+   "PutBucketAcl",
+   "yes",
+   "501 NotImplemented",
+   "Error"
+  ],
+  [
+   "PutBucketDefaultStorageClass",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutObjectAcl",
+   "yes",
+   "501 NotImplemented",
+   "Error"
+  ]
+ ],
+ "versitygw": [
+  [
+   "CreateBucketMetadataConfiguration",
+   "no",
+   "412 PreconditionFailed",
+   "Error"
+  ],
+  [
+   "CreateBucketMetadataTableConfiguration",
+   "no",
+   "412 PreconditionFailed",
+   "Error"
+  ],
+  [
+   "CreateSession",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "DeleteBucketMetadataConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketMetadataTableConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "GetBucketAbac",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketDefaultStorageClass",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketMetadataConfiguration",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketMetadataTableConfiguration",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetObjectAcl",
+   "yes",
+   "501 NotImplemented",
+   "Error"
+  ],
+  [
+   "ListDirectoryBuckets",
+   "no",
+   "200",
+   "ListAllMyBucketsResult"
+  ],
+  [
+   "PutBucketAbac",
+   "no",
+   "409 BucketAlreadyOwnedByYou",
+   "Error"
+  ],
+  [
+   "PutBucketDefaultStorageClass",
+   "no",
+   "409 BucketAlreadyOwnedByYou",
+   "Error"
+  ],
+  [
+   "PutObjectAcl",
+   "yes",
+   "501 NotImplemented",
+   "Error"
+  ],
+  [
+   "RestoreObject",
+   "yes",
+   "501 NotImplemented",
+   "Error"
+  ],
+  [
+   "UpdateBucketMetadataAnnotationTableConfiguration",
+   "no",
+   "409 BucketAlreadyOwnedByYou",
+   "Error"
+  ],
+  [
+   "UpdateBucketMetadataInventoryTableConfiguration",
+   "no",
+   "409 BucketAlreadyOwnedByYou",
+   "Error"
+  ],
+  [
+   "UpdateBucketMetadataJournalTableConfiguration",
+   "no",
+   "409 BucketAlreadyOwnedByYou",
+   "Error"
+  ],
+  [
+   "UpdateObjectEncryption",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "WriteGetObjectResponse",
+   "no",
+   "405 MethodNotAllowed",
+   "Error"
+  ]
+ ],
+ "cloudserver": [
+  [
+   "CreateSession",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "DeleteBucketIntelligentTieringConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketMetadataConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketMetadataTableConfiguration",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteBucketOwnershipControls",
+   "no",
+   "409 BucketNotEmpty",
+   "Error"
+  ],
+  [
+   "DeleteObjectAnnotation",
+   "no",
+   "204",
+   ""
+  ],
+  [
+   "GetBucketAbac",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketDefaultStorageClass",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketIntelligentTieringConfiguration",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketLogging",
+   "yes",
+   "501 NotImplemented",
+   "Error"
+  ],
+  [
+   "GetBucketMetadataConfiguration",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketMetadataTableConfiguration",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetBucketOwnershipControls",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "GetObjectAnnotation",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "GetPart",
+   "no",
+   "404 NoSuchUpload",
+   "Error"
+  ],
+  [
+   "ListBucketIntelligentTieringConfigurations",
+   "no",
+   "200",
+   "ListBucketResult"
+  ],
+  [
+   "ListDirectoryBuckets",
+   "no",
+   "200",
+   "ListAllMyBucketsResult"
+  ],
+  [
+   "ListObjectAnnotations",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "PutBucketAbac",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketDefaultStorageClass",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketIntelligentTieringConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutBucketLogging",
+   "yes",
+   "501 NotImplemented",
+   "Error"
+  ],
+  [
+   "PutBucketOwnershipControls",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "PutObjectAnnotation",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "RenameObject",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "UpdateBucketMetadataAnnotationTableConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "UpdateBucketMetadataInventoryTableConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "UpdateBucketMetadataJournalTableConfiguration",
+   "no",
+   "400 MalformedXML",
+   "Error"
+  ],
+  [
+   "UpdateObjectEncryption",
+   "no",
+   "200",
+   ""
+  ],
+  [
+   "WriteGetObjectResponse",
+   "no",
+   "405 MethodNotAllowed",
+   "Error"
+  ]
+ ],
+ "s3proxy": []
+}
