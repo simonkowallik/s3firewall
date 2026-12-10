@@ -32,8 +32,11 @@ class Endpoint:
     def __repr__(self):
         return f"<Endpoint {self.name} {self.url} Host={self.host_header}>"
 
+    source = None    # optional local source address (e.g. 127.0.0.2 for source-network firewall rules)
+
     def connect(self, timeout=30):
-        s = socket.create_connection((self.host, self.port), timeout=timeout)
+        s = socket.create_connection((self.host, self.port), timeout=timeout,
+                                     source_address=(self.source, 0) if self.source else None)
         s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         if self.tls:
             ctx = ssl.create_default_context(cafile=self.ca) if self.ca else ssl.create_default_context()
