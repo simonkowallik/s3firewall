@@ -156,7 +156,11 @@ def resign(req, te, body_raw, payload, trailers):
     signed = sorted({h for h in signed if h not in drop or req.get(h) is not None}
                     | {"host", "x-amz-date", "x-amz-content-sha256"})
     utf8 = [(k, v.encode("latin1").decode("utf-8", "replace")) for k, v in req.headers]
-    req.headers.append(["Authorization", sigv4.sign_headers(method, path, query, utf8, signed, MB_IDENTITY,
+    # RESIGN_AS=own (default): the middlebox's own identity; RESIGN_AS=client: the client's own key
+    # (a middlebox that holds customer keys; also for backends that cannot seed a second key, e.g.
+    # Ceph dbstore)
+    ident = creds if os.environ.get("RESIGN_AS", "own") == "client" else MB_IDENTITY
+    req.headers.append(["Authorization", sigv4.sign_headers(method, path, query, utf8, signed, ident,
                                                             region, out_sha, newdate, service=service)])
     return out_body
 

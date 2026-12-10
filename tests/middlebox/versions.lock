@@ -47,3 +47,5 @@ LEGACY_GO_SMITHY=v1.22.1
 # conformance suites
 S3TESTS_REPO=https://github.com/ceph/s3-tests.git
 S3TESTS_COMMIT=5b3987116eca0b4b8fa57d6b10f3db57bab196b6
+# storj gateway-mint (Mint fork with SDK suites), tools/mint.py
+MINT_IMAGE=storjlabs/gateway-mint@sha256:c1b10e46ca064978a38c6d27ac98fdb5d52d26055e4f3dded1a9fb4a0c170e7e

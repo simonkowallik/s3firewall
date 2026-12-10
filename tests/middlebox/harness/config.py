@@ -48,6 +48,10 @@ LAB_BACKENDS = {
     "s3proxy":     (8, 8080, "us-east-1", {"sigv2"}),
     # not S3: parse-reporting HTTP origin (harness/echo.py) for framing/desync probes (report F9, C13)
     "echo":        (9, 9900, "us-east-1", {"echo"}),
+    # Ceph RGW on RADOS (mon+mgr+1 OSD), next to the dbstore RGW above (decision Q5)
+    "ceph-rados":  (10, 7490, "us-east-1", {"versioning", "object-lock", "sigv2", "alt"}),
+    # s3proxy without a virtual-host domain: path style by IP works (decision Q10)
+    "s3proxy-path": (11, 8081, "us-east-1", {"sigv2"}),
 }
 # impl -> (first port of the per-backend "via" listeners, first port of the faults listeners).
 # "direct" = no middlebox: via is the backend itself, reached only through the recording tapB

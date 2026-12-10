@@ -67,6 +67,7 @@ services:
     command: ["python", "lab/launch.py", "mutant"]
     environment:
       MUTANT: ${MUTANT:-none}
+      RESIGN_AS: ${RESIGN_AS:-own}
 
   toxiproxy:
     image: ghcr.io/shopify/toxiproxy:2.12.0
@@ -116,6 +117,15 @@ services:
         mkdir -p /var/lib/ceph/radosgw /etc/ceph;
         printf '[global]\nauth_supported=none\n[client]\nrgw_backend_store=dbstore\nrgw_config_store=dbstore\ndbstore_db_dir=/var/lib/ceph/radosgw\nrgw_frontends=beast endpoint=127.0.0.1:7480\nrgw_dns_name=s3.mb.test\nlog_to_stderr=true\nrgw_enable_apis=s3,s3website,admin\n' > /etc/ceph/ceph.conf;
         exec radosgw -f --no-mon-config -n client.rgw
+
+  ceph-rados:                                 # RADOS-backed RGW (mon+mgr+1 OSD on a sparse file), decision Q5
+    image: quay.io/ceph/ceph:v20.2.5
+    container_name: mb-ceph-rados
+    restart: unless-stopped
+    network_mode: host
+    profiles: [full, ceph-rados]
+    volumes: ["./backends/ceph-rados:/lab:ro"]
+    entrypoint: ["/bin/bash", "/lab/start.sh"]
 
   garage:
     image: dxflrs/garage:v2.6.0
@@ -185,6 +195,20 @@ services:
       S3PROXY_ENDPOINT: http://127.0.0.1:8080
       S3PROXY_AUTHORIZATION: aws-v2-or-v4
       S3PROXY_VIRTUALHOST: s3.mb.test
+      S3PROXY_IDENTITY: AKADMIN0000000000001
+      S3PROXY_CREDENTIAL: secretadmin000000000000000000000000000001
+      JCLOUDS_PROVIDER: filesystem
+      JCLOUDS_FILESYSTEM_BASEDIR: /data
+
+  s3proxy-path:                               # same s3proxy without S3PROXY_VIRTUALHOST (path style by IP)
+    image: andrewgaul/s3proxy:4.3.0
+    container_name: mb-s3proxy-path
+    restart: unless-stopped
+    network_mode: host
+    profiles: [full, s3proxy]
+    environment:
+      S3PROXY_ENDPOINT: http://127.0.0.1:8081
+      S3PROXY_AUTHORIZATION: aws-v2-or-v4
       S3PROXY_IDENTITY: AKADMIN0000000000001
       S3PROXY_CREDENTIAL: secretadmin000000000000000000000000000001
       JCLOUDS_PROVIDER: filesystem

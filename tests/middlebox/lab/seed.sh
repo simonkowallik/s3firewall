@@ -11,8 +11,8 @@ wait_http() { for _ in $(seq "${2:-90}"); do
     c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 "$1" || true); [ "$c" != "000" ] && return 0; sleep 1; done
   echo "timeout waiting for $1" >&2; return 1; }
 
-for p in 9010:mb-silo 7480:mb-ceph-rgw 3900:mb-garage 8333:mb-seaweedfs 9100:mb-rustfs 7070:mb-versitygw \
-         8000:mb-cloudserver 8080:mb-s3proxy 9000:mb-minio 29999:mb-taps; do
+for p in 9010:mb-silo 7480:mb-ceph-rgw 7490:mb-ceph-rados 3900:mb-garage 8333:mb-seaweedfs 9100:mb-rustfs 7070:mb-versitygw \
+         8000:mb-cloudserver 8080:mb-s3proxy 8081:mb-s3proxy-path 9000:mb-minio 29999:mb-taps; do
   running "${p#*:}" && { wait_http "http://127.0.0.1:${p%%:*}/" && echo "up: ${p#*:}"; }
 done
 
@@ -21,9 +21,17 @@ if running mb-ceph-rgw; then
   x="timeout 30 docker exec mb-ceph-rgw radosgw-admin --no-mon-config"
   $x user create --uid=admin --display-name=admin --access-key=$AK --secret-key=$SK >/dev/null 2>&1 || true
   $x user create --uid=alt --display-name=alt --access-key=$ALT_AK --secret-key=$ALT_SK >/dev/null 2>&1 || true
-  $x subuser create --uid=admin --subuser=admin:mb --access=full --key-type=s3 \
-     --access-key=$MB_AK --secret-key=$MB_SK >/dev/null 2>&1 || true
-  echo "ceph-rgw: users admin, alt; subuser admin:mb (middlebox identity)"
+  # the dbstore backend does not honour a second key or a subuser for the middlebox identity:
+  # resign mode against ceph-rgw uses RESIGN_AS=client (see README)
+  echo "ceph-rgw: users admin, alt"
+fi
+
+if running mb-ceph-rados; then
+  x="timeout 60 docker exec mb-ceph-rados radosgw-admin"
+  $x user create --uid=admin --display-name=admin --access-key=$AK --secret-key=$SK >/dev/null 2>&1 || true
+  $x user create --uid=alt --display-name=alt --access-key=$ALT_AK --secret-key=$ALT_SK >/dev/null 2>&1 || true
+  $x key create --uid=admin --key-type=s3 --access-key=$MB_AK --secret-key=$MB_SK >/dev/null 2>&1 || true
+  echo "ceph-rados: users admin, alt; middlebox key on admin"
 fi
 
 for pair in mb-silo:9010 mb-minio:9000; do
