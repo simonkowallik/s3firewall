@@ -12,3 +12,4 @@ Generated from lab runs, kept as examples of the output; `results/` itself is no
 - `matrix-resign-ceph-rgw.md`: dialect corpus on ceph-rgw against the re-signing reference (`MB_WIRE_MODE=resign`, `RESIGN_AS=client`).
 - `matrix-haproxy-ceph-rados-s3proxy-path.md`: the two backends added for decisions Q5/Q10 via haproxy.
 - `mutation.md`: latest full mutation run (2026-12-10, all decisions implemented): control pass, 16/16 defects killed, 3/3 benign accepted.
+- `research-f5-s3-ai-lab.md`: research report on the F5 "S3 Protocol Security Class" lab (f5devcentral/S3--EMEA-AI-Trainings--101-Hands-on-Lab): verified insights, corrections and suite gaps.
