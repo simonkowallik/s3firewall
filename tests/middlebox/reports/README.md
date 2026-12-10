@@ -8,3 +8,5 @@ Generated from lab runs, kept as examples of the output; `results/` itself is no
 - `mutation-defects.md`, `mutation-benign.md`, `mutation-framing-recheck.md`: `tools/mutation.py` results (control, 16 defects, 3 benign controls; framing mutants re-checked after the strict chunk parser).
 - `s3tests-silo-direct-vs-haproxy.md`: `tools/s3tests.py`, ceph/s3-tests at the pinned commit, silo direct vs haproxy.
 - `s3tests-ceph-rgw-subset-direct-vs-haproxy.md`: same on ceph-rgw, subset `-k "100_continue or ifmatch or ifnonmatch or multipart or copy_object or bucket_list"`.
+- `mint-silo-direct-vs-haproxy.md`: `tools/mint.py`, storj gateway-mint (14 SDK suites), silo direct vs haproxy.
+- `matrix-resign-ceph-rgw.md`: dialect corpus on ceph-rgw against the re-signing reference (`MB_WIRE_MODE=resign`, `RESIGN_AS=client`).

@@ -24,7 +24,8 @@ TLS offload (haproxy-tls; TLS 1.2/1.3, SNI forms, close_notify half-close, and t
 over TLS: 37 configurations pass with certificate verification), upstream faults (latency,
 throttling, cut connections, stale pooled connections, resets, unreachable backend), the client
 matrix over HTTP (38 configurations on silo, incl. payload-signing-disabled ones) and storj
-gateway-mint (PHP, Ruby, minio-py on silo) showed no other middlebox defects.
+gateway-mint (14 SDK suites on silo: 143 pass, 3 backend failures, 0 middlebox defects) showed no other
+middlebox defects.
 
 ## Client dialects found
 
@@ -44,7 +45,8 @@ gateway-mint (PHP, Ruby, minio-py on silo) showed no other middlebox defects.
 | SILO | SigV2 ListObjectsV2 and DeleteObjects fail with SignatureDoesNotMatch (boto3 SigV2) | client matrix `boto3-sigv2` list, delete-many |
 | SILO | rejects `a//b`, `.`/`..` segments; DeleteObjects without Content-MD5 | `get-key-double-slash`, `put-key-dot-segment`, `delobjs-none` |
 | SILO | answers 499 when the client half-closes after the request | `test_half_close_after_request` |
-| Ceph RGW (dbstore) | completed multipart uploads read back different bytes; ranged GETs beyond the first 8 MiB return wrong bytes | `test_large_multipart`, `test_parallel_ranged_reads` |
+| Ceph RGW (dbstore) | completed multipart uploads read back different bytes; ranged GETs beyond the first 8 MiB return wrong bytes (the RADOS-backed `ceph-rados` passes both) | `test_large_multipart`, `test_parallel_ranged_reads` |
+| Ceph RGW (dbstore) | **crashes** on a SelectObjectContent POST (connection dropped, process restarted) | `op-post-select` |
 | CloudServer 9.6.4 | accepts an aws-chunked upload whose `x-amz-decoded-content-length` is larger than the data and stores 70100 bytes | `P9a-decoded-len-plus` |
 | CloudServer 9.6.4 | resets the connection on CL+TE | `P13-cl-and-te` |
 | Ceph RGW (dbstore) | `radosgw-admin` cannot add a second key or subuser while RGW runs ("database is locked"), and an added key is not honoured | resign mode uses `RESIGN_AS=client` there; ceph-rados has no such limit |
@@ -62,7 +64,8 @@ Re-signing reference (`MUTANT=resign`, decision Q1): on silo `MB_WIRE_MODE=resig
 38 backend xfails, and passthrough mode flags it in 468 cells. A first version that re-signed
 without checking the client's signature turned tampered chunk signatures (P7) and decoded-length
 lies (P9) into stored objects: a re-signing s3firewall must authenticate before it re-signs. The
-suite checks this in resign mode.
+suite checks this in resign mode. On ceph-rgw (dbstore, `RESIGN_AS=client`) the dialect corpus gives
+410 passed / 42 backend xfails in resign mode.
 
 ## Harness defects found and fixed on the way
 
