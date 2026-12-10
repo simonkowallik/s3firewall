@@ -42,7 +42,7 @@ def _report(cfg):
              "| client | " + " | ".join(OPS) + " |", "|---|" + "---|" * len(OPS)]
     for r in ROWS:
         lines.append(f"| {r['client']} | " + " | ".join(
-            f"{'ok' if c['ok'] else 'FAIL'} {c['attempts']}/{c.get('throttled', 0)} {c['took']:.1f}s" for c in r["ops"]) + " |")
+            ("n/a" if c["ok"] is None else f"{'ok' if c['ok'] else 'FAIL'} {c['attempts']}/{c.get('throttled', 0)} {c['took']:.1f}s") for c in r["ops"]) + " |")
     open(os.path.join(RESULTS_DIR, f"throttle-{STYLE}-{RUN}.md"), "w").write("\n".join(lines) + "\n")
 
 
@@ -64,7 +64,7 @@ def test_client_retries(client, backend, via_tapped, s3d, bucket_factory, tap, c
     try:
         for op in OPS:
             if not client.supports(op):
-                res.append({"op": op, "ok": False, "attempts": 0, "throttled": 0, "took": 0.0})
+                res.append({"op": op, "ok": None, "attempts": 0, "throttled": 0, "took": 0.0})
                 continue
             c = clients.Ctx(host, via_tapped.port, cfg.rw, backend.region, b, workdir=wd, default_retries=True)
             c.key = "small.bin"
@@ -77,6 +77,9 @@ def test_client_retries(client, backend, via_tapped, s3d, bucket_factory, tap, c
             time.sleep(0.2)
             recs = [x for x in tap.records(mark, via_tapped.tap_listener, b) if x.get("request")]
             thr = sum(1 for x in recs if (x.get("response") or {}).get("start", "").split(" ")[1:2] in (["503"], ["429"]))
+            if r.code == "UnsupportedOp":          # the adapter does not implement this operation
+                res.append({"op": op, "ok": None, "attempts": 0, "throttled": 0, "took": 0.0})
+                continue
             res.append({"op": op, "ok": bool(r.ok), "attempts": len(recs), "throttled": thr, "took": took})
             if op == "put" and r.ok and s3d.get(b, "small.bin").body != data:
                 bad.append("put reported success but the object differs")
