@@ -340,3 +340,68 @@ def build_streaming(ep, path, data, mode, creds, chunk=65536, trailer_alg=None, 
     target = path + ("?" + query if query else "")
     head = f"PUT {target} HTTP/1.1\r\n" + "".join(f"{n}: {v}\r\n" for n, v in hdrs) + "\r\n"
     return head.encode() + wire
+
+
+class _TLSObjSock:
+    """recv()-style adapter over an ssl.SSLObject driven by MemoryBIOs (for _Reader)."""
+
+    def __init__(self, sock, obj, inc, out):
+        self.sock, self.obj, self.inc, self.out = sock, obj, inc, out
+
+    def flush(self):
+        d = self.out.read()
+        if d:
+            self.sock.sendall(d)
+
+    def recv(self, n):
+        while True:
+            try:
+                return self.obj.read(n)
+            except ssl.SSLWantReadError:
+                self.flush()
+                d = self.sock.recv(65536)
+                if not d:
+                    return b""
+                self.inc.write(d)
+            except ssl.SSLZeroReturnError:
+                return b""
+
+
+def tls_close_notify_request(ep, data, version=None, timeout=15, method="GET"):
+    """TLS analogue of a TCP half-close: send the request, then a TLS close_notify (no TCP FIN),
+    then keep reading the response. Returns a Resp (error set if the response did not arrive)."""
+    ctx = ssl.create_default_context(cafile=ep.ca) if ep.ca else ssl.create_default_context()
+    if not ep.ca:
+        ctx.check_hostname, ctx.verify_mode = False, ssl.CERT_NONE
+    if version is not None:
+        ctx.minimum_version = ctx.maximum_version = version
+    inc, out = ssl.MemoryBIO(), ssl.MemoryBIO()
+    obj = ctx.wrap_bio(inc, out, server_hostname=ep.sni or ep.host)
+    sock = socket.create_connection((ep.host, ep.port), timeout=timeout)
+    a = _TLSObjSock(sock, obj, inc, out)
+    try:
+        while True:
+            try:
+                obj.do_handshake()
+                break
+            except ssl.SSLWantReadError:
+                a.flush()
+                d = sock.recv(65536)
+                if not d:
+                    raise TransportError("eof during handshake")
+                inc.write(d)
+        a.flush()
+        obj.write(data)
+        a.flush()
+        try:
+            obj.unwrap()                  # sends close_notify; the peer's close_notify is not awaited
+        except ssl.SSLWantReadError:
+            pass
+        a.flush()
+        r = read_response(_Reader(a), method)
+    except (TransportError, OSError, ssl.SSLError, ValueError) as e:
+        r = Resp(error=repr(e))
+    finally:
+        sock.close()
+    r.sent = data
+    return r

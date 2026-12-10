@@ -221,6 +221,35 @@ def test_expect_early_reject_then_reuse_without_body(s3d, s3v, fb, backend, find
         f"next request on the reused connection answered differently: direct={d} via={v}"
 
 
+@pytest.mark.parametrize("version", ["TLSv1_3", "TLSv1_2"])
+def test_tls_close_notify_after_request(s3d, s3v, fb, backend, findings, version):
+    """TLS variant of the half-close (maintainer decision Q14): the client sends its request, then a
+    TLS close_notify without closing TCP, and keeps reading. The response must still arrive. A
+    middlebox that turns close_notify into a TCP half-close towards the backend inherits the
+    backend's half-close behaviour (SILO answers 499 even direct): that case is a backend finding."""
+    import ssl
+    if not s3v.ep.tls:
+        pytest.skip("needs a TLS middlebox listener (MB_IMPL=haproxy-tls)")
+    r = rawhttp.tls_close_notify_request(s3v.ep, s3v.build_at("GET", fb, "o2", connection=None),
+                                         getattr(ssl.TLSVersion, version))
+    ok = r.error is None and r.status == 200 and r.body == BODY + b"o2"
+    d_ok = None
+    if not ok:      # does the backend itself drop a half-closed request? (plain TCP half-close direct)
+        sock = s3d.ep.connect(timeout=10)
+        sock.sendall(s3d.build_at("GET", fb, "o2"))
+        sock.shutdown(socket.SHUT_WR)
+        dr = rawhttp.read_response(rawhttp._Reader(sock), "GET")
+        sock.close()
+        d_ok = dr.status == 200
+    findings({"kind": "case", "suite": "framing", "case": f"tls-close-notify-{version}", "style": "raw",
+              "backend": backend.name, "via": r.short(), "direct": "plain half-close ok" if d_ok in (None, True)
+              else "plain half-close fails direct", "verdict": "PASS" if ok else
+              ("BACKEND-DEFECT" if d_ok is False else "MB-DEFECT")})
+    if not ok and d_ok is False:
+        pytest.xfail(f"{backend.name} drops half-closed requests (direct too); via: {r.short()}")
+    assert ok, f"response lost after TLS close_notify: {r.short()} len={len(r.body)}"
+
+
 def test_fragmented_request(s3d, s3v, fb):
     """Request head delivered in 1-byte to 64-byte fragments with small pauses."""
     def run(s3):
@@ -242,7 +271,7 @@ def test_half_close_after_request(s3d, s3v, fb, backend, findings):
     """Client shuts down its write side after the request; the response must still arrive.
     Differential: a backend that treats the half-close as a cancelled request (direct too) is a finding."""
     if s3v.ep.tls:
-        pytest.skip("TCP half-close under TLS would need close_notify without closing; plain listener only")
+        pytest.skip("TCP half-close is for plain listeners; the TLS variant is test_tls_close_notify_after_request")
 
     def run(s3):
         s = s3.ep.connect(timeout=10)
