@@ -121,6 +121,45 @@ def sign_headers(method, raw_path, raw_query, headers, signed, creds, region, pa
     return f"AWS4-HMAC-SHA256 Credential={creds[0]}/{scope}, SignedHeaders={';'.join(signed)}, Signature={sig}"
 
 
+# ------------------------------------------------------------------ SigV4a (ECDSA P-256)
+P256_N = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551
+V4A_ALG = "AWS4-ECDSA-P256-SHA256"
+
+
+def v4a_private_int(creds):
+    """SigV4a key derivation (as in aws-c-auth): NIST SP 800-108 counter-mode KDF with HMAC-SHA256
+    over the secret, retried with an increasing counter until the candidate is below n-1."""
+    import struct
+    key = b"AWS4A" + creds[1].encode()
+    for counter in range(1, 255):
+        fixed = (struct.pack(">I", 1) + V4A_ALG.encode() + b"\x00" + creds[0].encode() + bytes([counter])
+                 + struct.pack(">I", 256))
+        c = int.from_bytes(hmac.new(key, fixed, hashlib.sha256).digest(), "big")
+        if c <= P256_N - 2:
+            return c + 1
+    raise ValueError("SigV4a key derivation exhausted the counter")
+
+
+def sign_headers_v4a(method, raw_path, raw_query, headers, signed, creds, payload_hash, amzdate,
+                     service="s3", canonical_path=None):
+    """SigV4a Authorization value. The region set travels in the signed X-Amz-Region-Set header;
+    the credential scope has no region. Needs the `cryptography` package (ECDSA, DER signature)."""
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric import ec
+    hmap = {}
+    for n, v in headers:
+        hmap.setdefault(n.lower(), []).append(" ".join(str(v).strip().split()))
+    signed = sorted(set(signed))
+    canon_headers = "".join(f"{n}:{','.join(hmap.get(n, ['']))}\n" for n in signed)
+    cpath = canonical_path if canonical_path is not None else canonical_uri(raw_path)
+    creq = "\n".join([method, cpath, canonical_query(raw_query), canon_headers, ";".join(signed), payload_hash])
+    scope = f"{amzdate[:8]}/{service}/aws4_request"
+    sts = "\n".join([V4A_ALG, amzdate, scope, sha256_hex(creq.encode())])
+    key = ec.derive_private_key(v4a_private_int(creds), ec.SECP256R1())
+    sig = key.sign(sts.encode(), ec.ECDSA(hashes.SHA256())).hex()
+    return f"{V4A_ALG} Credential={creds[0]}/{scope}, SignedHeaders={';'.join(signed)}, Signature={sig}"
+
+
 def presign_query(method, raw_path, host_hdr, creds, region, expires=3600, amzdate=None,
                   extra_query="", signed_extra=(), extra_headers=()):
     """Return the query string (without '?') of a SigV4 pre-signed URL."""

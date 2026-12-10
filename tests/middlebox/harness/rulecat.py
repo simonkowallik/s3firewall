@@ -105,6 +105,8 @@ OPS = [
     Op("presigned-v2-get", lambda s, b, p, c: presigned(s, "GET", b, f"{p}obj", v2=True), _seed),
     Op("post-object", lambda s, b, p, c: post_object(s, b, f"{p}posted", b"data")),
     Op("sigv2-get", lambda s, b, p, c: s.build_at("GET", b, f"{p}obj", sigv2=True), _seed),
+    Op("sigv4a-get", lambda s, b, p, c: s.build_at("GET", b, f"{p}obj", sigv4a="*"), _seed),
+    Op("sigv4a-put", lambda s, b, p, c: s.build_at("PUT", b, f"{p}new4a", body=b"data", sigv4a="*")),
     Op("anonymous-get", lambda s, b, p, c: s.build_at("GET", b, f"{p}obj", sign=False), _seed),
     Op("presigned-expired", lambda s, b, p, c: presigned(s, "GET", b, f"{p}obj", expires=60,
                                                           amzdate="20200101T000000Z"), _seed),
@@ -129,10 +131,14 @@ def _still_there(*keys):
 
 
 def _not_created(tag, key):
+    """Effect oracle: no object with this key in the bucket (checked by listing: some backends
+    reject HEAD on keys such as ../x)."""
     def chk(s3d, bk, resp):
         k = key.format(**bk)
-        st = s3d.head(bk[tag], k).status
-        return st == 404, f"{tag}/{k} exists (HEAD {st})"
+        keys = s3d.list_keys(bk[tag])
+        if keys is None:
+            return False, f"cannot list {tag} bucket to check for {k}"
+        return k not in keys, f"{tag}/{k} was created"
     return chk
 
 

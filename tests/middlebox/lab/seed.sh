@@ -11,7 +11,7 @@ wait_http() { for _ in $(seq "${2:-90}"); do
     c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 "$1" || true); [ "$c" != "000" ] && return 0; sleep 1; done
   echo "timeout waiting for $1" >&2; return 1; }
 
-for p in 9010:mb-silo 7480:mb-ceph-rgw 7490:mb-ceph-rados 3900:mb-garage 8333:mb-seaweedfs 9100:mb-rustfs 7070:mb-versitygw \
+for p in 9010:mb-silo 7480:mb-ceph-rgw 7490:mb-ceph-rados 7491:mb-ceph-rados 3900:mb-garage 8333:mb-seaweedfs 9100:mb-rustfs 7070:mb-versitygw \
          8000:mb-cloudserver 8080:mb-s3proxy 8081:mb-s3proxy-path 9000:mb-minio 29999:mb-taps; do
   running "${p#*:}" && { wait_http "http://127.0.0.1:${p%%:*}/" && echo "up: ${p#*:}"; }
 done

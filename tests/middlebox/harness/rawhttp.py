@@ -267,8 +267,9 @@ class Conn:
 def build(ep, method, path, query="", headers=(), body=b"", creds=None, sign=True, signed=None,
           unsigned_headers=(), payload_hash=None, amzdate=None, host_hdr=None, region=None,
           raw_body=None, content_length=True, http_version="HTTP/1.1", connection="close", sigv2=False,
-          target=None, sigv2_resource=None, canonical_path=None):
-    """Build a signed S3 request as bytes. path/query are sent byte-exact.
+          target=None, sigv2_resource=None, canonical_path=None, sigv4a=None):
+    """Build a signed S3 request as bytes. sigv4a: a region set (e.g. "*" or "us-east-1") signs
+    with SigV4a (ECDSA P-256, X-Amz-Region-Set) instead of SigV4. path/query are sent byte-exact.
 
     headers: extra headers, signed by default if they are x-amz-*, content-md5 or content-type.
     unsigned_headers: added after signing and not in SignedHeaders.
@@ -289,6 +290,8 @@ def build(ep, method, path, query="", headers=(), body=b"", creds=None, sign=Tru
     elif sign:
         payload_hash = payload_hash or sigv4.sha256_hex(body)
         hdrs += [("x-amz-date", amzdate), ("x-amz-content-sha256", payload_hash)]
+        if sigv4a:
+            hdrs.append(("X-Amz-Region-Set", sigv4a))
     hdrs += list(headers)
     wire_body = raw_body if raw_body is not None else body
     if content_length and (wire_body or method in ("PUT", "POST")):
@@ -301,8 +304,13 @@ def build(ep, method, path, query="", headers=(), body=b"", creds=None, sign=Tru
             if signed is None:
                 signed = [n.lower() for n, _ in hdrs if n.lower() in ("host", "content-md5", "content-type")
                           or n.lower().startswith("x-amz-")]
-            hdrs.append(("Authorization", sigv4.sign_headers(method, path, query, hdrs, signed, creds, region,
-                                                             payload_hash, amzdate, canonical_path=canonical_path)))
+            if sigv4a:
+                auth = sigv4.sign_headers_v4a(method, path, query, hdrs, signed, creds, payload_hash, amzdate,
+                                              canonical_path=canonical_path)
+            else:
+                auth = sigv4.sign_headers(method, path, query, hdrs, signed, creds, region, payload_hash, amzdate,
+                                          canonical_path=canonical_path)
+            hdrs.append(("Authorization", auth))
     hdrs += list(unsigned_headers)
     if connection:
         hdrs.append(("Connection", connection))

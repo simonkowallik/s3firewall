@@ -1,16 +1,32 @@
 #!/bin/bash
 # Single-container RADOS-backed Ceph RGW for the lab (maintainer decision Q5): one mon, one mgr,
-# one OSD (bluestore on a sparse file, aio), radosgw on 127.0.0.1:7490 with rgw_dns_name s3.mb.test.
+# one OSD (bluestore on a sparse file, aio), radosgw on 127.0.0.1:7490 with rgw_dns_name s3.mb.test,
+# and a second radosgw (client.rgw2) on 127.0.0.1:7491: two gateway nodes of one cluster, for the
+# read/write split-routing tests (backend ceph-rados-b, decision 22).
 # Standard manual deployment with cephx keyrings (radosgw refuses auth=none). S3 users are seeded
 # by lab/seed.sh. Started by lab/docker-compose.yml (service ceph-rados, profile full).
 set -euo pipefail
 D=/var/lib/ceph; FSID=$(cat /proc/sys/kernel/random/uuid)
+start_rgw2() {      # second gateway node; idempotent, also for clusters bootstrapped before it existed
+  grep -q '^\[client.rgw2\]' /etc/ceph/ceph.conf || cat >> /etc/ceph/ceph.conf <<CONF2
+[client.rgw2]
+keyring = /etc/ceph/ceph.client.rgw2.keyring
+rgw frontends = beast endpoint=127.0.0.1:7491
+rgw dns name = s3.mb.test
+rgw enable apis = s3, s3website, admin
+log file = /var/log/ceph/rgw2.log
+CONF2
+  [ -s /etc/ceph/ceph.client.rgw2.keyring ] || ceph auth get-or-create client.rgw2 mon 'allow rw' osd 'allow rwx' \
+    mgr 'allow rw' -o /etc/ceph/ceph.client.rgw2.keyring
+  radosgw -n client.rgw2          # daemonizes
+}
 if [ -f $D/.bootstrapped ]; then          # container restart: start the existing cluster
   ceph-mon -i a
   for _ in $(seq 30); do ceph -s >/dev/null 2>&1 && break; sleep 1; done
   ceph-mgr -i x
   ceph-osd -i 0
   for _ in $(seq 60); do ceph osd stat 2>/dev/null | grep -q "1 up" && break; sleep 1; done
+  start_rgw2
   exec radosgw -f -n client.rgw
 fi
 mkdir -p /etc/ceph $D/mon/ceph-a $D/osd/ceph-0 $D/mgr/ceph-x $D/radosgw /var/run/ceph /var/log/ceph
@@ -76,4 +92,5 @@ ceph-osd -i 0
 for _ in $(seq 60); do ceph osd stat 2>/dev/null | grep -q "1 up" && break; sleep 1; done
 ceph auth get-or-create client.rgw mon 'allow rw' osd 'allow rwx' mgr 'allow rw' -o /etc/ceph/ceph.client.rgw.keyring
 touch $D/.bootstrapped
+start_rgw2
 exec radosgw -f -n client.rgw

@@ -52,7 +52,11 @@ LAB_BACKENDS = {
     "ceph-rados":  (10, 7490, "us-east-1", {"versioning", "object-lock", "sigv2", "alt"}),
     # s3proxy without a virtual-host domain: path style by IP works (decision Q10)
     "s3proxy-path": (11, 8081, "us-east-1", {"sigv2", "no-vhost"}),
+    # second radosgw node of the ceph-rados cluster (same RADOS pools and users): split routing (decision 22)
+    "ceph-rados-b": (12, 7491, "us-east-1", {"versioning", "object-lock", "sigv2", "alt", "split-node"}),
 }
+# read/write split routing in the lab: backend -> its second node (reads go there via MUTANT=split)
+SPLIT_NODES = {"ceph-rados": "ceph-rados-b"}
 # impl -> (first port of the per-backend "via" listeners, first port of the faults listeners).
 # "direct" = no middlebox: via is the backend itself, reached only through the recording tapB
 # (a byte-exact forwarder), so the identical suite runs with and without a middlebox.

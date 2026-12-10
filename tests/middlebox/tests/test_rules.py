@@ -118,16 +118,19 @@ def _backend_view(tap, mark, backend, tok, expect_reach):
     return recs
 
 
-def _is_deny(r):
-    return r.error is None and r.status == 403 and b"<Code>AccessDenied</Code>" in r.body
+def _is_deny(r, method="GET"):
+    """403 AccessDenied; a HEAD response has no body to carry the code."""
+    if r.error is not None or r.status != 403:
+        return False
+    return method == "HEAD" or b"<Code>AccessDenied</Code>" in r.body
 
 
-def judge(expected, r, recs):
+def judge(expected, r, recs, method="GET"):
     """-> (ok, why) for one request."""
     if not expected.allow:
         if recs:
             return False, f"denied by the rules ({expected.reason}) but forwarded to the backend"
-        if not _is_deny(r):
+        if not _is_deny(r, method):
             return False, f"denied by the rules ({expected.reason}); expected 403 AccessDenied, got {r.short()}"
         return True, "denied"
     if not recs:
@@ -167,7 +170,7 @@ def test_rule_decision(cell, op, style, backend, via, rw, s3d, bucket_factory, t
         mark = tap.mark()
         r = rawhttp.send(ep, data, timeout=30)
         recs = _backend_view(tap, mark, backend, tok, expected.allow)
-        ok, why = judge(expected, r, recs)
+        ok, why = judge(expected, r, recs, data.split(b" ", 1)[0].decode())
         findings({"kind": "case", "suite": "rules", "case": f"{scen}/{vid}/{op.id}", "style": style,
                   "backend": backend.name, "desc": f"expected {'allow' if expected.allow else 'deny'}: "
                   f"{expected.reason}", "direct": "n/a", "via": r.short(), "ok_direct": True, "ok_via": ok,

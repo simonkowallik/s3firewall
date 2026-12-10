@@ -28,6 +28,13 @@ Mutations:
   lowercase-headers BENIGN: lower-case all request header names (allowed; must NOT be killed)
   rechunk           BENIGN: re-chunk HTTP chunked request bodies into 1 KiB chunks, payload and
                     trailers unchanged (allowed; must NOT be killed)
+
+Modes (not defects):
+  firewall          reference firewall: rules/scenarios (MB_RULES, control API --fw-control)
+  resign            reference re-signing middlebox (RESIGN_AS=own|client)
+  split             reference read/write split router: requests the taxonomy classifies as reads go to
+                    the listener's --read-upstream (a second node of the cluster), all others to its
+                    upstream; one backend connection at a time, reopened when the node changes
 """
 import argparse
 import asyncio
@@ -39,6 +46,7 @@ import sys
 import urllib.parse
 
 MUT = set()
+READ_UP = {}          # listener name -> read node (MUTANT=split)
 SUITE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 # ------------------------------------------------------------------ reference firewall (MUTANT=firewall)
@@ -113,11 +121,13 @@ def fw_decide(req, body, client_ip, listener):
     return s3ops.evaluate(sc, info, listener=listener, client_ip=client_ip)
 
 
-def fw_deny_response(reason, close):
+def fw_deny_response(reason, close, head=False):
+    """S3 XML 403. A response to HEAD carries the headers only (a body would desync keep-alive)."""
     x = (f'<?xml version="1.0" encoding="UTF-8"?><Error><Code>AccessDenied</Code>'
          f'<Message>Access Denied ({reason})</Message><RequestId>FIREWALL</RequestId></Error>').encode()
     return (f"HTTP/1.1 403 Forbidden\r\nContent-Type: application/xml\r\nContent-Length: {len(x)}\r\n"
-            f"x-mbtest-firewall: deny\r\n{'Connection: close' + chr(13) + chr(10) if close else ''}\r\n").encode() + x
+            f"x-mbtest-firewall: deny\r\n{'Connection: close' + chr(13) + chr(10) if close else ''}\r\n").encode() + \
+        (b"" if head else x)
 
 
 async def fw_control(cr, cw):
@@ -408,16 +418,24 @@ async def pipe_response(br, cw, method, conn_id):
     return keep, status
 
 
+def split_target(req, upstream, read_upstream):
+    """MUTANT=split: the node for this request (reads -> read_upstream)."""
+    if not read_upstream:
+        return upstream
+    head = (req.start + "\r\n" + "".join(f"{k}: {v}\r\n" for k, v in req.headers) + "\r\n").encode("latin1")
+    return read_upstream if _s3ops().classify(head).action == "read" else upstream
+
+
 class Proxy:
-    def __init__(self, name, upstream):
-        self.name, self.upstream = name, upstream
+    def __init__(self, name, upstream, read_upstream=None):
+        self.name, self.upstream, self.read_upstream = name, upstream, read_upstream
         self.ids = 0
 
     async def handle(self, cr, cw):
         self.ids += 1
         conn_id = (self.name, self.ids)
-        uh, _, upp = self.upstream.rpartition(":")
         br = bw = None
+        cur = None                                  # node of the open backend connection
         try:
             while True:
                 try:
@@ -439,16 +457,22 @@ class Proxy:
                     d = fw_decide(req, prebody[0] if prebody else b"", peer[0] if peer else None, self.name)
                     if not d.allow:
                         if prebody is None and exp0:          # body never sent: close, no desync
-                            cw.write(fw_deny_response(d.reason, close=True))
+                            cw.write(fw_deny_response(d.reason, close=True, head=req.start.startswith("HEAD ")))
                             await cw.drain()
                             break
                         if prebody is None:
                             await read_body(cr, te0, cl0)     # drain, keep the connection usable
-                        cw.write(fw_deny_response(d.reason, close=False))
+                        cw.write(fw_deny_response(d.reason, close=False, head=req.start.startswith("HEAD ")))
                         await cw.drain()
                         continue
+                up = split_target(req, self.upstream, self.read_upstream) if "split" in MUT else self.upstream
+                if br is not None and up != cur:    # split routing: change node
+                    bw.close()
+                    br = bw = None
                 if br is None:
+                    uh, _, upp = up.rpartition(":")
                     br, bw = await asyncio.open_connection(uh, int(upp))
+                    cur = up
                 method = mutate_request(req, self.upstream)
                 te = (req.get("transfer-encoding") or "").lower()
                 cl = req.get("content-length")
@@ -542,7 +566,7 @@ async def main(a):
     servers = []
     for spec in a.listen:
         name, bind, up = spec.split("=", 2)
-        p = Proxy(name, up)
+        p = Proxy(name, up, READ_UP.get(name))
         bh, _, bp = bind.rpartition(":")
         servers.append(await asyncio.start_server(p.handle, bh, int(bp), limit=1 << 20))
         print(f"mutant[{','.join(sorted(MUT))}] {name} {bind} -> {up}", flush=True)
@@ -557,9 +581,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--listen", action="append", default=[])
     ap.add_argument("--mutate", default=os.environ.get("MUTANT", "none"))
+    ap.add_argument("--read-upstream", action="append", default=[], help="NAME=host:port (MUTANT=split)")
     ap.add_argument("--fw-control", default=os.environ.get("FW_CONTROL", ""), help="host:port of the scenario API")
     args = ap.parse_args()
     MUT.update(x for x in args.mutate.split(",") if x and x != "none")
+    READ_UP.update(x.split("=", 1) for x in args.read_upstream)
     try:
         asyncio.run(main(args))
     except KeyboardInterrupt:

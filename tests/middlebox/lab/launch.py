@@ -17,7 +17,7 @@ import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
-from harness.config import IMPL_BASE, LAB_BACKENDS  # noqa: E402
+from harness.config import IMPL_BASE, LAB_BACKENDS, SPLIT_NODES  # noqa: E402
 
 bind = os.environ.get("BIND", "127.0.0.1")
 mode = sys.argv[1] if len(sys.argv) > 1 else "taps"
@@ -42,6 +42,8 @@ elif mode == "mutant":
     for name, (k, _, _, _) in LAB_BACKENDS.items():
         args += ["--listen", f"mm-{name}={bind}:{base + k}=127.0.0.1:{20000 + k}"]
         args += ["--listen", f"mmf-{name}={bind}:{fbase + k}=127.0.0.1:{24000 + k}"]
+    for name, node_b in SPLIT_NODES.items():      # MUTANT=split: reads to the second node's tapB
+        args += ["--read-upstream", f"mm-{name}=127.0.0.1:{20000 + LAB_BACKENDS[node_b][0]}"]
     args += ["--fw-control", f"{bind}:23999"]        # scenario API of the reference firewall (MUTANT=firewall)
 else:
     sys.exit(f"unknown mode {mode}")
