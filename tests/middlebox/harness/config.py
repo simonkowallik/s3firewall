@@ -32,6 +32,8 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 RW = ("AKADMIN0000000000001", "secretadmin000000000000000000000000000001")
 ALT = ("AKREADWRITE00000001", "secretrw0000000000000000000000000000000001")
+# identity of the re-signing reference middlebox (MUTANT=resign), seeded by lab/seed.sh
+MB_IDENTITY = ("AKMIDDLEBOX000000001", "secretmb0000000000000000000000000000000001")
 
 # name: (index k, native port, region, features)
 LAB_BACKENDS = {

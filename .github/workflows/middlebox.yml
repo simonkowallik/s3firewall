@@ -91,6 +91,13 @@ jobs:
             case $impl in direct|null) sel="not load and not policy";; esac
             sudo -E env "PATH=$PATH" MB_IMPL=$impl python -m pytest -m "$sel" || true
           done
+      - name: resign wire mode (re-signing reference middlebox)
+        run: |
+          MUTANT=resign docker compose -f lab/docker-compose.yml --profile mutant up -d --force-recreate mb-mutant
+          sleep 3
+          sudo -E env "PATH=$PATH" MB_IMPL=mutant MB_WIRE_MODE=resign MB_LABEL=resign \
+            python -m pytest -m "not load and not policy and not clients" \
+              tests/test_00_topology.py tests/test_dialects.py tests/test_payload_modes.py || true
       - name: swap comparison and baselines
         if: always()
         run: |

@@ -152,10 +152,11 @@ def run_case(case, backend, s3d, s3v, new_bucket, tap=None, wire=None, findings=
     subst.update({s3d.ep.host_header: "{H}", s3v.ep.host_header: "{H}",
                   f"{s3d.domain}:{s3d.ep.port}": "{D}", f"{s3v.domain}:{s3v.ep.port}": "{D}"})
     diffs = oracle.compare(resp_d, resp_v, subst, headers=case.compare_headers, body=case.compare_body)
-    if (diffs and config.get().wire_mode == "resign" and resp_d.status >= 400 and resp_v.status == resp_d.status
-            and resp_v.code() == resp_d.code()):
-        # a re-signing middlebox authenticates the client itself and answers auth failures with its
-        # own error document: same status and S3 error code is the same outcome
+    resign = config.get().wire_mode == "resign"
+    if diffs and resign and resp_d.status >= 400 and resp_v.status == resp_d.status:
+        # a re-signing middlebox authenticates the client itself and answers authentication and
+        # framing failures with its own error document (it cannot mimic every backend's error
+        # codes): the same error status is the same outcome
         diffs = []
     # post-state oracle (C12): a mutating scenario must leave the same bucket state on both paths
     if bd and case.compare_state and any(m in MUTATING for m in _methods(steps_d)):
@@ -175,8 +176,10 @@ def run_case(case, backend, s3d, s3v, new_bucket, tap=None, wire=None, findings=
         verdict = oracle.PASS if ok_v else oracle.MB_DEFECT
     else:
         verdict = oracle.classify(ok_d, ok_v, not diffs)
-    if verdict == oracle.DIVERGENT and not ok_d and ok_v:
-        verdict = oracle.DIVERGENT
+        if resign and not ok_d and ok_v:
+            # the backend fails the scenario's own check (e.g. accepts a bad chunk signature) and the
+            # authenticating middlebox gets it right: a backend finding, not a middlebox change
+            verdict = oracle.BACKEND_DEFECT
     out = Outcome(case=case.id, backend=backend.name, direct=resp_d.short(), via=resp_v.short(),
                   direct_note=note_d, via_note=note_v, diffs=diffs, wire_diffs=wire_diffs, verdict=verdict,
                   ok_direct=ok_d, ok_via=ok_v)

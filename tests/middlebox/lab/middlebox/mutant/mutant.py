@@ -78,7 +78,7 @@ def resign(req, te, body_raw, payload, trailers):
     because a re-signer that does not would turn forged or tampered requests into valid ones:
     header signature (lab identities), payload hash, aws-chunked chunk/trailer signatures and the
     decoded length are verified; then the request is re-signed with the middlebox's own identity
-    (lab rw). aws-chunked bodies are sent de-chunked as UNSIGNED-PAYLOAD (trailer checksum moved to
+    (MB_IDENTITY). aws-chunked bodies are sent de-chunked as UNSIGNED-PAYLOAD (trailer checksum moved to
     a header); other bodies keep their framing. Presigned and SigV2 requests pass unchanged.
     Raises Reject on an authentication failure. Returns the body bytes to send."""
     if SUITE not in sys.path:
@@ -86,7 +86,7 @@ def resign(req, te, body_raw, payload, trailers):
     import hashlib
     import hmac
     from harness import sigv4
-    from harness.config import ALT, RW
+    from harness.config import ALT, MB_IDENTITY, RW
     method, target, _ = req.start.split(" ", 2)
     path, _, query = target.partition("?")
     auth = req.get("authorization") or ""
@@ -136,7 +136,8 @@ def resign(req, te, body_raw, payload, trailers):
         declared = req.get("x-amz-decoded-content-length")
         if declared is not None and int(declared) != len(data):
             raise Reject(400, "IncompleteBody" if int(declared) > len(data) else "ExcessData")
-        for h in ("x-amz-decoded-content-length", "x-amz-trailer", "x-amz-sdk-checksum-algorithm", "transfer-encoding"):
+        # x-amz-sdk-checksum-algorithm stays: backends (Ceph) validate/store the moved checksum header only with it
+        for h in ("x-amz-decoded-content-length", "x-amz-trailer", "transfer-encoding"):
             req.drop(h)
         if (req.get("content-encoding") or "").lower() == "aws-chunked":
             req.drop("content-encoding")
@@ -151,46 +152,15 @@ def resign(req, te, body_raw, payload, trailers):
     newdate = sigv4.amz_now()
     req.drop("authorization", "x-amz-date", "x-amz-content-sha256")
     req.headers += [["x-amz-date", newdate], ["x-amz-content-sha256", out_sha]]
-    drop = {"x-amz-decoded-content-length", "x-amz-trailer", "content-encoding", "x-amz-sdk-checksum-algorithm"}
+    drop = {"x-amz-decoded-content-length", "x-amz-trailer", "content-encoding"}
     signed = sorted({h for h in signed if h not in drop or req.get(h) is not None}
                     | {"host", "x-amz-date", "x-amz-content-sha256"})
     utf8 = [(k, v.encode("latin1").decode("utf-8", "replace")) for k, v in req.headers]
-    req.headers.append(["Authorization", sigv4.sign_headers(method, path, query, utf8, signed, RW, region,
-                                                            out_sha, newdate, service=service)])
+    req.headers.append(["Authorization", sigv4.sign_headers(method, path, query, utf8, signed, MB_IDENTITY,
+                                                            region, out_sha, newdate, service=service)])
     return out_body
-    m = re.search(r"Credential=[^/]+/(\d{8})/([^/]+)/([^/]+)/aws4_request, SignedHeaders=([^,]+)", auth)
-    region, service, signed = m.group(2), m.group(3), m.group(4).split(";")
-    sha = req.get("x-amz-content-sha256") or "UNSIGNED-PAYLOAD"
-    body = payload if "chunked" in te else (body_raw or b"")
-    if sha.startswith("STREAMING-"):
-        body, tr = _aws_dechunk(body)
-        trailers = tr
-        for h in ("content-encoding", "x-amz-decoded-content-length", "x-amz-trailer", "x-amz-sdk-checksum-algorithm"):
-            if h != "content-encoding" or (req.get(h) or "").lower() == "aws-chunked":
-                req.drop(h)
-        for t in trailers:
-            k, _, v = t.decode("latin1").partition(":")
-            if k.lower().startswith("x-amz-checksum-"):
-                req.headers.append([k.strip(), v.strip()])
-                signed.append(k.strip().lower())
-        sha = "UNSIGNED-PAYLOAD"
-    if "chunked" in te:
-        req.drop("transfer-encoding")
-    req.drop("content-length")
-    if body or method in ("PUT", "POST"):
-        req.headers.append(["Content-Length", str(len(body))])
-    amzdate = sigv4.amz_now()
-    req.drop("authorization")
-    req.drop("x-amz-date")
-    req.drop("x-amz-content-sha256")
-    req.headers += [["x-amz-date", amzdate], ["x-amz-content-sha256", sha]]
-    signed = [h for h in dict.fromkeys(signed) if h not in ("x-amz-decoded-content-length", "x-amz-trailer",
-                                                           "content-encoding", "content-length",
-                                                           "x-amz-sdk-checksum-algorithm")]
-    signed = sorted(set(signed) | {"host", "x-amz-date", "x-amz-content-sha256"})
-    req.headers.append(["Authorization", sigv4.sign_headers(method, path, query, req.headers, signed, RW, region,
-                                                            sha, amzdate, service=service)])
-    return body
+
+
 CACHE = {"last_get": None, "count": 0}
 
 

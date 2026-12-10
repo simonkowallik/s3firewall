@@ -4,6 +4,8 @@
 set -u
 AK=AKADMIN0000000000001;  SK=secretadmin000000000000000000000000000001
 ALT_AK=AKREADWRITE00000001; ALT_SK=secretrw0000000000000000000000000000000001
+# the re-signing reference middlebox's own identity (MUTANT=resign): same account/permissions as admin
+MB_AK=AKMIDDLEBOX000000001; MB_SK=secretmb0000000000000000000000000000000001
 running() { docker ps --format '{{.Names}}' | grep -qx "$1"; }
 wait_http() { for _ in $(seq "${2:-90}"); do
     c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 "$1" || true); [ "$c" != "000" ] && return 0; sleep 1; done
@@ -19,7 +21,9 @@ if running mb-ceph-rgw; then
   x="timeout 30 docker exec mb-ceph-rgw radosgw-admin --no-mon-config"
   $x user create --uid=admin --display-name=admin --access-key=$AK --secret-key=$SK >/dev/null 2>&1 || true
   $x user create --uid=alt --display-name=alt --access-key=$ALT_AK --secret-key=$ALT_SK >/dev/null 2>&1 || true
-  echo "ceph-rgw: users admin, alt"
+  $x subuser create --uid=admin --subuser=admin:mb --access=full --key-type=s3 \
+     --access-key=$MB_AK --secret-key=$MB_SK >/dev/null 2>&1 || true
+  echo "ceph-rgw: users admin, alt; subuser admin:mb (middlebox identity)"
 fi
 
 for pair in mb-silo:9010 mb-minio:9000; do
@@ -27,8 +31,9 @@ for pair in mb-silo:9010 mb-minio:9000; do
   running "$c" || continue
   docker run --rm --network host --entrypoint /bin/sh "${MC_IMAGE:-pgsty/mc:RELEASE.2026-12-07T07-00-00Z}" -c \
     "mc alias set t http://127.0.0.1:$port $AK $SK >/dev/null && mc admin user add t $ALT_AK $ALT_SK >/dev/null && \
-     mc admin policy attach t readwrite --user $ALT_AK >/dev/null 2>&1; true" \
-    && echo "$c: user alt" || echo "$c: alt not created (mc unavailable)"
+     mc admin policy attach t readwrite --user $ALT_AK >/dev/null 2>&1; \
+     mc admin user add t $MB_AK $MB_SK >/dev/null && mc admin policy attach t readwrite --user $MB_AK >/dev/null 2>&1; true" \
+    && echo "$c: users alt, middlebox" || echo "$c: alt not created (mc unavailable)"
 done
 
 if running mb-garage; then
