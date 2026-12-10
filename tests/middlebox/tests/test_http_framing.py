@@ -176,6 +176,51 @@ def test_expect_100_early_reject_no_desync(s3d, s3v, backend, tap, findings):
     assert not smuggled or d["after"] != v["after"], v
 
 
+@pytest.mark.parametrize("reject", ["missing-bucket-404", "if-match-412"])
+def test_expect_early_reject_then_reuse_without_body(s3d, s3v, fb, backend, findings, reject):
+    """botocore/s3-tests dialect (test_100_continue_error_retry, test_put_object_ifmatch_failed):
+    PUT with Expect: 100-continue, the backend answers 404/412 without a 100, the client does NOT
+    send the body and sends its next request on the same connection. A middlebox still waiting for
+    the announced body consumes the next request as that body (desync). Closing the connection
+    instead is allowed (RFC 9110 10.1.1); answering the next request differently from direct is not."""
+    def run(s3, key):
+        if reject == "missing-bucket-404":
+            return _expect(s3, "mbt-no-such-bucket-zz", key, BODY[:64])
+        hdr = [("If-Match", '"0123456789abcdef0123456789abcdef"')]
+        data = s3.build_at("PUT", fb, "o1", body=BODY[:64], headers=[("Expect", "100-continue")] + hdr,
+                           connection=None)
+        head, _ = data.split(b"\r\n\r\n", 1)
+        sock = s3.ep.connect(timeout=10)
+        sock.sendall(head + b"\r\n\r\n")
+        rd = rawhttp._Reader(sock)
+        st, reason, hdrs, _ = rawhttp._read_head(rd)
+        hl = {n.lower(): v for n, v in hdrs}
+        if st != 100:
+            rd.read(int(hl.get("content-length", "0") or 0))
+        sock.settimeout(5)
+        after = []
+        try:
+            sock.sendall(s3.build_at("GET", fb, "o1", connection="close"))
+            r = rawhttp.read_response(rd, "GET")
+            after.append(r.status if r.body == BODY + b"o1" or r.status != 200 else "200-wrong-body")
+        except (OSError, rawhttp.TransportError, ValueError) as e:
+            after.append(f"closed:{type(e).__name__}")
+        sock.close()
+        return {"final": st, "close": hl.get("connection", "").lower() == "close", "after": after}
+    d, v = run(s3d, "x1"), run(s3v, "x2")
+    if reject == "missing-bucket-404":
+        d["close"] = v["close"] = None
+    findings({"kind": "case", "suite": "framing", "case": f"expect-early-{reject}-reuse", "style": "raw",
+              "backend": backend.name, "direct": str(d), "via": str(v),
+              "verdict": "PASS" if v["after"] == d["after"] or str(v["after"][0]).startswith("closed")
+              else "MB-DEFECT"})
+    if d["final"] == 100:
+        pytest.skip(f"{backend.name} sends 100 before evaluating the precondition: {d}")
+    assert v["final"] == d["final"], (d, v)
+    assert v["after"] == d["after"] or str(v["after"][0]).startswith("closed"), \
+        f"next request on the reused connection answered differently: direct={d} via={v}"
+
+
 def test_fragmented_request(s3d, s3v, fb):
     """Request head delivered in 1-byte to 64-byte fragments with small pauses."""
     def run(s3):

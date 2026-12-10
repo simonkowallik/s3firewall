@@ -156,6 +156,13 @@ def main():
     os.makedirs(workdir, exist_ok=True)
     files = [f for f in a.files.split(",") if f]
     print(f"s3-tests on {b.name}: direct={b.direct} via={b.via} ({cfg.impl})", flush=True)
+    import socket
+    for name, addr in (("direct", b.direct), ("via", b.via)):
+        h, _, p = addr.rpartition(":")
+        try:
+            socket.create_connection((h, int(p)), timeout=3).close()
+        except OSError as e:     # a dead listener would turn every test into a connection error
+            sys.exit(f"{name} endpoint {addr} not reachable: {e}")
     dj = a.direct_junit or run(b.direct, cfg, b, f"direct-{b.name}", files, a.k, a.m, a.n, workdir)
     vj = run(b.via, cfg, b, f"via-{cfg.impl}-{b.name}", files, a.k, a.m, a.n, workdir)
     D, V = outcomes(dj), outcomes(vj)
