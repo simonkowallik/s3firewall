@@ -5,3 +5,4 @@ Generated from lab runs, kept as examples of the output; `results/` itself is no
 - `compare-null-to-haproxy-silo.md`: `tools/compare.py` for a middlebox swap (null -> haproxy), full dialect corpus on silo.
 - `matrix-haproxy-silo.md`: `tools/report.py` matrix for the haproxy run.
 - `matrix-haproxy-6-backends.md`: matrix for garage, seaweedfs, rustfs, versitygw, cloudserver and s3proxy via haproxy (dialects + payload modes).
+- `mutation-defects.md`, `mutation-benign.md`, `mutation-framing-recheck.md`: `tools/mutation.py` results (control, 16 defects, 3 benign controls; framing mutants re-checked after the strict chunk parser).
