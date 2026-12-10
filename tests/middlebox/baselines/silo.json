@@ -51,6 +51,26 @@
    "note": "setup refused by backend: seed a//b: <Resp 400 XMinioInvalidObjectName len=372 b'<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n<Error><Code>XMinioInvalidObjectName</Code><Message>Object name contains unsupp",
    "desc": "GET key 'a//b' sent as 'a//b'"
   },
+  "dialects|list-v2-all-empty-slash|path": {
+   "direct": "400 InvalidArgument",
+   "note": "400 InvalidArgument",
+   "desc": "GET bucket?list-type=2&prefix=&delimiter=&start-after=&continuation-token="
+  },
+  "dialects|list-v2-all-empty-slash|vhost": {
+   "direct": "400 InvalidArgument",
+   "note": "400 InvalidArgument",
+   "desc": "GET bucket?list-type=2&prefix=&delimiter=&start-after=&continuation-token="
+  },
+  "dialects|list-v2-all-empty|path": {
+   "direct": "400 InvalidArgument",
+   "note": "400 InvalidArgument",
+   "desc": "GET bucket?list-type=2&prefix=&delimiter=&start-after=&continuation-token="
+  },
+  "dialects|list-v2-all-empty|vhost": {
+   "direct": "400 InvalidArgument",
+   "note": "400 InvalidArgument",
+   "desc": "GET bucket?list-type=2&prefix=&delimiter=&start-after=&continuation-token="
+  },
   "dialects|list-v2-plus-literal-slash|path": {
    "direct": "403 SignatureDoesNotMatch",
    "note": "403 SignatureDoesNotMatch",
@@ -70,6 +90,46 @@
    "direct": "403 SignatureDoesNotMatch",
    "note": "403 SignatureDoesNotMatch",
    "desc": "GET bucket?list-type=2&prefix=plus+key"
+  },
+  "dialects|list-v2-raw-semicolon-slash|path": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "GET bucket?list-type=2&prefix=a;b"
+  },
+  "dialects|list-v2-raw-semicolon-slash|vhost": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "GET bucket?list-type=2&prefix=a;b"
+  },
+  "dialects|list-v2-raw-semicolon|path": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "GET bucket?list-type=2&prefix=a;b"
+  },
+  "dialects|list-v2-raw-semicolon|vhost": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "GET bucket?list-type=2&prefix=a;b"
+  },
+  "dialects|list-v2-uppercase-name-slash|path": {
+   "direct": "200",
+   "note": "answered as ListObjectsV1",
+   "desc": "GET bucket?LIST-TYPE=2"
+  },
+  "dialects|list-v2-uppercase-name-slash|vhost": {
+   "direct": "200",
+   "note": "answered as ListObjectsV1",
+   "desc": "GET bucket?LIST-TYPE=2"
+  },
+  "dialects|list-v2-uppercase-name|path": {
+   "direct": "200",
+   "note": "answered as ListObjectsV1",
+   "desc": "GET bucket?LIST-TYPE=2"
+  },
+  "dialects|list-v2-uppercase-name|vhost": {
+   "direct": "200",
+   "note": "answered as ListObjectsV1",
+   "desc": "GET bucket?LIST-TYPE=2"
   },
   "dialects|options-preflight|path": {
    "direct": "204",
