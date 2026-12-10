@@ -19,6 +19,36 @@
 | 13 | payload signing disabled | add `-unsigned` client configurations |
 | 14 | TLS half-close | add the TLS variant |
 
+## Where the decisions are implemented
+
+| # | implementation |
+|---|---|
+| 1 | `MUTANT=resign` (lab/middlebox/mutant/mutant.py): authenticates, re-signs with `MB_IDENTITY`; resign-mode rules in `harness/cases.py`; nightly CI step |
+| 3 | `tests/test_policy.py::test_invalid_request_target_rejected`; raw UTF-8 cases moved out of the transparency corpus (`corpus.policy_cases()`) |
+| 3/9 | `lab/middlebox/haproxy/gen.py`: `haproxy` (tuned), `haproxy-default` (22200+k) |
+| 4 | `tests/test_policy.py::test_ambiguous_framing_rejected_or_normalized`; P13 judged on the via outcome |
+| 5 | backend `ceph-rados` (k=10, 7490), `lab/backends/ceph-rados/start.sh` |
+| 7 | `tools/mint.py`, `MINT_IMAGE` in versions.lock |
+| 8 | TLS client-side tap (`/listen?tls=1`), per-client CA wiring (`harness/clients.py tls_env`) |
+| 10 | backend `s3proxy-path` (k=11, 8081) |
+| 13 | `boto3-unsigned`, `awscli1-unsigned`, `awscli2-unsigned` |
+| 14 | `test_tls_close_notify_after_request`, `rawhttp.tls_close_notify_request` |
+
+## New open questions
+
+15. **Re-signing identity.** The re-signing reference signs with its own lab identity (a key on the
+    same account). Should s3firewall in re-signing mode use one identity per backend, per tenant, or
+    hold the clients' keys? The suite supports both (`RESIGN_AS=own|client`); multi-tenant access
+    rules (alt identity) are skipped in resign mode today.
+
+16. **Error documents in resign mode.** An authenticating middlebox answers bad signatures itself.
+    The suite compares only the status in that case. Must s3firewall return S3-compatible error
+    XML with the same `<Code>` as the backend would, or is the status enough?
+
+17. **HTTP/1.0 + Transfer-Encoding.** haproxy forwards it after removing Content-Length (policy
+    failure `a-te-http10`). Is rejecting HTTP/1.0 requests with Transfer-Encoding the expected
+    s3firewall behaviour (RFC 9112 6.1 says treat as faulty framing)?
+
 ## Original questions
 
 1. **Pass-through or re-signing?** You said the middlebox is transport-only, so the default is

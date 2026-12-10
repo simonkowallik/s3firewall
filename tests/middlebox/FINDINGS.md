@@ -1,24 +1,39 @@
-# Findings from the lab runs (2026-12-09)
+# Findings from the lab runs (2026-12-09/10)
 
 What the suite found while being brought up. Each item gives the cell (case id, backend, style)
 so it can be re-run with `MB_CASES=<case> MB_BACKENDS=<backend>`. Verdicts are from the
 differential oracle: MB-DEFECT = direct works, through the middlebox it does not; BACKEND-DEFECT =
 fails direct too; DIVERGENT = both answer, differently.
 
-## Middlebox findings (reference haproxy 3.2, default settings)
+Classification follows the maintainer's decisions (QUESTIONS.md, 2026-12-10): a non-ASCII request
+target must be rejected, 101+ header fields must be accepted, ambiguous framing may be normalized.
+
+## Middlebox findings (reference haproxy 3.2)
 
 | finding | cells | effect |
 |---|---|---|
-| raw (unencoded) UTF-8 in the request target is rejected with 400 before the backend sees it | `put/get-key-unicode-raw-utf8`, every backend, path and vhost | MB-DEFECT where the backend accepts it (silo, ceph-rgw, garage, seaweedfs, rustfs, versitygw); DIVERGENT where the backend rejects it with its own error (cloudserver, s3proxy: S3 XML error replaced by an HTML 400) |
-| more than 101 header fields are rejected with 400 (`tune.http.maxhdr`) | `put-meta-120-headers` (120 small `x-amz-meta-*`), probe `v-many-headers` | MB-DEFECT on silo, ceph-rgw, seaweedfs, versitygw, cloudserver (they store the object); DIVERGENT on rustfs and garage (431) and s3proxy (500) |
-| Content-Length is removed from a request that has both CL and Transfer-Encoding (RFC 9112 6.3 requires it) | `P13-cl-and-te` | allowed by the wire rules; changes the outcome where backends treat the ambiguous message differently: s3proxy stores it via haproxy but rejects it direct (400), cloudserver answers 411 via haproxy but resets direct |
+| raw (unencoded) UTF-8 in the request target is rejected with 400 before the backend sees it | `put/get-key-unicode-raw-utf8`, every backend, path and vhost | **correct** (policy: invalid HTTP must be rejected; `tests/test_policy.py` passes). Most backends accept it directly (silo, ceph-rgw, garage, seaweedfs, rustfs, versitygw): a pure forwarder (null) fails the policy |
+| more than 101 header fields are rejected with 400 (default `tune.http.maxhdr 101`) | `put-meta-120-headers` (120 small `x-amz-meta-*`), probe `v-many-headers` | MB-DEFECT on `haproxy-default` (silo, ceph-rgw, seaweedfs, versitygw, cloudserver store the object; rustfs and garage 431, s3proxy 500). **Fixed in the reference `haproxy`** (`tune.http.maxhdr 1024`): dialects + payload on silo and ceph-rgw all pass |
+| Content-Length is removed from a request that has both CL and Transfer-Encoding (RFC 9112 6.3 requires it) | `P13-cl-and-te`, policy probes `a-cl-te`, `a-te-cl` | **allowed** (normalizing ambiguous framing is allowed): P13 is judged on the via outcome alone (stored exactly or rejected) and passes on every backend |
+| an HTTP/1.0 request with Transfer-Encoding (and Content-Length) is forwarded after removing Content-Length, still carrying TE in HTTP/1.0 (RFC 9112 6.1: faulty framing) | policy probe `a-te-http10` | policy failure (the origin rejects what haproxy forwarded); no smuggling |
 | **Expect: 100-continue early reject + connection reuse desyncs**: when the backend answers a PUT with `Expect: 100-continue` early (404 NoSuchBucket, 412 PreconditionFailed) and the client does not send the body (botocore's default for PutObject), haproxy keeps waiting for the announced body, drops the backend's `Connection: close`, and parses the client's next request on that connection as body: the next request gets 400 | ceph/s3-tests `test_100_continue_error_retry`, `test_put_object_ifmatch_failed`, `test_put_object_ifnonmatch_failed`, `test_put_object_ifmatch_nonexisted_failed`, `test_put_object_ifnonmatch_overwrite_existed_failed` (pass direct, fail via, silo; `test_100_continue_error_retry` also on ceph-rgw); suite test `test_expect_early_reject_then_reuse_without_body` (silo and ceph-rgw) | MB-DEFECT: a real client sees a spurious error on the request after any early-rejected PUT |
 | trailer field names are lower-cased | `P12c-plain-te-http-trailer`, probe `v-http-trailer` | allowed (field names are case-insensitive) |
 | pooling: 50 short client connections → 9 (silo) / 24 (ceph-rgw) backend connections; null forwarder 50/50 | `test_pooling_evidence_short_client_connections` | optimization evidence |
 
-TLS offload (haproxy-tls), upstream faults (latency, throttling, cut connections, stale pooled
-connections, resets, unreachable backend) and the client matrix (35 client configurations on silo)
-showed no middlebox defects.
+TLS offload (haproxy-tls; TLS 1.2/1.3, SNI forms, close_notify half-close, and the full client matrix
+over TLS: 37 configurations pass with certificate verification), upstream faults (latency,
+throttling, cut connections, stale pooled connections, resets, unreachable backend), the client
+matrix over HTTP (38 configurations on silo, incl. payload-signing-disabled ones) and storj
+gateway-mint (PHP, Ruby, minio-py on silo) showed no other middlebox defects.
+
+## Client dialects found
+
+| client | dialect | effect |
+|---|---|---|
+| AWS CLI v2 | with `payload_signing_enabled = false`, `s3 cp` sends `STREAMING-UNSIGNED-PAYLOAD-TRAILER` (aws-chunked + checksum trailer), not `UNSIGNED-PAYLOAD` like boto3 and CLI v1 | `awscli2-unsigned` |
+| most SDKs over TLS | switch to `STREAMING-UNSIGNED-PAYLOAD-TRAILER` (boto3, AWS CLI, Go v2, JS stream, Java v2) or `UNSIGNED-PAYLOAD` (Go required, minio-go, Java v1, legacy SDKs); s3cmd and JS buffer keep hex | `reports/` TLS matrix run |
+| s3cmd | `signurl` emits `http://` URLs even when s3cmd talks https, unless `signurl_use_https = True` | `s3cmd*` presign-get over TLS |
+| botocore (boto3, AWS CLI) | PutObject with `Expect: 100-continue`; after an early 4xx it skips the body and reuses the connection | the haproxy desync above |
 
 ## Backend findings (direct path; xfail, recorded in `baselines/`)
 
@@ -32,6 +47,7 @@ showed no middlebox defects.
 | Ceph RGW (dbstore) | completed multipart uploads read back different bytes; ranged GETs beyond the first 8 MiB return wrong bytes | `test_large_multipart`, `test_parallel_ranged_reads` |
 | CloudServer 9.6.4 | accepts an aws-chunked upload whose `x-amz-decoded-content-length` is larger than the data and stores 70100 bytes | `P9a-decoded-len-plus` |
 | CloudServer 9.6.4 | resets the connection on CL+TE | `P13-cl-and-te` |
+| Ceph RGW (dbstore) | `radosgw-admin` cannot add a second key or subuser while RGW runs ("database is locked"), and an added key is not honoured | resign mode uses `RESIGN_AS=client` there; ceph-rados has no such limit |
 | s3proxy | with a virtual-host domain set, any Host outside it (an IP) is taken as a bucket name | lab uses `Host: s3.mb.test:<port>` |
 
 ## Suite self-validation
@@ -41,6 +57,12 @@ Mutation score against the reference mutant proxy: control passes, 16/16 injecte
 dropped checksum header, Expect stripping, swallowed 100, re-framing, dropped trailers, gzip,
 truncation, cross-wiring, status rewrite, CL.TE leniency), 3/3 benign transformations accepted
 (X-Forwarded-For, lower-case header names, HTTP re-chunking). `reports/mutation-*.md`.
+
+Re-signing reference (`MUTANT=resign`, decision Q1): on silo `MB_WIRE_MODE=resign` gives 483 passed /
+38 backend xfails, and passthrough mode flags it in 468 cells. A first version that re-signed
+without checking the client's signature turned tampered chunk signatures (P7) and decoded-length
+lies (P9) into stored objects: a re-signing s3firewall must authenticate before it re-signs. The
+suite checks this in resign mode.
 
 ## Harness defects found and fixed on the way
 
