@@ -1,6 +1,25 @@
-# Open questions for the maintainer
+# Questions and decisions
 
-Collected while working unattended. None of them blocked the work; the default chosen is stated for each.
+## Decisions (maintainer, 2026-12-10)
+
+| # | question | decision |
+|---|---|---|
+| 1 | pass-through or re-signing | **both**: the suite runs in `MB_WIRE_MODE=passthrough` and `resign`; a re-signing reference middlebox validates resign mode |
+| 2 | AWS S3 reference tier | not now |
+| 3 | raw UTF-8 in the request target | **must be rejected** (invalid HTTP, no SDK sends it): firewall policy check, `tests/test_policy.py` |
+| 3/9 | header count / size | **101+ headers must be accepted**; limit = whatever the backend accepts. Reference `haproxy` is tuned; `haproxy-default` stays as the untuned example |
+| 4 | ambiguous framing | **normalizing is allowed**; forwarding the ambiguity verbatim or smuggling fails |
+| 5 | Ceph RGW flavour | add a RADOS-backed RGW (`ceph-rados`), keep dbstore |
+| 6 | registry access in CI | pull as today |
+| 7 | Mint | add storj gateway-mint, direct vs via |
+| 8 | TLS / HTTP/2 | client matrix over TLS; no backend TLS leg, no HTTP/2 for now |
+| 10 | s3proxy virtual-host mode | add a path-only instance (`s3proxy-path`) |
+| 11 | s3-tests cleanup plugin | keep |
+| 12 | warp SigV2 | no second warp; the client matrix covers SigV2 |
+| 13 | payload signing disabled | add `-unsigned` client configurations |
+| 14 | TLS half-close | add the TLS variant |
+
+## Original questions
 
 1. **Pass-through or re-signing?** You said the middlebox is transport-only, so the default is
    `MB_WIRE_MODE=passthrough` (byte-exact wire oracle). The research report (scope section) asks
