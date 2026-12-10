@@ -18,6 +18,11 @@
 | 12 | warp SigV2 | no second warp; the client matrix covers SigV2 |
 | 13 | payload signing disabled | add `-unsigned` client configurations |
 | 14 | TLS half-close | add the TLS variant |
+| 18 | blocking anonymous requests | **optional** firewall feature (rule option `anonymous: allow|deny`) |
+| 19 | blocking presigned URLs | **optional**, a separate dimension of a rule (`auth: presigned-*`), not wanted in every case |
+| 20 | presigned expiry | follows S3's setting; the firewall may enforce it when the value is request metadata that can be trusted; **configurable** (`enforce_expiry: on|off`) |
+| 21 | read/write/delete | **firewall configuration**, one of its goals. A rule mixes properties (listener, identity, bucket/prefix, source network, operation); operations are **object, bucket and admin level** |
+| 22 | read/write split | the firewall may route reads and writes to different backends or nodes of one cluster; consistency expectations are **unknown**: measure and report |
 
 ## Where the decisions are implemented
 
