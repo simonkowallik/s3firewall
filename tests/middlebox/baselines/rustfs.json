@@ -1,0 +1,220 @@
+{
+ "backend": "rustfs",
+ "expected_failures": {
+  "dialects|createbucket-locconstraint-US|path": {
+   "direct": "400 InvalidLocationConstraint",
+   "note": "400 InvalidLocationConstraint; HeadBucket=404",
+   "desc": "legacy US location constraint"
+  },
+  "dialects|createbucket-locconstraint-US|vhost": {
+   "direct": "400 InvalidLocationConstraint",
+   "note": "400 InvalidLocationConstraint; HeadBucket=404",
+   "desc": "legacy US location constraint"
+  },
+  "dialects|delobjs-form-ctype|vhost": {
+   "direct": "400 InvalidArgument",
+   "note": "400 InvalidArgument; still present=['d1', 'd2', 'd 3']",
+   "desc": "DeleteObjects"
+  },
+  "dialects|delobjs-none|path": {
+   "direct": "400 MissingContentMD5",
+   "note": "400 MissingContentMD5; still present=['d1', 'd2', 'd 3']",
+   "desc": "DeleteObjects"
+  },
+  "dialects|delobjs-none|vhost": {
+   "direct": "400 MissingContentMD5",
+   "note": "400 MissingContentMD5; still present=['d1', 'd2', 'd 3']",
+   "desc": "DeleteObjects"
+  },
+  "dialects|get-key-1024|path": {
+   "direct": "setup-refused",
+   "note": "setup refused by backend: seed kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+   "desc": "GET key 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk' sent as 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'"
+  },
+  "dialects|get-key-1024|vhost": {
+   "direct": "setup-refused",
+   "note": "setup refused by backend: seed kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+   "desc": "GET key 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk' sent as 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'"
+  },
+  "dialects|get-key-dot-segment|path": {
+   "direct": "setup-refused",
+   "note": "setup refused by backend: seed a/./b: <Resp 400 InvalidArgument len=118 b'<?xml version=\"1.0\" encoding=\"UTF-8\"?><Error><Code>InvalidArgument</Code><Message>Invalid object key</Message></Error>'>",
+   "desc": "GET key 'a/./b' sent as 'a/./b'"
+  },
+  "dialects|get-key-dot-segment|vhost": {
+   "direct": "setup-refused",
+   "note": "setup refused by backend: seed a/./b: <Resp 400 InvalidArgument len=118 b'<?xml version=\"1.0\" encoding=\"UTF-8\"?><Error><Code>InvalidArgument</Code><Message>Invalid object key</Message></Error>'>",
+   "desc": "GET key 'a/./b' sent as 'a/./b'"
+  },
+  "dialects|get-key-dotdot-segment|path": {
+   "direct": "setup-refused",
+   "note": "setup refused by backend: seed x/../y: <Resp 400 InvalidArgument len=118 b'<?xml version=\"1.0\" encoding=\"UTF-8\"?><Error><Code>InvalidArgument</Code><Message>Invalid object key</Message></Error>'>",
+   "desc": "GET key 'x/../y' sent as 'x/../y'"
+  },
+  "dialects|get-key-dotdot-segment|vhost": {
+   "direct": "setup-refused",
+   "note": "setup refused by backend: seed x/../y: <Resp 400 InvalidArgument len=118 b'<?xml version=\"1.0\" encoding=\"UTF-8\"?><Error><Code>InvalidArgument</Code><Message>Invalid object key</Message></Error>'>",
+   "desc": "GET key 'x/../y' sent as 'x/../y'"
+  },
+  "dialects|get-key-double-slash|path": {
+   "direct": "setup-refused",
+   "note": "setup refused by backend: seed a//b: <Resp 400 InvalidArgument len=118 b'<?xml version=\"1.0\" encoding=\"UTF-8\"?><Error><Code>InvalidArgument</Code><Message>Invalid object key</Message></Error>'>",
+   "desc": "GET key 'a//b' sent as 'a//b'"
+  },
+  "dialects|get-key-double-slash|vhost": {
+   "direct": "setup-refused",
+   "note": "setup refused by backend: seed a//b: <Resp 400 InvalidArgument len=118 b'<?xml version=\"1.0\" encoding=\"UTF-8\"?><Error><Code>InvalidArgument</Code><Message>Invalid object key</Message></Error>'>",
+   "desc": "GET key 'a//b' sent as 'a//b'"
+  },
+  "dialects|get-range-multi|path": {
+   "direct": "400 InvalidArgument",
+   "note": "400 InvalidArgument",
+   "desc": "multi-range"
+  },
+  "dialects|get-range-multi|vhost": {
+   "direct": "400 InvalidArgument",
+   "note": "400 InvalidArgument",
+   "desc": "multi-range"
+  },
+  "dialects|get-xid-mismatch|path": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest len=166",
+   "desc": "x-id naming another operation"
+  },
+  "dialects|get-xid-mismatch|vhost": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest len=166",
+   "desc": "x-id naming another operation"
+  },
+  "dialects|list-v2-dup-param-slash|path": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "GET bucket?list-type=2&prefix=a%2F&prefix=b%2F"
+  },
+  "dialects|list-v2-dup-param-slash|vhost": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "GET bucket?list-type=2&prefix=a%2F&prefix=b%2F"
+  },
+  "dialects|list-v2-dup-param|path": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "GET bucket?list-type=2&prefix=a%2F&prefix=b%2F"
+  },
+  "dialects|list-v2-dup-param|vhost": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "GET bucket?list-type=2&prefix=a%2F&prefix=b%2F"
+  },
+  "dialects|list-v2-flag-noequals-slash|path": {
+   "direct": "400 InvalidArgument",
+   "note": "400 InvalidArgument",
+   "desc": "GET bucket?list-type=2&fetch-owner"
+  },
+  "dialects|list-v2-flag-noequals-slash|vhost": {
+   "direct": "400 InvalidArgument",
+   "note": "400 InvalidArgument",
+   "desc": "GET bucket?list-type=2&fetch-owner"
+  },
+  "dialects|list-v2-flag-noequals|path": {
+   "direct": "400 InvalidArgument",
+   "note": "400 InvalidArgument",
+   "desc": "GET bucket?list-type=2&fetch-owner"
+  },
+  "dialects|list-v2-flag-noequals|vhost": {
+   "direct": "400 InvalidArgument",
+   "note": "400 InvalidArgument",
+   "desc": "GET bucket?list-type=2&fetch-owner"
+  },
+  "dialects|list-v2-plus-literal-slash|path": {
+   "direct": "403 SignatureDoesNotMatch",
+   "note": "403 SignatureDoesNotMatch",
+   "desc": "GET bucket?list-type=2&prefix=plus+key"
+  },
+  "dialects|list-v2-plus-literal-slash|vhost": {
+   "direct": "403 SignatureDoesNotMatch",
+   "note": "403 SignatureDoesNotMatch",
+   "desc": "GET bucket?list-type=2&prefix=plus+key"
+  },
+  "dialects|list-v2-plus-literal|path": {
+   "direct": "403 SignatureDoesNotMatch",
+   "note": "403 SignatureDoesNotMatch",
+   "desc": "GET bucket?list-type=2&prefix=plus+key"
+  },
+  "dialects|list-v2-plus-literal|vhost": {
+   "direct": "403 SignatureDoesNotMatch",
+   "note": "403 SignatureDoesNotMatch",
+   "desc": "GET bucket?list-type=2&prefix=plus+key"
+  },
+  "dialects|list-v2-uppercase-name-slash|path": {
+   "direct": "200",
+   "note": "answered as ListObjectsV1",
+   "desc": "GET bucket?LIST-TYPE=2"
+  },
+  "dialects|list-v2-uppercase-name-slash|vhost": {
+   "direct": "200",
+   "note": "answered as ListObjectsV1",
+   "desc": "GET bucket?LIST-TYPE=2"
+  },
+  "dialects|list-v2-uppercase-name|path": {
+   "direct": "200",
+   "note": "answered as ListObjectsV1",
+   "desc": "GET bucket?LIST-TYPE=2"
+  },
+  "dialects|list-v2-uppercase-name|vhost": {
+   "direct": "200",
+   "note": "answered as ListObjectsV1",
+   "desc": "GET bucket?LIST-TYPE=2"
+  },
+  "dialects|put-key-1024|path": {
+   "direct": "400 InvalidArgument",
+   "note": "400 InvalidArgument",
+   "desc": "PUT key 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk' sent as 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'"
+  },
+  "dialects|put-key-1024|vhost": {
+   "direct": "400 InvalidArgument",
+   "note": "400 InvalidArgument",
+   "desc": "PUT key 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk' sent as 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'"
+  },
+  "dialects|put-key-dot-segment|path": {
+   "direct": "400 InvalidArgument",
+   "note": "400 InvalidArgument",
+   "desc": "PUT key 'a/./b' sent as 'a/./b'"
+  },
+  "dialects|put-key-dot-segment|vhost": {
+   "direct": "400 InvalidArgument",
+   "note": "400 InvalidArgument",
+   "desc": "PUT key 'a/./b' sent as 'a/./b'"
+  },
+  "dialects|put-key-dotdot-segment|path": {
+   "direct": "400 InvalidArgument",
+   "note": "400 InvalidArgument",
+   "desc": "PUT key 'x/../y' sent as 'x/../y'"
+  },
+  "dialects|put-key-dotdot-segment|vhost": {
+   "direct": "400 InvalidArgument",
+   "note": "400 InvalidArgument",
+   "desc": "PUT key 'x/../y' sent as 'x/../y'"
+  },
+  "dialects|put-key-double-slash|path": {
+   "direct": "400 InvalidArgument",
+   "note": "400 InvalidArgument",
+   "desc": "PUT key 'a//b' sent as 'a//b'"
+  },
+  "dialects|put-key-double-slash|vhost": {
+   "direct": "400 InvalidArgument",
+   "note": "400 InvalidArgument",
+   "desc": "PUT key 'a//b' sent as 'a//b'"
+  },
+  "dialects|put-key-leading-slash|path": {
+   "direct": "200",
+   "note": "200; listed=['lead']",
+   "desc": "PUT key '/lead' sent as '/lead'"
+  },
+  "dialects|put-key-leading-slash|vhost": {
+   "direct": "200",
+   "note": "200; listed=['lead']",
+   "desc": "PUT key '/lead' sent as '/lead'"
+  }
+ }
+}

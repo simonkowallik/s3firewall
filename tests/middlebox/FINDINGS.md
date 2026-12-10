@@ -9,8 +9,8 @@ fails direct too; DIVERGENT = both answer, differently.
 
 | finding | cells | effect |
 |---|---|---|
-| raw (unencoded) UTF-8 in the request target is rejected with 400 before the backend sees it | `put/get-key-unicode-raw-utf8`, every backend, path and vhost | MB-DEFECT where the backend accepts it (silo, ceph-rgw, seaweedfs, rustfs, versitygw); DIVERGENT where the backend rejects it with its own error (cloudserver, s3proxy: S3 XML error replaced by an HTML 400) |
-| more than 101 header fields are rejected with 400 (`tune.http.maxhdr`) | `put-meta-120-headers` (120 small `x-amz-meta-*`), probe `v-many-headers` | MB-DEFECT on silo, ceph-rgw, seaweedfs, versitygw, cloudserver (they store the object); DIVERGENT on rustfs (431) and s3proxy (500) |
+| raw (unencoded) UTF-8 in the request target is rejected with 400 before the backend sees it | `put/get-key-unicode-raw-utf8`, every backend, path and vhost | MB-DEFECT where the backend accepts it (silo, ceph-rgw, garage, seaweedfs, rustfs, versitygw); DIVERGENT where the backend rejects it with its own error (cloudserver, s3proxy: S3 XML error replaced by an HTML 400) |
+| more than 101 header fields are rejected with 400 (`tune.http.maxhdr`) | `put-meta-120-headers` (120 small `x-amz-meta-*`), probe `v-many-headers` | MB-DEFECT on silo, ceph-rgw, seaweedfs, versitygw, cloudserver (they store the object); DIVERGENT on rustfs and garage (431) and s3proxy (500) |
 | Content-Length is removed from a request that has both CL and Transfer-Encoding (RFC 9112 6.3 requires it) | `P13-cl-and-te` | allowed by the wire rules; changes the outcome where backends treat the ambiguous message differently: s3proxy stores it via haproxy but rejects it direct (400), cloudserver answers 411 via haproxy but resets direct |
 | trailer field names are lower-cased | `P12c-plain-te-http-trailer`, probe `v-http-trailer` | allowed (field names are case-insensitive) |
 | pooling: 50 short client connections → 9 (silo) / 24 (ceph-rgw) backend connections; null forwarder 50/50 | `test_pooling_evidence_short_client_connections` | optimization evidence |

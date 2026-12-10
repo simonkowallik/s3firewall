@@ -1,0 +1,235 @@
+{
+ "backend": "garage",
+ "expected_failures": {
+  "dialects|createbucket-locconstraint-US|path": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest; HeadBucket=404",
+   "desc": "legacy US location constraint"
+  },
+  "dialects|createbucket-locconstraint-US|vhost": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest; HeadBucket=404",
+   "desc": "legacy US location constraint"
+  },
+  "dialects|createbucket-locconstraint-us-east-1|path": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest; HeadBucket=404",
+   "desc": "AWS rejects us-east-1 here; stores differ"
+  },
+  "dialects|createbucket-locconstraint-us-east-1|vhost": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest; HeadBucket=404",
+   "desc": "AWS rejects us-east-1 here; stores differ"
+  },
+  "dialects|list-v1-marker-slash|path": {
+   "direct": "200",
+   "note": "answered as ListObjectsV2",
+   "desc": "GET bucket?marker=a%2F2"
+  },
+  "dialects|list-v1-marker-slash|vhost": {
+   "direct": "200",
+   "note": "answered as ListObjectsV2",
+   "desc": "GET bucket?marker=a%2F2"
+  },
+  "dialects|list-v1-marker|path": {
+   "direct": "200",
+   "note": "answered as ListObjectsV2",
+   "desc": "GET bucket?marker=a%2F2"
+  },
+  "dialects|list-v1-marker|vhost": {
+   "direct": "200",
+   "note": "answered as ListObjectsV2",
+   "desc": "GET bucket?marker=a%2F2"
+  },
+  "dialects|list-v1-slash-delim-slash|path": {
+   "direct": "200",
+   "note": "answered as ListObjectsV2",
+   "desc": "GET bucket?delimiter=%2F"
+  },
+  "dialects|list-v1-slash-delim-slash|vhost": {
+   "direct": "200",
+   "note": "answered as ListObjectsV2",
+   "desc": "GET bucket?delimiter=%2F"
+  },
+  "dialects|list-v1-slash-delim|path": {
+   "direct": "200",
+   "note": "answered as ListObjectsV2",
+   "desc": "GET bucket?delimiter=%2F"
+  },
+  "dialects|list-v1-slash-delim|vhost": {
+   "direct": "200",
+   "note": "answered as ListObjectsV2",
+   "desc": "GET bucket?delimiter=%2F"
+  },
+  "dialects|list-v1-slash|path": {
+   "direct": "200",
+   "note": "answered as ListObjectsV2",
+   "desc": "GET bucket?"
+  },
+  "dialects|list-v1-slash|vhost": {
+   "direct": "200",
+   "note": "answered as ListObjectsV2",
+   "desc": "GET bucket?"
+  },
+  "dialects|list-v1|path": {
+   "direct": "200",
+   "note": "answered as ListObjectsV2",
+   "desc": "GET bucket?"
+  },
+  "dialects|list-v1|vhost": {
+   "direct": "200",
+   "note": "answered as ListObjectsV2",
+   "desc": "GET bucket?"
+  },
+  "dialects|list-v2-dup-param-slash|path": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "GET bucket?list-type=2&prefix=a%2F&prefix=b%2F"
+  },
+  "dialects|list-v2-dup-param-slash|vhost": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "GET bucket?list-type=2&prefix=a%2F&prefix=b%2F"
+  },
+  "dialects|list-v2-dup-param|path": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "GET bucket?list-type=2&prefix=a%2F&prefix=b%2F"
+  },
+  "dialects|list-v2-dup-param|vhost": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "GET bucket?list-type=2&prefix=a%2F&prefix=b%2F"
+  },
+  "dialects|list-v2-plus-literal-slash|path": {
+   "direct": "403 AccessDenied",
+   "note": "403 AccessDenied",
+   "desc": "GET bucket?list-type=2&prefix=plus+key"
+  },
+  "dialects|list-v2-plus-literal-slash|vhost": {
+   "direct": "403 AccessDenied",
+   "note": "403 AccessDenied",
+   "desc": "GET bucket?list-type=2&prefix=plus+key"
+  },
+  "dialects|list-v2-plus-literal|path": {
+   "direct": "403 AccessDenied",
+   "note": "403 AccessDenied",
+   "desc": "GET bucket?list-type=2&prefix=plus+key"
+  },
+  "dialects|list-v2-plus-literal|vhost": {
+   "direct": "403 AccessDenied",
+   "note": "403 AccessDenied",
+   "desc": "GET bucket?list-type=2&prefix=plus+key"
+  },
+  "dialects|list-versions-slash|path": {
+   "direct": "501 NotImplemented",
+   "note": "501 NotImplemented",
+   "desc": "GET bucket?versions"
+  },
+  "dialects|list-versions-slash|vhost": {
+   "direct": "501 NotImplemented",
+   "note": "501 NotImplemented",
+   "desc": "GET bucket?versions"
+  },
+  "dialects|list-versions|path": {
+   "direct": "501 NotImplemented",
+   "note": "501 NotImplemented",
+   "desc": "GET bucket?versions"
+  },
+  "dialects|list-versions|vhost": {
+   "direct": "501 NotImplemented",
+   "note": "501 NotImplemented",
+   "desc": "GET bucket?versions"
+  },
+  "dialects|presign-v2-get|path": {
+   "direct": "403 AccessDenied",
+   "note": "403 AccessDenied len=218",
+   "desc": "SigV2 presigned GET"
+  },
+  "dialects|presign-v2-get|vhost": {
+   "direct": "403 AccessDenied",
+   "note": "403 AccessDenied len=200",
+   "desc": "SigV2 presigned GET"
+  },
+  "dialects|presign-v4-expired|path": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "expired presigned URL -> 403"
+  },
+  "dialects|presign-v4-expired|vhost": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "expired presigned URL -> 403"
+  },
+  "dialects|put-if-none-match|path": {
+   "direct": "200",
+   "note": "200; obj unchanged",
+   "desc": "conditional create on existing key (expect 412)"
+  },
+  "dialects|put-if-none-match|vhost": {
+   "direct": "200",
+   "note": "200; obj unchanged",
+   "desc": "conditional create on existing key (expect 412)"
+  },
+  "dialects|put-key-leading-slash|path": {
+   "direct": "200",
+   "note": "200; listed=['lead']",
+   "desc": "PUT key '/lead' sent as '/lead'"
+  },
+  "dialects|put-key-leading-slash|vhost": {
+   "direct": "200",
+   "note": "200; listed=['lead']",
+   "desc": "PUT key '/lead' sent as '/lead'"
+  },
+  "dialects|sigv2-get|path": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest len=210",
+   "desc": "SigV2 header auth"
+  },
+  "dialects|sigv2-get|vhost": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest len=192",
+   "desc": "SigV2 header auth"
+  },
+  "dialects|sigv2-list|path": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "SigV2 ListObjects /b/"
+  },
+  "dialects|sigv2-list|vhost": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "SigV2 ListObjects /b/"
+  },
+  "dialects|sigv2-put|path": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "SigV2 PUT"
+  },
+  "dialects|sigv2-put|vhost": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "SigV2 PUT"
+  },
+  "payload|P12c-plain-te-http-trailer|path": {
+   "direct": "ERR TransportError('eof in line')",
+   "note": "backend crashed on this request (back after 3s); ERR TransportError('eof in line'); GET=404 NoSuchKey",
+   "desc": "TE: chunked with HTTP-level trailer fields; the trailer section must reach the backend unchanged"
+  },
+  "payload|P12c-plain-te-http-trailer|vhost": {
+   "direct": "ERR TransportError('eof in line')",
+   "note": "backend crashed on this request (back after 3s); ERR TransportError('eof in line'); GET=404 NoSuchKey",
+   "desc": "TE: chunked with HTTP-level trailer fields; the trailer section must reach the backend unchanged"
+  },
+  "payload|P8-signed-trailer|path": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "signed chunks + signed trailer"
+  },
+  "payload|P8-signed-trailer|vhost": {
+   "direct": "400 InvalidRequest",
+   "note": "400 InvalidRequest",
+   "desc": "signed chunks + signed trailer"
+  }
+ }
+}

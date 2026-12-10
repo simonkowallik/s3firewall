@@ -1,7 +1,7 @@
 """Differential oracle (direct vs through the middlebox) and verdict classification."""
 import re
 
-VOLATILE_TAGS = ["RequestId", "HostId", "LastModified", "UploadId", "VersionId", "NextUploadIdMarker",
+VOLATILE_TAGS = ["RequestId", "HostId", "LastModified", "UploadId", "VersionId", "DeleteMarkerVersionId", "NextUploadIdMarker",
                  "UploadIdMarker", "Initiated", "CreationDate", "NextVersionIdMarker", "VersionIdMarker",
                  "ID", "DisplayName", "Resource",
                  # SignatureDoesNotMatch details echo the request's own timestamp, Host:port and
