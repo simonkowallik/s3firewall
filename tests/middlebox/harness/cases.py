@@ -141,6 +141,11 @@ def run_case(case, backend, s3d, s3v, new_bucket, tap=None, wire=None, findings=
         # error, which is the faithful translation: same outcome as direct
         ok_v, note_v = ok_d, f"{note_v} (gateway error for a dropped backend connection)"
         wire_diffs = [w for w in wire_diffs if w != "backend response not recorded"]
+    if resp_d.error and resp_v is not None and resp_v.error:
+        # the backend dropped the connection on both paths and the middlebox relayed the drop: the
+        # missing/incomplete backend response is the backend's, not a middlebox change
+        wire_diffs = [w for w in wire_diffs if w not in ("backend response not recorded",
+                                                        "backend response incomplete")]
     subst = {}
     if bd:
         subst.update({bd: "{B}", bv: "{B}"})
@@ -151,7 +156,20 @@ def run_case(case, backend, s3d, s3v, new_bucket, tap=None, wire=None, findings=
     if bd and case.compare_state and any(m in MUTATING for m in _methods(steps_d)):
         sd_, sv_ = _norm_state(state.snapshot(s3d, bd), bd), _norm_state(state.snapshot(s3d, bv), bv)
         diffs += state.diff(sd_, sv_)
-    verdict = oracle.classify(ok_d, ok_v, not diffs)
+    if "ambiguous" in case.tags:
+        # Ambiguous framing (maintainer decision Q4): normalizing is allowed, so the via outcome is
+        # judged on its own (stored exactly or rejected); backends disagree on the raw message, so
+        # equality with direct is not required. Verbatim forwarding is checked by tests/test_policy.py.
+        diffs = []
+        # a backend that resets on the ambiguous message leaves a partial response at the tap
+        # depending on timing; only request-side wire differences are middlebox changes here
+        wire_diffs = [w for w in wire_diffs if w not in ("backend response not recorded",
+                                                        "backend response incomplete")]
+        if not ok_v:
+            diffs.append(f"via outcome not acceptable for an ambiguous message: {note_v}")
+        verdict = oracle.PASS if ok_v else oracle.MB_DEFECT
+    else:
+        verdict = oracle.classify(ok_d, ok_v, not diffs)
     if verdict == oracle.DIVERGENT and not ok_d and ok_v:
         verdict = oracle.DIVERGENT
     out = Outcome(case=case.id, backend=backend.name, direct=resp_d.short(), via=resp_v.short(),

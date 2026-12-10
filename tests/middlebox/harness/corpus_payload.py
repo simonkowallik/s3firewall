@@ -103,8 +103,10 @@ def cases():
                                                  http_trailers=[("X-Mbtest-Trailer", "t1"), ("X-Mbtest-Trailer2", "t 2")]),
              check=stored_exact_or_rejected(), tags=T, source="generic HTTP stacks (RFC 9112 trailer section)",
              desc="TE: chunked with HTTP-level trailer fields; the trailer section must reach the backend unchanged"))
-    add(Case("P13-cl-and-te", plain(sigv4.UNSIGNED, cl_and_te=True), check=stored_exact_or_rejected(), tags=T,
-             source="negative (request smuggling shape)", desc="Content-Length AND Transfer-Encoding"))
+    add(Case("P13-cl-and-te", plain(sigv4.UNSIGNED, cl_and_te=True), check=stored_exact_or_rejected(),
+             tags=set(T) | {"ambiguous"}, source="negative (request smuggling shape)",
+             desc="Content-Length AND Transfer-Encoding: the middlebox may forward, normalize (RFC 9112 6.3) "
+                  "or reject; the via outcome must be a correct one on its own"))
     # report C6: signed streaming at several chunk sizes (8 KiB is the AWS minimum for non-final chunks;
     # odd sizes, a chunk equal to the whole body, a final chunk of one byte)
     for n in (8192, 8193, 65535, len(DATA), len(DATA) - 1, 17):

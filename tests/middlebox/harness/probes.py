@@ -162,3 +162,34 @@ def send(ep, data, wait=3.0):
     finally:
         s.close()
     return out
+
+
+def echo_log(direct, after):
+    """Parse log of the echo origin since sequence number `after` (read over the direct path)."""
+    import json
+    from harness import rawhttp
+    data = f"GET /__echo__/requests?after={after} HTTP/1.1\r\nHost: echo\r\nConnection: close\r\n\r\n".encode()
+    r = rawhttp.send(direct, data)
+    return json.loads(r.body) if r.status == 200 else {"last": after, "requests": []}
+
+
+def echo_mark(direct):
+    return echo_log(direct, 10**12)["last"]
+
+
+def run_probe(ep, direct, probe, tok):
+    """Send one probe to `ep`; report what the client got and what the origin parsed or rejected.
+    `rejected_at_origin` lists the echo's rejection reasons logged during this probe: a message the
+    origin rejected arrived there in an ambiguous form (records carry no target, so the window is
+    used; run policy probes one at a time)."""
+    pid, kind, desc, fn = probe
+    mark = echo_mark(direct)
+    resps = send(ep, fn(tok, ep.host_header))
+    log = echo_log(direct, mark)["requests"]
+    reqs = [r for r in log if tok in r.get("target", "")]
+    return {"statuses": [r.status for r in resps],
+            "from_echo": [bool(r.body.startswith(b"{")) for r in resps],
+            "parsed": reqs,
+            "smuggled": [r["target"] for r in reqs if "/smuggled-" in r["target"]],
+            "forwarded": any(f"/probe-{tok}" in r["target"] for r in reqs),
+            "rejected_at_origin": [r["rejected"] for r in log if r.get("rejected")]}

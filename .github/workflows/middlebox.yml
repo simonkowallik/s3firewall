@@ -53,7 +53,8 @@ jobs:
           sudo -E env "PATH=$PATH" MB_IMPL=${{ matrix.impl }} MB_BACKENDS=silo,ceph-rgw,echo \
             python -m pytest -m "not clients and not slow and not faults and not load" \
               tests/test_00_topology.py tests/test_http_framing.py tests/test_concurrency.py \
-              tests/test_payload_modes.py tests/test_dialects.py tests/test_parse_differential.py
+              tests/test_payload_modes.py tests/test_dialects.py tests/test_parse_differential.py \
+              $([ "${{ matrix.impl }}" != null ] && echo tests/test_policy.py)
       - name: report
         if: always()
         run: for f in results/*.jsonl; do python tools/report.py "$f" >> "$GITHUB_STEP_SUMMARY"; done
@@ -85,7 +86,10 @@ jobs:
         run: |
           IMPLS="direct,${{ github.event.inputs.impl || 'null,haproxy' }}"
           for impl in ${IMPLS//,/ }; do
-            sudo -E env "PATH=$PATH" MB_IMPL=$impl python -m pytest -m "not load" || true
+            sel="not load"
+            # pure forwarders are the transparency self-test; firewall policy applies to real middleboxes
+            case $impl in direct|null) sel="not load and not policy";; esac
+            sudo -E env "PATH=$PATH" MB_IMPL=$impl python -m pytest -m "$sel" || true
           done
       - name: swap comparison and baselines
         if: always()

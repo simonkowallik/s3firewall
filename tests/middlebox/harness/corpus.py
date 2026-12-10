@@ -145,7 +145,17 @@ def delete_objects_body(keys, quiet=False):
 
 
 # ------------------------------------------------------------------ the corpus
+def policy_cases():
+    """Cases that test a firewall policy rather than transparency (tests/test_policy.py)."""
+    return [c for c in _all_cases() if "policy" in c.tags]
+
+
 def cases():
+    """Transparency corpus: every case a pass-through middlebox must forward unchanged."""
+    return [c for c in _all_cases() if "policy" not in c.tags]
+
+
+def _all_cases():
     C = []
     add = C.append
 
@@ -343,11 +353,14 @@ def cases():
                 keys = s3d.list_keys(b) or []
                 return logical in keys, f"{resp.short()}; listed={keys[:4]}"
             return chk
+        # non-ASCII bytes in the request target are invalid HTTP (RFC 9112 3.2 / RFC 3986); no SDK sends
+        # them. Maintainer decision: s3firewall must reject them -> tests/test_policy.py, not transparency.
+        pol = {"policy", "invalid-target"} if any(ord(ch) > 127 for ch in wire) else set()
         add(Case("put-" + cid, put_req(wire), check=put_chk(logical), source="key corpus (findings 01 §4)",
-                 desc=f"PUT key {logical!r} sent as {wire!r}", tags={"keys"}))
+                 desc=f"PUT key {logical!r} sent as {wire!r}", tags={"keys"} | pol))
         add(Case("get-" + cid, (lambda wire: lambda s, b, c: s.build_at("GET", b, wire, raw_key=True))(wire),
                  setup=seed((logical, DATA)), check=body_is(DATA), source="key corpus",
-                 desc=f"GET key {logical!r} sent as {wire!r}", tags={"keys"}))
+                 desc=f"GET key {logical!r} sent as {wire!r}", tags={"keys"} | pol))
 
     # --- header dialects ---------------------------------------------------------------------------
     H = [

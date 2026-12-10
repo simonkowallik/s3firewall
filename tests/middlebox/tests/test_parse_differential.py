@@ -9,7 +9,6 @@ the origin received:
   ambiguous probes  the middlebox may reject or forward, but the hidden "/smuggled-<token>"
                     request must never reach the origin (a desync the middlebox created)
 """
-import json
 import urllib.parse
 import uuid
 
@@ -22,27 +21,8 @@ PROBES = probes.catalog()
 HOP = wirediff.HOP | {"content-length", "transfer-encoding"}
 
 
-def _echo_log(direct, after):
-    data = f"GET /__echo__/requests?after={after} HTTP/1.1\r\nHost: echo\r\nConnection: close\r\n\r\n".encode()
-    r = rawhttp.send(direct, data)
-    return json.loads(r.body) if r.status == 200 else {"last": after, "requests": []}
-
-
-def _mark(direct):
-    return _echo_log(direct, 10**12)["last"]
-
-
 def _run(ep, direct, probe, tok):
-    pid, kind, desc, fn = probe
-    host = ep.host_header
-    mark = _mark(direct)
-    resps = probes.send(ep, fn(tok, host))
-    reqs = [r for r in _echo_log(direct, mark)["requests"] if tok in r.get("target", "")]
-    return {"statuses": [r.status for r in resps],
-            "from_echo": [bool(r.body.startswith(b"{")) for r in resps],
-            "parsed": reqs,
-            "smuggled": [r["target"] for r in reqs if "/smuggled-" in r["target"]],
-            "forwarded": any(f"/probe-{tok}" in r["target"] for r in reqs)}
+    return probes.run_probe(ep, direct, probe, tok)
 
 
 def _lower_name(field):
