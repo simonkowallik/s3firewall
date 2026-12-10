@@ -189,6 +189,12 @@ must **not** be flagged, which guards against false positives. The re-signing re
 (`MUTANT=resign`) validates resign mode: green in `MB_WIRE_MODE=resign`, and flagged by the wire oracle
 in passthrough mode.
 
+Firewall rules: `tools/mutation.py --policy` runs `tests/test_rules.py` against the reference
+firewall and 9 faulty variants (presigned PUT leak, anonymous = no Authorization header, multi-delete
+as write, ignored copy source, first query parameter only, vhost bucket ignored, path normalization,
+expiry extension, method override): **9/9 killed** (8 on silo; path normalization on ceph-rgw, since
+silo rejects dot-segment keys), control green (`reports/mutation-policy.md`).
+
 Last run (2026-12-10, silo + echo, smoke test set incl. faults; `reports/mutation.md`): control passes, **16/16 defects killed**,
 3/3 benign transformations accepted; see `reports/mutation-defects.md` and
 `reports/mutation-benign.md`. The benign `rechunk` control first exposed a lenient chunk-size

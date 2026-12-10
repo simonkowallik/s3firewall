@@ -106,7 +106,10 @@ jobs:
           sudo -E env "PATH=$PATH" MB_IMPL=mutant MB_BACKENDS=silo MB_LABEL=firewall \
             python -m pytest tests/test_rules.py
       - name: policy mutation score (faulty firewall variants; gating)
-        run: python tools/mutation.py --policy --docker -o results/mutation-policy.md
+        run: |
+          python tools/mutation.py --policy --docker -o results/mutation-policy.md
+          python tools/mutation.py --policy --docker --backends ceph-rgw --mutants fw-path-normalize \
+            --tests "tests/test_rules.py -k bypass" -o results/mutation-policy-ceph.md
       - name: read/write split routing (reference router, measured)
         if: always()
         run: |

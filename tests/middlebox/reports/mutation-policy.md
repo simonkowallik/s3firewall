@@ -20,6 +20,17 @@ control (no mutation): pass
 | fw-method-override | defect | killed | 1 | test_rule_bypass[silo-method-override] |
 
 `fw-path-normalize` survives on silo by design of the backend: silo rejects dot-segment keys, so
-`PUT /ro/../rw/x` has no effect there whatever the firewall decides (the bypass test now probes this
-and skips). ceph-rgw, ceph-rados and garage store the key `../rw/x` in the ro bucket; the policy
-mutation run therefore uses silo + ceph-rgw by default (result for ceph-rgw below once run).
+`PUT /ro/../rw/x` has no effect there whatever the firewall decides (the bypass test probes this and
+skips). ceph-rgw, ceph-rados and garage store the key `../rw/x` in the ro bucket. The full matrix is
+too slow on ceph-rgw (dbstore), so the bypass tests run there separately:
+
+```
+python tools/mutation.py --policy --docker --backends ceph-rgw --mutants fw-path-normalize --tests "tests/test_rules.py -k bypass"
+```
+
+| mutation | kind | outcome | failing tests | first killers |
+|---|---|---|---|---|
+| firewall | control | pass | 0 |  |
+| fw-path-normalize | defect | killed | 1 | test_rule_bypass[ceph-rgw-dot-segment-bucket-escape] |
+
+**Combined policy mutation score: 9/9** (8 on silo, fw-path-normalize on ceph-rgw); control green on both.
