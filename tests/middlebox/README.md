@@ -137,7 +137,7 @@ must **not** be flagged, which guards against false positives. The re-signing re
 (`MUTANT=resign`) validates resign mode: green in `MB_WIRE_MODE=resign`, and flagged by the wire oracle
 in passthrough mode.
 
-Last run (silo + echo, smoke test set incl. faults): control passes, **16/16 defects killed**,
+Last run (2026-12-10, silo + echo, smoke test set incl. faults; `reports/mutation.md`): control passes, **16/16 defects killed**,
 3/3 benign transformations accepted; see `reports/mutation-defects.md` and
 `reports/mutation-benign.md`. The benign `rechunk` control first exposed a lenient chunk-size
 parser in the mutant itself (`0x10`, `-5` accepted and re-encoded, smuggling a request to the

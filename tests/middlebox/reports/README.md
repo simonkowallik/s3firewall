@@ -11,3 +11,4 @@ Generated from lab runs, kept as examples of the output; `results/` itself is no
 - `mint-silo-direct-vs-haproxy.md`: `tools/mint.py`, storj gateway-mint (14 SDK suites), silo direct vs haproxy.
 - `matrix-resign-ceph-rgw.md`: dialect corpus on ceph-rgw against the re-signing reference (`MB_WIRE_MODE=resign`, `RESIGN_AS=client`).
 - `matrix-haproxy-ceph-rados-s3proxy-path.md`: the two backends added for decisions Q5/Q10 via haproxy.
+- `mutation.md`: latest full mutation run (2026-12-10, all decisions implemented): control pass, 16/16 defects killed, 3/3 benign accepted.
