@@ -101,7 +101,7 @@ def main():
         if a.benign == ",".join(BENIGN):
             a.benign = ""
         if a.backends == "silo,echo":
-            a.backends = "silo"
+            a.backends = "silo,ceph-rgw"   # ceph-rgw stores dot-segment keys: fw-path-normalize shows there
     tests = a.tests.split()
     extra = [f"--maxfail={a.maxfail}"] if a.maxfail else []
     rows, survived, false_pos = [], [], []

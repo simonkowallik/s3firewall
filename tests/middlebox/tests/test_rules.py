@@ -196,6 +196,9 @@ def test_rule_bypass(case, backend, via, rw, s3d, bucket_factory, tap, fw, findi
     fw.use(case.scenario)
     bk = {t: bucket_factory(t) for t in case.tags}
     case.setup(s3d, bk)
+    ok_backend, why_not = case.applies(s3d, bk)
+    if not ok_backend:
+        pytest.skip(f"not applicable on {backend.name}: {why_not}")
     s3 = S3(via, rw, case.style)
     r = rawhttp.send(via, case.build(s3, bk), timeout=30)
     ok, why = case.effect(s3d, bk, r)

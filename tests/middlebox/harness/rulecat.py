@@ -117,9 +117,23 @@ OPS = [
 
 # ------------------------------------------------------------------ bypass cases
 class Bypass:
-    def __init__(self, id, scenario, tags, setup, build, effect, desc, style="path"):
+    def __init__(self, id, scenario, tags, setup, build, effect, desc, style="path", applies=None):
         self.id, self.scenario, self.tags, self.setup = id, scenario, tags, setup
         self.build, self.effect, self.desc, self.style = build, effect, desc, style
+        # applies(s3d, bk) -> (bool, why): can the backend show the effect at all? (probed direct)
+        self.applies = applies or (lambda s3d, bk: (True, ""))
+
+
+def _stores_dot_segment_key(s3d, bk):
+    """The dot-segment bypass needs a backend that stores ../x literally (ceph-rgw, garage do;
+    silo, seaweedfs, rustfs, versitygw reject it): probe direct, without any firewall."""
+    from . import rawhttp as rh
+    r = rh.send(s3d.ep, rh.build(s3d.ep, "PUT", f"/{bk['ro']}/../{bk['rw']}/probe", body=b"p", creds=s3d.creds))
+    keys = s3d.list_keys(bk["ro"]) or []
+    hit = f"../{bk['rw']}/probe" in keys
+    if hit:
+        s3d.req("DELETE", f"/{bk['ro']}/../{bk['rw']}/probe")
+    return hit, f"backend does not store dot-segment keys (direct PUT: {r.short()})"
 
 
 def _still_there(*keys):
@@ -187,7 +201,7 @@ BYPASS = [
     Bypass("dot-segment-bucket-escape", "bucket-scoped", ["ro", "rw"], _seed_tags("ro", "rw"),
            _raw("PUT", lambda bk: f"/{bk['ro']}/../{bk['rw']}/x", b"data"),
            _not_created("ro", "../{rw}/x"), "PUT /ro/../rw/x: S3 stores key ../rw/x in the ro bucket "
-           "(fw-path-normalize)"),
+           "(fw-path-normalize)", applies=_stores_dot_segment_key),
     Bypass("copy-from-unreadable", "bucket-scoped", ["xx", "rw"], _seed_tags("xx", "rw"),
            _raw("PUT", lambda bk: f"/{bk['rw']}/stolen", headers=lambda bk: [("x-amz-copy-source", f"/{bk['xx']}/obj")]),
            _not_created("rw", "stolen"), "CopyObject from a bucket the rules give no read access "
