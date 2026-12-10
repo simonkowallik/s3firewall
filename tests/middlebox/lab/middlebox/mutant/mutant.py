@@ -81,7 +81,10 @@ async def read_chunked(r):
     while True:
         line = await r.readuntil(b"\r\n")
         raw += line
-        size = int(line.split(b";")[0].strip() or b"0", 16)
+        tok = line[:-2].split(b";")[0].strip(b" \t")
+        if not re.fullmatch(rb"[0-9A-Fa-f]{1,16}", tok):   # RFC 9112 7.1: chunk-size = 1*HEXDIG
+            raise ValueError(f"invalid chunk size {tok[:20]!r}")
+        size = int(tok, 16)
         if size == 0:
             while True:
                 t = await r.readuntil(b"\r\n")
@@ -257,6 +260,12 @@ class Proxy:
                     break
         except (asyncio.IncompleteReadError, ConnectionError, OSError):
             pass
+        except ValueError:                    # malformed framing: reject, never forward a guess
+            try:
+                cw.write(b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+                await cw.drain()
+            except (ConnectionError, OSError):
+                pass
         finally:
             for w in (cw, bw):
                 if w is not None:

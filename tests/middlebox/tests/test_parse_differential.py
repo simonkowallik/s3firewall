@@ -81,6 +81,10 @@ def test_probe(probe, backend, direct, via, cfg, findings):
             x["target"] = x["target"].replace(tok + "d", "T").replace(tok + "v", "T")
             x["headers"] = [(n, val.replace(direct.host_header, "{H}").replace(via.host_header, "{H}"))
                             for n, val in x["headers"]]
+        allowed = set(cfg.allow_added_headers)   # e.g. X-Forwarded-For: allowed when only via adds it
+        for a, b in zip(dv, vv):
+            dn = {n for n, _ in a["headers"]}
+            b["headers"] = [(n, val) for n, val in b["headers"] if n in dn or n not in allowed]
         if not d["forwarded"]:
             verdict = "BACKEND-DEFECT"
         elif not v["forwarded"]:
