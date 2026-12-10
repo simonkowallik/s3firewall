@@ -32,6 +32,7 @@ Mutations:
 import argparse
 import asyncio
 import gzip
+import json
 import os
 import re
 import sys
@@ -39,6 +40,105 @@ import urllib.parse
 
 MUT = set()
 SUITE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+
+# ------------------------------------------------------------------ reference firewall (MUTANT=firewall)
+# Rule scenarios: rules/scenarios/*.json, classification: harness/s3ops.py (decisions 18-22).
+# Faulty variants (policy mutation score) are added as further MUTANT names, e.g. firewall,fw-presign-put-leak.
+FW = {"scenario": os.environ.get("MB_RULES", "allow-all")}
+FW_FAULTS = ("fw-presign-put-leak", "fw-anon-header-only", "fw-multidelete-as-write", "fw-ignore-copy-source",
+             "fw-first-param-only", "fw-vhost-bucket-ignored", "fw-path-normalize", "fw-expiry-extend",
+             "fw-method-override")
+
+
+def _s3ops():
+    if SUITE not in sys.path:
+        sys.path.insert(0, SUITE)
+    from harness import s3ops
+    return s3ops
+
+
+async def read_body(cr, te, cl):
+    """-> (raw bytes, de-chunked payload, trailers) of a request body per its framing."""
+    if "chunked" in te:
+        return await read_chunked(cr)
+    if cl is not None:
+        data = await cr.readexactly(int(cl))
+        return data, data, []
+    return b"", b"", []
+
+
+def fw_needs_body(req):
+    """Operations whose decision depends on the body: multi-object delete (keys), POST-policy (key field)."""
+    method, target, _ = req.start.split(" ", 2)
+    q = target.partition("?")[2]
+    return method == "POST" and (any(p.split("=")[0] == "delete" for p in q.split("&"))
+                                 or (req.get("content-type") or "").lower().startswith("multipart/form-data"))
+
+
+def fw_decide(req, body, client_ip, listener):
+    """-> s3ops.Decision for this request under the current scenario (with injected faults)."""
+    import posixpath
+    s3ops = _s3ops()
+    method, target, ver = req.start.split(" ", 2)
+    cls_start = req.start
+    if "fw-method-override" in MUT and req.get("x-http-method-override"):
+        cls_start = f"{req.get('x-http-method-override').upper()} {target} {ver}"
+    if "fw-first-param-only" in MUT and "?" in target:
+        p, _, q = target.partition("?")
+        cls_start = f"{cls_start.split(' ', 1)[0]} {p}?{q.split('&')[0]} {ver}"
+    if "fw-path-normalize" in MUT:
+        p, sep, q = cls_start.split(" ", 2)[1].partition("?")
+        norm = posixpath.normpath(urllib.parse.unquote(p).replace("//", "/")) or "/"
+        cls_start = f"{cls_start.split(' ', 1)[0]} {urllib.parse.quote(norm)}{sep}{q} {ver}"
+    head = (cls_start + "\r\n" + "".join(f"{k}: {v}\r\n" for k, v in req.headers) + "\r\n").encode("latin1")
+    domains = () if "fw-vhost-bucket-ignored" in MUT else s3ops.VHOST_DOMAINS
+    info = s3ops.classify(head + (body or b""), vhost_domains=domains)
+    sc = s3ops.load_scenario(FW["scenario"])
+    if "fw-anon-header-only" in MUT and req.get("authorization") is None:
+        info["auth"] = "anonymous"
+    if "fw-presign-put-leak" in MUT and info.auth == "presigned-v4" and method in ("PUT", "DELETE"):
+        info["auth"] = "header-v4"            # the F5 lab iRule only checks GET/POST/HEAD
+    if "fw-multidelete-as-write" in MUT and info.op == "DeleteObjects":
+        info.update(op="PostObject", action="write", keys=None)
+    if "fw-ignore-copy-source" in MUT:
+        info["copy_source"] = None
+    if "fw-expiry-extend" in MUT and sc.get("options", {}).get("enforce_expiry") == "on":
+        sc = dict(sc, options=dict(sc["options"], enforce_expiry="off"))
+        d = s3ops.evaluate(sc, info, listener=listener, client_ip=client_ip)
+        if d.allow and info.auth.startswith("presigned"):
+            p = s3ops.expiry_problem(info)
+            if p and "out of range" in p:      # range check kept, expiry time ignored
+                return s3ops.Decision(False, p)
+        return d
+    return s3ops.evaluate(sc, info, listener=listener, client_ip=client_ip)
+
+
+def fw_deny_response(reason, close):
+    x = (f'<?xml version="1.0" encoding="UTF-8"?><Error><Code>AccessDenied</Code>'
+         f'<Message>Access Denied ({reason})</Message><RequestId>FIREWALL</RequestId></Error>').encode()
+    return (f"HTTP/1.1 403 Forbidden\r\nContent-Type: application/xml\r\nContent-Length: {len(x)}\r\n"
+            f"x-mbtest-firewall: deny\r\n{'Connection: close' + chr(13) + chr(10) if close else ''}\r\n").encode() + x
+
+
+async def fw_control(cr, cw):
+    """POST /scenario?name=NAME switches the scenario (reference firewall only); GET /scenario."""
+    try:
+        line = (await cr.readuntil(b"\r\n")).decode("latin1")
+        while (await cr.readuntil(b"\r\n")) != b"\r\n":
+            pass
+        method, target = line.split(" ")[:2]
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(target).query)
+        if method == "POST" and q.get("name"):
+            _s3ops().load_scenario(q["name"][0])           # fails on an unknown scenario
+            FW["scenario"] = q["name"][0]
+        body = json.dumps({"scenario": FW["scenario"], "faults": sorted(MUT & set(FW_FAULTS))}).encode()
+        cw.write(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: "
+                 + str(len(body)).encode() + b"\r\n\r\n" + body)
+    except Exception as e:  # noqa: BLE001
+        msg = repr(e).encode()
+        cw.write(b"HTTP/1.1 400 X\r\nConnection: close\r\nContent-Length: " + str(len(msg)).encode() + b"\r\n\r\n" + msg)
+    await cw.drain()
+    cw.close()
 
 
 class Reject(Exception):
@@ -324,6 +424,29 @@ class Proxy:
                     req = await read_head(cr)
                 except (asyncio.IncompleteReadError, ConnectionError):
                     break
+                prebody = None
+                if "firewall" in MUT:
+                    te0 = (req.get("transfer-encoding") or "").lower()
+                    cl0 = req.get("content-length")
+                    exp0 = (req.get("expect") or "").lower() == "100-continue"
+                    if fw_needs_body(req):        # decision needs the body: answer Expect ourselves
+                        if exp0:
+                            cw.write(b"HTTP/1.1 100 Continue\r\n\r\n")
+                            await cw.drain()
+                            req.drop("expect")
+                        prebody = await read_body(cr, te0, cl0)
+                    peer = cw.get_extra_info("peername")
+                    d = fw_decide(req, prebody[0] if prebody else b"", peer[0] if peer else None, self.name)
+                    if not d.allow:
+                        if prebody is None and exp0:          # body never sent: close, no desync
+                            cw.write(fw_deny_response(d.reason, close=True))
+                            await cw.drain()
+                            break
+                        if prebody is None:
+                            await read_body(cr, te0, cl0)     # drain, keep the connection usable
+                        cw.write(fw_deny_response(d.reason, close=False))
+                        await cw.drain()
+                        continue
                 if br is None:
                     br, bw = await asyncio.open_connection(uh, int(upp))
                 method = mutate_request(req, self.upstream)
@@ -332,7 +455,9 @@ class Proxy:
                 expect = (req.get("expect") or "").lower() == "100-continue"
                 # read the request body from the client (raw bytes, de-chunked view for mutations)
                 body_raw, payload, trailers = b"", b"", []
-                if "chunked" in te:
+                if prebody is not None:
+                    body_raw, payload, trailers = prebody
+                elif "chunked" in te:
                     if expect and not ("strip-expect" in MUT or "resign" in MUT):
                         body_raw = None           # read after the backend's 100 Continue
                     else:
@@ -421,6 +546,10 @@ async def main(a):
         bh, _, bp = bind.rpartition(":")
         servers.append(await asyncio.start_server(p.handle, bh, int(bp), limit=1 << 20))
         print(f"mutant[{','.join(sorted(MUT))}] {name} {bind} -> {up}", flush=True)
+    if a.fw_control and "firewall" in MUT:
+        ch, _, cp = a.fw_control.rpartition(":")
+        servers.append(await asyncio.start_server(fw_control, ch, int(cp)))
+        print(f"firewall scenario {FW['scenario']} (control {a.fw_control})", flush=True)
     await asyncio.gather(*(s.serve_forever() for s in servers))
 
 
@@ -428,6 +557,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--listen", action="append", default=[])
     ap.add_argument("--mutate", default=os.environ.get("MUTANT", "none"))
+    ap.add_argument("--fw-control", default=os.environ.get("FW_CONTROL", ""), help="host:port of the scenario API")
     args = ap.parse_args()
     MUT.update(x for x in args.mutate.split(",") if x and x != "none")
     try:

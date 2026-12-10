@@ -1,0 +1,16 @@
+{
+ "name": "no-bucket-mgmt",
+ "default": "allow",
+ "rules": [
+  {
+   "id": "mgmt",
+   "match": {
+    "ops": [
+     "CreateBucket",
+     "DeleteBucket"
+    ]
+   },
+   "effect": "deny"
+  }
+ ]
+}

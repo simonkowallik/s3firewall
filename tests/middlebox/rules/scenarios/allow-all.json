@@ -1,0 +1,6 @@
+{
+ "name": "allow-all",
+ "_comment": "transparency baseline: everything allowed",
+ "default": "allow",
+ "rules": []
+}

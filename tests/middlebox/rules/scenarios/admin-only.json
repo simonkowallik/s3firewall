@@ -1,0 +1,26 @@
+{
+ "name": "admin-only",
+ "default": "deny",
+ "rules": [
+  {
+   "id": "admin",
+   "match": {
+    "levels": [
+     "admin"
+    ]
+   },
+   "effect": "allow"
+  },
+  {
+   "id": "find",
+   "match": {
+    "ops": [
+     "HeadBucket",
+     "ListBuckets",
+     "GetBucketLocation"
+    ]
+   },
+   "effect": "allow"
+  }
+ ]
+}

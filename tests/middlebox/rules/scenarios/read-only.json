@@ -1,0 +1,19 @@
+{
+ "name": "read-only",
+ "default": "deny",
+ "rules": [
+  {
+   "id": "read",
+   "match": {
+    "levels": [
+     "object",
+     "bucket"
+    ],
+    "actions": [
+     "read"
+    ]
+   },
+   "effect": "allow"
+  }
+ ]
+}

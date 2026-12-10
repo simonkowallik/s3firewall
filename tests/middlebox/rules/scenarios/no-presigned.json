@@ -1,0 +1,8 @@
+{
+ "name": "no-presigned",
+ "default": "allow",
+ "options": {
+  "presigned": "deny"
+ },
+ "rules": []
+}

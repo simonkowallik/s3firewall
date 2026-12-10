@@ -42,6 +42,7 @@ elif mode == "mutant":
     for name, (k, _, _, _) in LAB_BACKENDS.items():
         args += ["--listen", f"mm-{name}={bind}:{base + k}=127.0.0.1:{20000 + k}"]
         args += ["--listen", f"mmf-{name}={bind}:{fbase + k}=127.0.0.1:{24000 + k}"]
+    args += ["--fw-control", f"{bind}:23999"]        # scenario API of the reference firewall (MUTANT=firewall)
 else:
     sys.exit(f"unknown mode {mode}")
 

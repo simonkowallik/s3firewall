@@ -1,0 +1,32 @@
+{
+ "name": "prefix-scoped",
+ "_comment": "objects under public/ are writable and deletable, everything else read only",
+ "default": "deny",
+ "rules": [
+  {
+   "id": "pub",
+   "match": {
+    "key_prefixes": [
+     "public/"
+    ],
+    "levels": [
+     "object"
+    ]
+   },
+   "effect": "allow"
+  },
+  {
+   "id": "read",
+   "match": {
+    "levels": [
+     "object",
+     "bucket"
+    ],
+    "actions": [
+     "read"
+    ]
+   },
+   "effect": "allow"
+  }
+ ]
+}

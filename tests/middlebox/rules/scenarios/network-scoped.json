@@ -1,0 +1,29 @@
+{
+ "name": "network-scoped",
+ "_comment": "clients from 127.0.0.2 may write; everybody else only reads",
+ "default": "deny",
+ "rules": [
+  {
+   "id": "trusted",
+   "match": {
+    "source_cidrs": [
+     "127.0.0.2/32"
+    ]
+   },
+   "effect": "allow"
+  },
+  {
+   "id": "read",
+   "match": {
+    "levels": [
+     "object",
+     "bucket"
+    ],
+    "actions": [
+     "read"
+    ]
+   },
+   "effect": "allow"
+  }
+ ]
+}

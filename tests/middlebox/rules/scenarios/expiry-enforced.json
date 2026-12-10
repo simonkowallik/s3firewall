@@ -1,0 +1,8 @@
+{
+ "name": "expiry-enforced",
+ "default": "allow",
+ "options": {
+  "enforce_expiry": "on"
+ },
+ "rules": []
+}

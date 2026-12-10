@@ -1,0 +1,15 @@
+{
+ "name": "no-admin",
+ "default": "allow",
+ "rules": [
+  {
+   "id": "admin",
+   "match": {
+    "levels": [
+     "admin"
+    ]
+   },
+   "effect": "deny"
+  }
+ ]
+}

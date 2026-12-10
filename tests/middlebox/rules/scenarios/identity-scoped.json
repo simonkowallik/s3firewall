@@ -1,0 +1,32 @@
+{
+ "name": "identity-scoped",
+ "_comment": "the alt identity may only read; the rw identity may do everything",
+ "default": "allow",
+ "rules": [
+  {
+   "id": "alt-read",
+   "match": {
+    "identities": [
+     "AKREADWRITE00000001"
+    ],
+    "actions": [
+     "read"
+    ],
+    "levels": [
+     "object",
+     "bucket"
+    ]
+   },
+   "effect": "allow"
+  },
+  {
+   "id": "alt-rest",
+   "match": {
+    "identities": [
+     "AKREADWRITE00000001"
+    ]
+   },
+   "effect": "deny"
+  }
+ ]
+}

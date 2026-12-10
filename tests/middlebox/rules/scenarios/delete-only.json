@@ -1,0 +1,31 @@
+{
+ "name": "delete-only",
+ "_comment": "a delete role: object deletes plus the reads a client needs to find them",
+ "default": "deny",
+ "rules": [
+  {
+   "id": "del",
+   "match": {
+    "levels": [
+     "object"
+    ],
+    "actions": [
+     "delete"
+    ]
+   },
+   "effect": "allow"
+  },
+  {
+   "id": "list",
+   "match": {
+    "levels": [
+     "bucket"
+    ],
+    "actions": [
+     "read"
+    ]
+   },
+   "effect": "allow"
+  }
+ ]
+}

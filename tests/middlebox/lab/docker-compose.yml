@@ -68,6 +68,7 @@ services:
     environment:
       MUTANT: ${MUTANT:-none}
       RESIGN_AS: ${RESIGN_AS:-own}
+      MB_RULES: ${MB_RULES:-allow-all}
 
   toxiproxy:
     image: ghcr.io/shopify/toxiproxy:2.12.0

@@ -1,0 +1,31 @@
+{
+ "name": "presigned-get-only",
+ "default": "allow",
+ "rules": [
+  {
+   "id": "pget",
+   "match": {
+    "auth": [
+     "presigned-v4",
+     "presigned-v2"
+    ],
+    "ops": [
+     "GetObject",
+     "HeadObject"
+    ]
+   },
+   "effect": "allow"
+  },
+  {
+   "id": "pother",
+   "match": {
+    "auth": [
+     "presigned-v4",
+     "presigned-v2",
+     "post-policy"
+    ]
+   },
+   "effect": "deny"
+  }
+ ]
+}

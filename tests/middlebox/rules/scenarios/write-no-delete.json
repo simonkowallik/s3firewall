@@ -1,0 +1,20 @@
+{
+ "name": "write-no-delete",
+ "default": "deny",
+ "rules": [
+  {
+   "id": "rw",
+   "match": {
+    "levels": [
+     "object",
+     "bucket"
+    ],
+    "actions": [
+     "read",
+     "write"
+    ]
+   },
+   "effect": "allow"
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "name": "no-anonymous",
+ "default": "allow",
+ "options": {
+  "anonymous": "deny"
+ },
+ "rules": []
+}
