@@ -33,6 +33,14 @@ showed no middlebox defects.
 | CloudServer 9.6.4 | resets the connection on CL+TE | `P13-cl-and-te` |
 | s3proxy | with a virtual-host domain set, any Host outside it (an IP) is taken as a bucket name | lab uses `Host: s3.mb.test:<port>` |
 
+## Suite self-validation
+
+Mutation score against the reference mutant proxy: control passes, 16/16 injected defects killed
+(path normalization, %2F decoding, duplicate-header merge, Host rewrite, added x-amz header,
+dropped checksum header, Expect stripping, swallowed 100, re-framing, dropped trailers, gzip,
+truncation, cross-wiring, status rewrite, CL.TE leniency), 3/3 benign transformations accepted
+(X-Forwarded-For, lower-case header names, HTTP re-chunking). `reports/mutation-*.md`.
+
 ## Harness defects found and fixed on the way
 
 - direct requests ignored the addressing style (always path style);
@@ -42,4 +50,8 @@ showed no middlebox defects.
 - s3-tests: one undeletable bucket made 237 later tests error in setup (cleanup is best-effort now);
 - presign-get ran after delete; awscli v1 rejected `--no-cli-pager`; s3cmd `ls` was not recursive;
   minio-go only sends a trailer on single PUT with an explicit checksum; the reference mutant
-  proxy did not ignore an empty line before the request line.
+  proxy did not ignore an empty line before the request line;
+- the null/haproxy/mutant comparison masked too little in error bodies (StringToSign,
+  CanonicalRequest, DeleteMarkerVersionId) and too much in one place (a backend that died was
+  reported as DIVERGENT instead of a backend crash);
+- the reference mutant parsed chunk sizes leniently, so its "benign" re-chunking smuggled requests.

@@ -114,6 +114,12 @@ cross-wiring, status rewrite, CL.TE leniency). Every defect must be killed. Thre
 transformations the wire rules allow (`X-Forwarded-For`, lower-case header names, HTTP re-chunking)
 must **not** be flagged, which guards against false positives.
 
+Last run (silo + echo, smoke test set incl. faults): control passes, **16/16 defects killed**,
+3/3 benign transformations accepted; see `reports/mutation-defects.md` and
+`reports/mutation-benign.md`. The benign `rechunk` control first exposed a lenient chunk-size
+parser in the mutant itself (`0x10`, `-5` accepted and re-encoded, smuggling a request to the
+strict origin); the reference mutant now parses `1*HEXDIG` only.
+
 ## CI
 
 `.github/workflows/middlebox.yml`: on pull requests touching `tests/middlebox`, the smoke tier
