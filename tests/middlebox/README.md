@@ -195,7 +195,7 @@ as write, ignored copy source, first query parameter only, vhost bucket ignored,
 expiry extension, method override): **9/9 killed** (8 on silo; path normalization on ceph-rgw, since
 silo rejects dot-segment keys), control green (`reports/mutation-policy.md`).
 
-Last run (2026-12-10, silo + echo, smoke test set incl. faults; `reports/mutation.md`): control passes, **16/16 defects killed**,
+Last run (2026-12-10, silo + echo, smoke test set incl. faults; `reports/mutation.md`): control passes, **15/15 defects killed**,
 3/3 benign transformations accepted; see `reports/mutation-defects.md` and
 `reports/mutation-benign.md`. The benign `rechunk` control first exposed a lenient chunk-size
 parser in the mutant itself (`0x10`, `-5` accepted and re-encoded, smuggling a request to the

@@ -11,11 +11,11 @@ control (no mutation): pass
 | none | control | pass | 0 |  |
 | normalize-path | defect | killed | 3 | test_probe[echo-v-absolute-form], test_dialect[silo-put-key-dot-segment-path], test_dialect[silo-put-key-dot-segment-vhost] |
 | decode-path | defect | killed | 4 | test_dialect[silo-get-key-tilde-encoded-path], test_dialect[silo-get-key-tilde-encoded-vhost], test_dialect[silo-get-key-ctrl-tab-path], test_dialect[silo-get-key-ctrl-tab-vhost] |
-| merge-dup-headers | defect | killed | 3 | test_probe[echo-v-dup-cl-identical], test_dialect[silo-get-hdr-dup-meta-headers-path], test_dialect[silo-get-hdr-dup-meta-headers-vhost] |
-| rewrite-host | defect | killed | 192 | test_via_listbuckets[silo], test_via_reaches_backend_through_tapb[silo], test_host_header_reaches_backend_unchanged[silo], test_alt_identity[silo] |
-| add-amz-header | defect | killed | 193 | test_via_listbuckets[silo], test_via_reaches_backend_through_tapb[silo], test_host_header_reaches_backend_unchanged[silo], test_alt_identity[silo] |
+| merge-dup-headers | defect | killed | 4 | test_probe[echo-v-dup-cl-identical], test_probe[echo-r-expect-dup], test_dialect[silo-get-hdr-dup-meta-headers-path], test_dialect[silo-get-hdr-dup-meta-headers-vhost] |
+| rewrite-host | defect | killed | 204 | test_via_listbuckets[silo], test_via_reaches_backend_through_tapb[silo], test_host_header_reaches_backend_unchanged[silo], test_alt_identity[silo] |
+| add-amz-header | defect | killed | 205 | test_via_listbuckets[silo], test_via_reaches_backend_through_tapb[silo], test_host_header_reaches_backend_unchanged[silo], test_alt_identity[silo] |
 | drop-header | defect | killed | 22 | test_dialect[silo-put-content-md5-path], test_dialect[silo-put-content-md5-vhost], test_payload[silo-P10-wrong-md5-path], test_dialect[silo-put-checksum-crc32-hdr-path] |
-| strip-expect | defect | killed | 3 | test_expect_100_valid[silo], test_expect_early_reject_then_reuse_without_body[silo-missing-bucket-404], test_expect_early_reject_then_reuse_without_body[silo-if-match-412] |
+| strip-expect | defect | killed | 12 | test_expect_100_valid[silo], test_expect_early_reject_then_reuse_without_body[silo-missing-bucket-404], test_expect_early_reject_then_reuse_without_body[silo-if-match-412], test_probe[echo-r-expect-plain] |
 | drop-100 | defect | killed | 1 | test_expect_100_valid[silo] |
 | reframe | defect | killed | 13 | test_probe[echo-v-http-trailer], test_payload[silo-P3b-unsigned-trailer-te-path], test_payload[silo-P3b-unsigned-trailer-te-vhost], test_payload[silo-P6b-signed-chunks-te-path] |
 | drop-trailers | defect | killed | 3 | test_probe[echo-v-http-trailer], test_payload[silo-P12c-plain-te-http-trailer-path], test_payload[silo-P12c-plain-te-http-trailer-vhost] |

@@ -54,7 +54,7 @@ middlebox defects.
 
 ## Suite self-validation
 
-Mutation score against the reference mutant proxy: control passes, 16/16 injected defects killed
+Mutation score against the reference mutant proxy: control passes, 15/15 injected defects killed
 (path normalization, %2F decoding, duplicate-header merge, Host rewrite, added x-amz header,
 dropped checksum header, Expect stripping, swallowed 100, re-framing, dropped trailers, gzip,
 truncation, cross-wiring, status rewrite, CL.TE leniency), 3/3 benign transformations accepted
