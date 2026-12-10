@@ -87,11 +87,9 @@ def via_tapped(backend, via, tap, cfg):
     """Client -> tapC -> middlebox. Lets tests see the exact bytes a real client sent.
     Each test run gets its own client-side listener (tapc-<run>-<backend>), so concurrent runs
     against different middleboxes never share one."""
-    if backend.via_tls:
-        pytest.skip("client leg is TLS: no client-side tap")
     name = f"tapc-{RUN}-{backend.name}"
-    bind = tap.listen(name, backend.via, bind=f"{cfg.tap_control.rpartition(':')[0]}:0")
-    ep = endpoint(backend, bind, name=f"via-tapped:{backend.name}")
+    bind = tap.listen(name, backend.via, bind=f"{cfg.tap_control.rpartition(':')[0]}:0", tls=backend.via_tls)
+    ep = endpoint(backend, bind, tls=backend.via_tls, name=f"via-tapped:{backend.name}")
     ep.tap_listener = name
     yield ep
     tap.unlisten(name)
@@ -114,6 +112,8 @@ def rw(cfg):
 def alt(cfg, backend):
     if "alt" not in backend.features:
         pytest.skip(f"no second identity seeded on {backend.name}")
+    if cfg.wire_mode == "resign":
+        pytest.skip("a re-signing middlebox replaces the client identity with its own")
     return cfg.alt
 
 

@@ -67,9 +67,11 @@ class TapClient:
     def set_upstream(self, listener, to):
         return self._post("/upstream", listener=listener, to=to)
 
-    def listen(self, name, to, bind="127.0.0.1:0"):
-        """Start (or re-point) a recording listener; returns its "host:port"."""
-        return self._post("/listen", name=name, to=to, bind=bind)["bind"]
+    def listen(self, name, to, bind="127.0.0.1:0", tls=False):
+        """Start (or re-point) a recording listener; returns its "host:port". tls=True: the listener
+        terminates TLS with the lab certificate and connects to `to` over TLS (lab CA)."""
+        kw = {"tls": "1"} if tls else {}
+        return self._post("/listen", name=name, to=to, bind=bind, **kw)["bind"]
 
     def unlisten(self, name):
         return self._post("/unlisten", name=name)

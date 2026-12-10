@@ -48,10 +48,11 @@ class Ctx:
     """Where and how one client invocation talks: endpoint (host, port), identity, bucket, files."""
 
     def __init__(self, host, port, creds, region, bucket, key="", src_key="", keys=(), file="", out="",
-                 workdir="", tls=False):
+                 workdir="", tls=False, ca=None):
         self.host, self.port, self.creds, self.region = host, port, creds, region
         self.bucket, self.key, self.src_key, self.keys = bucket, key, src_key, list(keys)
         self.file, self.out, self.workdir, self.tls = file, out, workdir, tls
+        self.ca = ca
 
     def url(self, vhost=False):
         host = VHOST_DOMAIN if vhost else self.host
@@ -68,6 +69,32 @@ def _env(extra=None):
     env["AWS_EC2_METADATA_DISABLED"] = "true"
     env.update(extra or {})
     return env
+
+
+def _java_truststore(ca):
+    """JKS truststore holding the lab CA (Java ignores PEM bundles), created once next to it."""
+    jks = os.path.splitext(ca)[0] + ".jks"
+    if not os.path.exists(jks):
+        subprocess.run(["keytool", "-importcert", "-noprompt", "-alias", "mbtest-lab-ca", "-file", ca,
+                        "-keystore", jks, "-storepass", "changeit"], capture_output=True, check=True)
+    return jks
+
+
+def tls_env(ctx, family):
+    """Environment that makes a client trust the lab CA when it talks TLS (decision Q8). Each
+    client verifies the middlebox certificate; nothing runs with verification disabled."""
+    if not ctx.tls or not ctx.ca:
+        return {}
+    if family in ("boto3", "awscli"):
+        return {"AWS_CA_BUNDLE": ctx.ca}
+    if family in ("aws-sdk-go-v2", "minio-go", "rclone", "s5cmd", "mc"):
+        return {"SSL_CERT_FILE": ctx.ca}          # Go reads SSL_CERT_FILE on Linux
+    if family == "aws-sdk-js-v3":
+        return {"NODE_EXTRA_CA_CERTS": ctx.ca}
+    if family.startswith("aws-sdk-java"):
+        return {"JAVA_TOOL_OPTIONS": f"-Djavax.net.ssl.trustStore={_java_truststore(ctx.ca)} "
+                                     "-Djavax.net.ssl.trustStorePassword=changeit"}
+    return {}
 
 
 def _run(argv, env=None, timeout=300, cwd=None):
@@ -125,7 +152,7 @@ class Adapter(Client):
                           ("--file", ctx.file), ("--out", ctx.out)):
             if val:
                 argv += [flag, val]
-        rc, out, err, took = _run(argv)
+        rc, out, err, took = _run(argv, tls_env(ctx, self.family))
         line = next((ln for ln in reversed(out.splitlines()) if ln.startswith("{")), None)
         if line is None:
             return Result(False, rc=rc, out=out, err=err, argv=argv, took=took)
@@ -180,6 +207,7 @@ class AwsCli(Client):
             argv = [aws, "s3", "presign", s3u, "--expires-in", "300"]
         else:
             return Result(False, code="UnsupportedOp")
+        env.update(tls_env(ctx, self.family))
         rc, out, err, took = _run(argv + ep, env)
         extra = {}
         if rc == 0 and op == "list":
@@ -217,7 +245,11 @@ class S3cmd(Client):
         open(path, "w").write("\n".join([
             "[default]", f"access_key = {ctx.creds[0]}", f"secret_key = {ctx.creds[1]}",
             f"host_base = {base}", f"host_bucket = {hb}", f"bucket_location = {ctx.region}",
-            f"use_https = {'True' if ctx.tls else 'False'}", "check_ssl_certificate = False",
+            f"use_https = {'True' if ctx.tls else 'False'}",
+            f"check_ssl_certificate = {'True' if ctx.tls and ctx.ca else 'False'}",
+            f"ca_certs_file = {ctx.ca if ctx.tls and ctx.ca else ''}",
+            # s3cmd dialect: signurl emits http:// URLs unless told otherwise, even over https
+            f"signurl_use_https = {'True' if ctx.tls else 'False'}",
             f"signature_v2 = {'True' if self.sigv2 else 'False'}",
             f"use_http_expect = {'True' if self.expect_100 else 'False'}",
             "multipart_chunk_size_mb = 5", "proxy_host = ", "proxy_port = 0", "progress_meter = False",
@@ -284,6 +316,7 @@ class Rclone(Client):
             argv = r + ["deletefile", rem]
         else:
             return Result(False, code="UnsupportedOp")
+        env.update(tls_env(ctx, self.family))
         rc, out, err, took = _run(argv, env)
         extra = {}
         if rc == 0 and op == "list":
@@ -321,6 +354,7 @@ class S5cmd(Client):
             argv = r + ["presign", "--expire", "5m", s3u]
         else:
             return Result(False, code="UnsupportedOp")
+        env.update(tls_env(ctx, self.family))
         rc, out, err, took = _run(argv, env)
         extra = {}
         if rc == 0 and op == "list":
@@ -340,7 +374,7 @@ class Mc(Client):
     def run(self, op, ctx):
         scheme = "https" if ctx.tls else "http"
         env = {"MC_HOST_mb": f"{scheme}://{ctx.creds[0]}:{ctx.creds[1]}@{ctx.host}:{ctx.port}", "MC_REGION": ctx.region}
-        r = [os.path.join(BIN, "mc"), "--config-dir", os.path.join(ctx.workdir, "mc"), "--json", "--insecure"]
+        r = [os.path.join(BIN, "mc"), "--config-dir", os.path.join(ctx.workdir, "mc"), "--json"]   # verifies TLS (SSL_CERT_FILE)
         rem = f"mb/{ctx.bucket}/{ctx.key}"
         if op in ("put", "upload"):
             argv = r + ["cp", ctx.file, rem]
@@ -360,6 +394,7 @@ class Mc(Client):
             argv = r + ["share", "download", "--expire", "5m", rem]
         else:
             return Result(False, code="UnsupportedOp")
+        env.update(tls_env(ctx, self.family))
         rc, out, err, took = _run(argv, env)
         extra = {}
         docs = [json.loads(ln) for ln in out.splitlines() if ln.startswith("{")]

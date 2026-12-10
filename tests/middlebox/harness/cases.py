@@ -13,7 +13,7 @@ in two fresh buckets: once direct to the backend and once through the middlebox.
 import json
 import time
 
-from . import state, oracle, rawhttp
+from . import config, state, oracle, rawhttp
 from .s3 import S3
 
 
@@ -152,6 +152,11 @@ def run_case(case, backend, s3d, s3v, new_bucket, tap=None, wire=None, findings=
     subst.update({s3d.ep.host_header: "{H}", s3v.ep.host_header: "{H}",
                   f"{s3d.domain}:{s3d.ep.port}": "{D}", f"{s3v.domain}:{s3v.ep.port}": "{D}"})
     diffs = oracle.compare(resp_d, resp_v, subst, headers=case.compare_headers, body=case.compare_body)
+    if (diffs and config.get().wire_mode == "resign" and resp_d.status >= 400 and resp_v.status == resp_d.status
+            and resp_v.code() == resp_d.code()):
+        # a re-signing middlebox authenticates the client itself and answers auth failures with its
+        # own error document: same status and S3 error code is the same outcome
+        diffs = []
     # post-state oracle (C12): a mutating scenario must leave the same bucket state on both paths
     if bd and case.compare_state and any(m in MUTATING for m in _methods(steps_d)):
         sd_, sv_ = _norm_state(state.snapshot(s3d, bd), bd), _norm_state(state.snapshot(s3d, bv), bv)

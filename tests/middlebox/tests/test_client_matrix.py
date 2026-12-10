@@ -41,11 +41,13 @@ def _norm(res):
             **{k: v for k, v in res.extra.items() if k not in VOLATILE_EXTRA}}
 
 
-def _fetch(url):
+def _fetch(url, ca=None):
     """GET a presigned URL with the raw harness (the URL's own host and port)."""
     u = urllib.parse.urlsplit(url)
+    tls = u.scheme == "https"
     ep = rawhttp.Endpoint(u.hostname if u.hostname not in (clients.VHOST_DOMAIN,) and not u.hostname.endswith(
-        "." + clients.VHOST_DOMAIN) else "127.0.0.1", u.port or 80, host_header=u.netloc)
+        "." + clients.VHOST_DOMAIN) else "127.0.0.1", u.port or (443 if tls else 80), host_header=u.netloc,
+        tls=tls, ca=ca, sni=u.hostname if tls else None)
     target = u.path + ("?" + u.query if u.query else "")
     data = (f"GET {target} HTTP/1.1\r\nHost: {u.netloc}\r\nConnection: close\r\n\r\n").encode()
     return rawhttp.send(ep, data)
@@ -80,7 +82,7 @@ def _post_state(op, s3d, b, ctx, res, files):
         url = res.extra.get("url") or ""
         if not url:
             return False, "no url"
-        r = _fetch(url)
+        r = _fetch(url, ctx.ca)
         return r.status == 200 and r.body == small, f"fetch {r.short()} len={len(r.body)}"
     if op == "delete-many":
         st = [s3d.head(b, k).status for k in ("dm/big.bin", "dm/copy.bin")]
@@ -91,9 +93,9 @@ def _post_state(op, s3d, b, ctx, res, files):
     return True, ""
 
 
-def _ctx(op, host, port, creds, region, bucket, workdir, files_paths, side):
+def _ctx(op, host, port, creds, region, bucket, workdir, files_paths, side, tls=False, ca=None):
     small_p, big_p = files_paths
-    c = clients.Ctx(host, port, creds, region, bucket, workdir=workdir)
+    c = clients.Ctx(host, port, creds, region, bucket, workdir=workdir, tls=tls, ca=ca)
     if op == "put":
         c.key, c.file = "small.bin", small_p
     elif op == "upload":
@@ -120,9 +122,14 @@ def _pair_wait(tap, mark, listener, crecs, timeout=10.0):
         time.sleep(0.2)
 
 
-def _mode_check(client, op, modes):
-    """Compare the observed wire mode with the configuration's documented expectation."""
+def _mode_check(client, op, modes, tls=False):
+    """Compare the observed wire mode with the configuration's documented expectation. Payload-mode
+    expectations are for plain HTTP; SDKs pick other modes over TLS (e.g. unsigned + trailer), so
+    over TLS only `expect_tls` (if given) applies to them; addressing and signature checks always do."""
     exp, miss = client.expect, []
+    if tls:
+        exp = dict({k: v for k, v in exp.items() if k not in ("put_sha", "upload_sha", "put_te")},
+                   **getattr(client, "expect_tls", {}))
     puts = [m for m in modes if m["op"] in ("PUT", "POST")]
     if op == "put" and "put_sha" in exp and puts:
         want = exp["put_sha"]
@@ -175,7 +182,7 @@ def test_client(client, backend, direct, via_tapped, s3d, bucket_factory, tap, c
             pd = _post_state(op, s3d, bd, cd, rd, files)
 
             mark = tap.mark()
-            cv = _ctx(op, vh, vp, cfg.rw, backend.region, bv, wd, paths, "v")
+            cv = _ctx(op, vh, vp, cfg.rw, backend.region, bv, wd, paths, "v", tls=backend.via_tls, ca=backend.ca)
             rv = client.run(op, cv)
             pv = _post_state(op, s3d, bv, cv, rv, files)
 
@@ -190,7 +197,7 @@ def test_client(client, backend, direct, via_tapped, s3d, bucket_factory, tap, c
                                                      ["via"], cfg.allow_reframe)
                 wire_diffs += [f"{c['request']['start'][:80]}: {x}" for x in d]
             modes = [dict(wirediff.wire_mode(c["request"]), _bucket=bv) for c in crecs]
-            mode_miss = _mode_check(client, op, modes)
+            mode_miss = _mode_check(client, op, modes, tls=backend.via_tls)
 
             ok_d, ok_v = rd.ok and pd[0], rv.ok and pv[0]
             na, nb = _norm(rd), _norm(rv)

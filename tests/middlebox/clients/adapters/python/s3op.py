@@ -40,7 +40,8 @@ def main():
         kw["request_checksum_calculation"] = "when_required"
         kw["response_checksum_validation"] = "when_required"
     c = boto3.client("s3", endpoint_url=a.endpoint, region_name=a.region, aws_access_key_id=a.access,
-                     aws_secret_access_key=a.secret, config=Config(**kw), verify=not a.insecure)
+                     aws_secret_access_key=a.secret, config=Config(**kw),
+                     verify=False if a.insecure else None)   # None: honour AWS_CA_BUNDLE
     B, K = a.bucket, a.key
 
     def run():

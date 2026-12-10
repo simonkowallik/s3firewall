@@ -38,6 +38,159 @@ import sys
 import urllib.parse
 
 MUT = set()
+SUITE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+
+
+class Reject(Exception):
+    def __init__(self, status, code, msg=""):
+        super().__init__(code)
+        self.status, self.code, self.msg = status, code, msg
+
+
+def _aws_chunks(stream):
+    """aws-chunked stream -> ([(data, chunk-signature or None)], trailer lines)."""
+    chunks, trailers, i = [], [], 0
+    while True:
+        j = stream.index(b"\r\n", i)
+        head = stream[i:j].decode("latin1")
+        size_s, _, ext = head.partition(";")
+        if not re.fullmatch(r"[0-9A-Fa-f]{1,16}", size_s.strip()):
+            raise Reject(400, "InvalidRequest", "bad aws-chunked chunk size")
+        size = int(size_s.strip(), 16)
+        sig = ext.split("chunk-signature=", 1)[1].strip() if "chunk-signature=" in ext else None
+        i = j + 2
+        if size == 0:
+            chunks.append((b"", sig))
+            while i < len(stream):
+                j = stream.index(b"\r\n", i) if b"\r\n" in stream[i:] else len(stream)
+                line = stream[i:j]
+                i = j + 2
+                if not line:
+                    break
+                trailers.append(line)
+            return chunks, trailers
+        chunks.append((stream[i:i + size], sig))
+        i += size + 2
+
+
+def resign(req, te, body_raw, payload, trailers):
+    """Reference re-signing middlebox (maintainer decision Q1). It authenticates the client first,
+    because a re-signer that does not would turn forged or tampered requests into valid ones:
+    header signature (lab identities), payload hash, aws-chunked chunk/trailer signatures and the
+    decoded length are verified; then the request is re-signed with the middlebox's own identity
+    (lab rw). aws-chunked bodies are sent de-chunked as UNSIGNED-PAYLOAD (trailer checksum moved to
+    a header); other bodies keep their framing. Presigned and SigV2 requests pass unchanged.
+    Raises Reject on an authentication failure. Returns the body bytes to send."""
+    if SUITE not in sys.path:
+        sys.path.insert(0, SUITE)
+    import hashlib
+    import hmac
+    from harness import sigv4
+    from harness.config import ALT, RW
+    method, target, _ = req.start.split(" ", 2)
+    path, _, query = target.partition("?")
+    auth = req.get("authorization") or ""
+    if not auth.startswith("AWS4-HMAC-SHA256") or "X-Amz-Signature=" in query:
+        return body_raw if body_raw is not None else b""
+    m = re.search(r"Credential=([^/]+)/(\d{8})/([^/]+)/([^/]+)/aws4_request,\s*SignedHeaders=([^,]+),\s*"
+                  r"Signature=([0-9a-f]{64})", auth)
+    if not m:
+        raise Reject(400, "AuthorizationHeaderMalformed")
+    ak, date, region, service, signed_s, sig = m.groups()
+    creds = {RW[0]: RW, ALT[0]: ALT}.get(ak)
+    if creds is None:
+        raise Reject(403, "InvalidAccessKeyId")
+    signed = signed_s.split(";")
+    sha = req.get("x-amz-content-sha256") or "UNSIGNED-PAYLOAD"
+    amzdate = req.get("x-amz-date") or ""
+    # header values arrive as latin-1 decoded bytes; sign the UTF-8 text the client signed
+    utf8 = [(k, v.encode("latin1").decode("utf-8", "replace")) for k, v in req.headers]
+    want = sigv4.sign_headers(method, path, query, utf8, signed, creds, region, sha, amzdate, service=service)
+    if not hmac.compare_digest(want.rsplit("Signature=", 1)[1], sig):
+        raise Reject(403, "SignatureDoesNotMatch")
+    body = payload if "chunked" in te else (body_raw or b"")
+    if re.fullmatch(r"[0-9a-f]{64}", sha) and hashlib.sha256(body).hexdigest() != sha:
+        raise Reject(400, "XAmzContentSHA256Mismatch")
+    out_body, out_sha = body_raw if body_raw is not None else b"", sha
+    if sha.startswith("STREAMING-"):
+        chunks, trailers = _aws_chunks(body)
+        if sha.startswith("STREAMING-AWS4-HMAC-SHA256-PAYLOAD"):
+            key = sigv4.signing_key(creds[1], date, region, service)
+            scope, prev = f"{date}/{region}/{service}/aws4_request", sig
+            for data, csig in chunks:
+                sts = "\n".join(["AWS4-HMAC-SHA256-PAYLOAD", amzdate, scope, prev, sigv4.EMPTY_SHA,
+                                 sigv4.sha256_hex(data)])
+                exp = hmac.new(key, sts.encode(), hashlib.sha256).hexdigest()
+                if not csig or not hmac.compare_digest(exp, csig):
+                    raise Reject(403, "SignatureDoesNotMatch", "chunk signature")
+                prev = exp
+            if sha.endswith("-TRAILER"):
+                tl = [t for t in trailers if not t.lower().startswith(b"x-amz-trailer-signature:")]
+                tsig = next((t.split(b":", 1)[1].strip().decode() for t in trailers
+                             if t.lower().startswith(b"x-amz-trailer-signature:")), "")
+                text = "".join(t.decode("latin1") + "\n" for t in tl)
+                sts = "\n".join(["AWS4-HMAC-SHA256-TRAILER", amzdate, scope, prev, sigv4.sha256_hex(text.encode())])
+                if not hmac.compare_digest(hmac.new(key, sts.encode(), hashlib.sha256).hexdigest(), tsig):
+                    raise Reject(403, "SignatureDoesNotMatch", "trailer signature")
+        data = b"".join(c for c, _ in chunks)
+        declared = req.get("x-amz-decoded-content-length")
+        if declared is not None and int(declared) != len(data):
+            raise Reject(400, "IncompleteBody" if int(declared) > len(data) else "ExcessData")
+        for h in ("x-amz-decoded-content-length", "x-amz-trailer", "x-amz-sdk-checksum-algorithm", "transfer-encoding"):
+            req.drop(h)
+        if (req.get("content-encoding") or "").lower() == "aws-chunked":
+            req.drop("content-encoding")
+        for t in trailers:
+            k, _, v = t.decode("latin1").partition(":")
+            if k.lower().startswith("x-amz-checksum-"):
+                req.headers.append([k.strip(), v.strip()])
+                signed.append(k.strip().lower())
+        req.drop("content-length")
+        req.headers.append(["Content-Length", str(len(data))])
+        out_body, out_sha = data, "UNSIGNED-PAYLOAD"
+    newdate = sigv4.amz_now()
+    req.drop("authorization", "x-amz-date", "x-amz-content-sha256")
+    req.headers += [["x-amz-date", newdate], ["x-amz-content-sha256", out_sha]]
+    drop = {"x-amz-decoded-content-length", "x-amz-trailer", "content-encoding", "x-amz-sdk-checksum-algorithm"}
+    signed = sorted({h for h in signed if h not in drop or req.get(h) is not None}
+                    | {"host", "x-amz-date", "x-amz-content-sha256"})
+    utf8 = [(k, v.encode("latin1").decode("utf-8", "replace")) for k, v in req.headers]
+    req.headers.append(["Authorization", sigv4.sign_headers(method, path, query, utf8, signed, RW, region,
+                                                            out_sha, newdate, service=service)])
+    return out_body
+    m = re.search(r"Credential=[^/]+/(\d{8})/([^/]+)/([^/]+)/aws4_request, SignedHeaders=([^,]+)", auth)
+    region, service, signed = m.group(2), m.group(3), m.group(4).split(";")
+    sha = req.get("x-amz-content-sha256") or "UNSIGNED-PAYLOAD"
+    body = payload if "chunked" in te else (body_raw or b"")
+    if sha.startswith("STREAMING-"):
+        body, tr = _aws_dechunk(body)
+        trailers = tr
+        for h in ("content-encoding", "x-amz-decoded-content-length", "x-amz-trailer", "x-amz-sdk-checksum-algorithm"):
+            if h != "content-encoding" or (req.get(h) or "").lower() == "aws-chunked":
+                req.drop(h)
+        for t in trailers:
+            k, _, v = t.decode("latin1").partition(":")
+            if k.lower().startswith("x-amz-checksum-"):
+                req.headers.append([k.strip(), v.strip()])
+                signed.append(k.strip().lower())
+        sha = "UNSIGNED-PAYLOAD"
+    if "chunked" in te:
+        req.drop("transfer-encoding")
+    req.drop("content-length")
+    if body or method in ("PUT", "POST"):
+        req.headers.append(["Content-Length", str(len(body))])
+    amzdate = sigv4.amz_now()
+    req.drop("authorization")
+    req.drop("x-amz-date")
+    req.drop("x-amz-content-sha256")
+    req.headers += [["x-amz-date", amzdate], ["x-amz-content-sha256", sha]]
+    signed = [h for h in dict.fromkeys(signed) if h not in ("x-amz-decoded-content-length", "x-amz-trailer",
+                                                           "content-encoding", "content-length",
+                                                           "x-amz-sdk-checksum-algorithm")]
+    signed = sorted(set(signed) | {"host", "x-amz-date", "x-amz-content-sha256"})
+    req.headers.append(["Authorization", sigv4.sign_headers(method, path, query, req.headers, signed, RW, region,
+                                                            sha, amzdate, service=service)])
+    return body
 CACHE = {"last_get": None, "count": 0}
 
 
@@ -206,16 +359,16 @@ class Proxy:
                 # read the request body from the client (raw bytes, de-chunked view for mutations)
                 body_raw, payload, trailers = b"", b"", []
                 if "chunked" in te:
-                    if expect and not ("strip-expect" in MUT):
+                    if expect and not ("strip-expect" in MUT or "resign" in MUT):
                         body_raw = None           # read after the backend's 100 Continue
                     else:
                         body_raw, payload, trailers = await read_chunked(cr)
                 elif cl is not None:
-                    if expect and not ("strip-expect" in MUT):
+                    if expect and not ("strip-expect" in MUT or "resign" in MUT):
                         body_raw = None
                     else:
                         body_raw = payload = await cr.readexactly(int(cl))
-                if "strip-expect" in MUT:
+                if "strip-expect" in MUT or "resign" in MUT:
                     req.drop("expect")
                     expect = False
 
@@ -250,7 +403,18 @@ class Proxy:
                     else:                 # early final answer: the body is never forwarded
                         keep = False
                 else:
-                    data = await body_bytes(body_raw, payload, trailers)
+                    if "resign" in MUT:
+                        try:
+                            data = resign(req, te, body_raw, payload, trailers)
+                        except Reject as e:
+                            x = (f'<?xml version="1.0" encoding="UTF-8"?><Error><Code>{e.code}</Code>'
+                                 f'<Message>{e.msg or e.code}</Message></Error>').encode()
+                            cw.write(f"HTTP/1.1 {e.status} Rejected\r\nContent-Type: application/xml\r\n"
+                                     f"Content-Length: {len(x)}\r\nConnection: close\r\n\r\n".encode() + x)
+                            await cw.drain()
+                            break
+                    else:
+                        data = await body_bytes(body_raw, payload, trailers)
                     bw.write(req.head_bytes() + data)
                     await bw.drain()
                     keep, status = await pipe_response(br, cw, method, conn_id)

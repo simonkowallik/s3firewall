@@ -27,6 +27,7 @@ import collections
 import hashlib
 import itertools
 import json
+import os
 import sys
 import time
 import urllib.parse
@@ -228,9 +229,23 @@ class Store:
 STORE = Store()
 
 
+SUITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
 class Listener:
-    def __init__(self, name, bind, upstream, record=True):
+    def __init__(self, name, bind, upstream, record=True, tls=None):
         self.name, self.bind, self.upstream, self.record = name, bind, upstream, record
+        # tls: {"cert", "key", "ca"} paths relative to the suite root. The listener terminates the
+        # client's TLS with cert/key and re-originates TLS to the upstream, verified with ca; the
+        # records hold the plaintext HTTP in between (client matrix over TLS, decision Q8).
+        self.tls = tls
+        self.server_ctx = self.client_ctx = None
+        if tls:
+            import ssl
+            path = lambda x: x if os.path.isabs(x) else os.path.join(SUITE, x)  # noqa: E731
+            self.server_ctx = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+            self.server_ctx.load_cert_chain(path(tls["cert"]), path(tls["key"]))
+            self.client_ctx = ssl.create_default_context(cafile=path(tls["ca"]))
 
 
 class Conn:
@@ -283,7 +298,10 @@ class Conn:
     async def run(self, cr, cw):
         uh, _, up = self.lst.upstream.rpartition(":")
         try:
-            br, bw = await asyncio.open_connection(uh, int(up))
+            if self.lst.client_ctx is not None:
+                br, bw = await asyncio.open_connection(uh, int(up), ssl=self.lst.client_ctx, server_hostname=uh)
+            else:
+                br, bw = await asyncio.open_connection(uh, int(up))
         except OSError as e:
             if self.lst.record:
                 self._log({"upstream_error": repr(e)})
@@ -376,7 +394,9 @@ async def control(cr, cw, listeners):
                 lst.upstream = to
                 body = {"listener": name, "bind": lst.bind, "upstream": to, "existing": True}
             else:
-                lst = Listener(name, q.get("bind", "127.0.0.1:0"), to)
+                tls = ({"cert": q.get("cert", "lab/tls/out/server.crt"), "key": q.get("key", "lab/tls/out/server.key"),
+                        "ca": q.get("ca", "lab/tls/out/ca.crt")} if q.get("tls") == "1" else None)
+                lst = Listener(name, q.get("bind", "127.0.0.1:0"), to, tls=tls)
                 listeners[name] = lst
                 await start_listener(lst)
                 body = {"listener": name, "bind": lst.bind, "upstream": to}
@@ -417,7 +437,7 @@ async def start_listener(lst):
         peer = cw.get_extra_info("peername")
         await Conn(lst, f"{peer[0]}:{peer[1]}" if peer else "").run(cr, cw)
 
-    srv = await asyncio.start_server(handle, bh, int(bp), limit=1 << 20)
+    srv = await asyncio.start_server(handle, bh, int(bp), limit=1 << 20, ssl=lst.server_ctx)
     SERVERS[lst.name] = srv
     port = srv.sockets[0].getsockname()[1]
     lst.bind = f"{bh}:{port}"
