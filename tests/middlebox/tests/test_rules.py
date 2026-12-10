@@ -10,8 +10,8 @@ middlebox enforces the same rules the spec describes.
   allowed   the request reaches the backend and the client gets the backend's status
 
 Scenario selection
-  - the reference firewall (MUTANT=firewall) has a control API (MB_FW_CONTROL, default
-    <tap host>:23999): every scenario runs, switched per test;
+  - the reference firewall (MUTANT=firewall, MB_IMPL=mutant) has a control API (MB_FW_CONTROL,
+    default <tap host>:23999 for MB_IMPL=mutant): every scenario runs, switched per test;
   - any other middlebox: only the scenario named in MB_RULES runs (configure the same rules on the
     product, translated from rules/scenarios/<name>.json); the others are skipped.
 
@@ -77,7 +77,10 @@ class FwCtl:
 
 @pytest.fixture(scope="session")
 def fw(cfg):
-    addr = os.environ.get("MB_FW_CONTROL", f"{cfg.tap_control.rpartition(':')[0]}:23999")
+    # the reference firewall's API is used only when it is the middlebox under test (or named explicitly):
+    # a haproxy run must not switch a mutant container's scenario that happens to be running
+    default = f"{cfg.tap_control.rpartition(':')[0]}:23999" if cfg.impl == "mutant" else ""
+    addr = os.environ.get("MB_FW_CONTROL", default)
     ctl = FwCtl(addr if addr.lower() not in ("", "none", "off") else None, os.environ.get("MB_RULES"))
     if not ctl.available and not ctl.configured:
         pytest.skip("no firewall scenario: set MB_RULES=<scenario> (rules/scenarios/) for the middlebox "

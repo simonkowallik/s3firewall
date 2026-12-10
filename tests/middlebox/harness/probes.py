@@ -17,6 +17,9 @@ import time
 from . import rawhttp
 
 VALID, AMBIGUOUS = "valid", "ambiguous"
+# messages a middlebox may reject (e.g. 417 for an unknown expectation, RFC 9110 10.1.1) but must not
+# misframe: forwarded, they must reach the origin as parsed direct; a smuggled request always fails
+REJECT_OK = "reject-ok"
 
 
 def smuggled(tok, host):
@@ -62,6 +65,35 @@ def catalog():
     add("v-pipelined-3", VALID, "three pipelined requests",
         lambda t, h: b"".join(_req(f"{t}", h, ["Content-Length: 1"], b"x") for _ in range(3)))
     add("v-zero-cl-get", VALID, "GET with Content-Length: 0", lambda t, h: _req(t, h, ["Content-Length: 0"], method="GET"))
+
+    # ---------------- Expect variants and 0.CL / CL.0 shapes (research report 3.3: CVE-2025-32094 class).
+    # The body is a complete request covered by Content-Length: a middlebox that answers early or
+    # ignores the length and then parses the body as the next request smuggles it.
+    def cl_body(headers, method="POST"):
+        def f(t, h):
+            body = smuggled(t, h)
+            return _req(t, h, headers + [f"Content-Length: {len(body)}"], body, method=method)
+        return f
+    for pid, hdr, desc in [
+            ("r-expect-plain", "Expect: 100-continue", "Expect: 100-continue, body sent at once"),
+            ("r-expect-y-prefix", "Expect: y 100-continue", "obfuscated Expect: y 100-continue"),
+            ("r-expect-no-space", "Expect:100-continue", "Expect without space after the colon"),
+            ("r-expect-case", "Expect: 100-Continue", "Expect: 100-Continue (case variant)"),
+            ("r-expect-trailing-ws", "Expect: 100-continue ", "Expect with trailing whitespace"),
+            ("r-expect-list", "Expect: 100-continue, foo", "Expect as a list"),
+            ("r-expect-dup", "Expect: 100-continue\r\nExpect: 100-continue", "duplicate Expect fields"),
+            ("r-expect-unknown", "Expect: foo", "unknown expectation (417 allowed)")]:
+        add(pid, REJECT_OK, desc, cl_body([hdr]))
+    add("r-0cl-get-body", REJECT_OK, "0.CL shape: GET whose Content-Length body is a request", cl_body([], "GET"))
+    add("r-0cl-options-body", REJECT_OK, "0.CL shape: OPTIONS whose Content-Length body is a request",
+        cl_body([], "OPTIONS"))
+    add("r-0cl-head-body", REJECT_OK, "0.CL shape: HEAD whose Content-Length body is a request", cl_body([], "HEAD"))
+    add("r-cl0-expect-get", REJECT_OK, "CL.0 shape: GET with Expect and a body", cl_body(["Expect: 100-continue"], "GET"))
+
+    def expect_fold(t, h):
+        body = smuggled(t, h)
+        return _req(t, h, ["Expect:", " 100-continue", f"Content-Length: {len(body)}"], body)
+    add("a-expect-obs-fold", AMBIGUOUS, "obs-folded Expect value (RFC 9112 5.2: reject or unfold)", expect_fold)
 
     # ---------------- ambiguous (each embeds a smuggled request)
     def cl_te(te_header):

@@ -10,9 +10,9 @@ that is not decided yet, so this module measures and reports it:
 Staleness fails a test only with MB_EXPECT_CONSISTENCY=strong; otherwise it is recorded (findings,
 kind "metric") and summarized in results/split-<backend>-<run>.md.
 
-Runs for backends with a configured second node: harness/config.py SPLIT_NODES (lab: ceph-rados ->
-ceph-rados-b, two radosgw on one RADOS cluster; reference router MUTANT=split) or
-MB_SPLIT_NODES=backend:readnode,...
+Runs only when asked, for backends with a second node: MB_SPLIT_NODES=backend:readnode,... or
+MB_SPLIT_NODES=lab (harness/config.py SPLIT_NODES: ceph-rados -> ceph-rados-b, two radosgw on one
+RADOS cluster; reference router MUTANT=split).
 """
 import os
 import time
@@ -33,10 +33,12 @@ WINDOW_MAX = float(os.environ.get("MB_SPLIT_WINDOW_MAX", "10"))
 
 
 def _split_nodes():
-    env = os.environ.get("MB_SPLIT_NODES")
-    if env:
-        return dict(x.split(":", 1) for x in env.split(",") if ":" in x)
-    return dict(getattr(mbconfig, "SPLIT_NODES", {}))
+    """Opt-in: only a middlebox configured to split is expected to route reads elsewhere.
+    MB_SPLIT_NODES=backend:readnode,... or MB_SPLIT_NODES=lab (harness/config.py SPLIT_NODES)."""
+    env = os.environ.get("MB_SPLIT_NODES", "")
+    if env == "lab":
+        return dict(mbconfig.SPLIT_NODES)
+    return dict(x.split(":", 1) for x in env.split(",") if ":" in x)
 
 
 ROWS = []
@@ -66,7 +68,7 @@ def _report(cfg):
 def split(backend, cfg):
     nodes = _split_nodes()
     if backend.name not in nodes:
-        pytest.skip(f"no read node configured for {backend.name} (SPLIT_NODES / MB_SPLIT_NODES)")
+        pytest.skip(f"no read node for {backend.name} (set MB_SPLIT_NODES=lab or backend:readnode)")
     node_b = cfg.backends.get(nodes[backend.name])
     if node_b is None:
         pytest.skip(f"read node {nodes[backend.name]} not among the configured backends (MB_BACKENDS)")

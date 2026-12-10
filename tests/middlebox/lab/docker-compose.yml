@@ -69,6 +69,8 @@ services:
       MUTANT: ${MUTANT:-none}
       RESIGN_AS: ${RESIGN_AS:-own}
       MB_RULES: ${MB_RULES:-allow-all}
+      THROTTLE_STYLE: ${THROTTLE_STYLE:-slowdown}   # MUTANT=throttle: slowdown | slowdown-retry-after | 429
+      THROTTLE_EVERY: ${THROTTLE_EVERY:-2}
       SPLIT_NODES: ${SPLIT_NODES:-}           # MUTANT=split read nodes, e.g. ceph-rados:ceph-rgw (default: config.SPLIT_NODES)
 
   toxiproxy:

@@ -48,8 +48,11 @@ class Ctx:
     """Where and how one client invocation talks: endpoint (host, port), identity, bucket, files."""
 
     def __init__(self, host, port, creds, region, bucket, key="", src_key="", keys=(), file="", out="",
-                 workdir="", tls=False, ca=None):
+                 workdir="", tls=False, ca=None, default_retries=False):
         self.host, self.port, self.creds, self.region = host, port, creds, region
+        # the matrix limits retries so one request is one attempt; True keeps each client's own
+        # retry defaults (tests/test_throttle.py measures them)
+        self.default_retries = default_retries
         self.bucket, self.key, self.src_key, self.keys = bucket, key, src_key, list(keys)
         self.file, self.out, self.workdir, self.tls = file, out, workdir, tls
         self.ca = ca
@@ -148,6 +151,8 @@ class Adapter(Client):
         argv += ["--op", op, "--endpoint", ctx.url(self.addr == "virtual"), "--region", ctx.region,
                  "--access", ctx.creds[0], "--secret", ctx.creds[1], "--bucket", ctx.bucket,
                  "--addr", self.addr, "--part-size", str(5 * 1024 * 1024)] + list(self.args)
+        if ctx.default_retries and self.tool.startswith("s3op-py"):
+            argv += ["--retries", "default"]
         for flag, val in (("--key", ctx.key), ("--src-key", ctx.src_key), ("--keys", ",".join(ctx.keys)),
                           ("--file", ctx.file), ("--out", ctx.out)):
             if val:
@@ -185,7 +190,9 @@ class AwsCli(Client):
         aws = os.path.join(BIN, self.tool)
         env = {"AWS_CONFIG_FILE": self._config(ctx), "AWS_SHARED_CREDENTIALS_FILE": os.devnull,
                "AWS_ACCESS_KEY_ID": ctx.creds[0], "AWS_SECRET_ACCESS_KEY": ctx.creds[1],
-               "AWS_MAX_ATTEMPTS": "1", "AWS_RETRY_MODE": "standard", "AWS_PAGER": ""}
+               "AWS_PAGER": ""}
+        if not ctx.default_retries:
+            env.update({"AWS_MAX_ATTEMPTS": "1", "AWS_RETRY_MODE": "standard"})
         ep = ["--endpoint-url", ctx.url(self.addr == "virtual")]   # no --no-cli-pager: v1 rejects it; AWS_PAGER="" is set in env
         s3u = f"s3://{ctx.bucket}/{ctx.key}"
         if op in ("put", "upload"):
@@ -253,7 +260,7 @@ class S3cmd(Client):
             f"signature_v2 = {'True' if self.sigv2 else 'False'}",
             f"use_http_expect = {'True' if self.expect_100 else 'False'}",
             "multipart_chunk_size_mb = 5", "proxy_host = ", "proxy_port = 0", "progress_meter = False",
-            "max_retries = 1", ""]))
+            "" if ctx.default_retries else "max_retries = 1", ""]))
         return path
 
     def run(self, op, ctx):
@@ -297,8 +304,8 @@ class Rclone(Client):
                "RCLONE_CONFIG_MB_ACCESS_KEY_ID": ctx.creds[0], "RCLONE_CONFIG_MB_SECRET_ACCESS_KEY": ctx.creds[1],
                "RCLONE_CONFIG_MB_ENDPOINT": ctx.url(self.addr == "virtual"), "RCLONE_CONFIG_MB_REGION": ctx.region,
                "RCLONE_CONFIG_MB_FORCE_PATH_STYLE": "false" if self.addr == "virtual" else "true"}
-        r = [os.path.join(BIN, "rclone"), "--retries", "1", "--low-level-retries", "1", "--s3-no-check-bucket",
-             "--s3-upload-cutoff", "5M", "--s3-chunk-size", "5M"]
+        r = [os.path.join(BIN, "rclone")] + ([] if ctx.default_retries else ["--retries", "1", "--low-level-retries", "1"]) + [
+             "--s3-no-check-bucket", "--s3-upload-cutoff", "5M", "--s3-chunk-size", "5M"]
         rem = f"mb:{ctx.bucket}/{ctx.key}"
         if op in ("put", "upload"):
             argv = r + ["copyto", ctx.file, rem]

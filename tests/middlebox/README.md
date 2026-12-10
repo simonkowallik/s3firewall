@@ -19,6 +19,8 @@ The suite is standalone and imports nothing from `tests/lab`.
 | parse differential | a strict parse-reporting origin behind the middlebox: valid messages must arrive with the same parse, and a hidden smuggled request must never arrive | `harness/echo.py`, `harness/probes.py` |
 | optimization evidence | backend-side connections per client request (reported, asserted with `MB_EXPECT_POOLING=1`); warp throughput direct vs via | `tests/test_concurrency.py`, `tests/test_http_framing.py`, `tests/test_warp.py` |
 | firewall policy (`-m policy`) | a non-ASCII request target is rejected (4xx) and never reaches the backend; an ambiguous message the strict origin rejects is rejected or normalized by the middlebox, never forwarded verbatim or smuggled. Pure forwarders (null, mutant control) do not meet this by design and run `-m "not policy"` | `tests/test_policy.py` |
+| firewall rules (`-m policy`, `tests/test_rules.py`) | per rule scenario, operation and addressing style: a request the rules deny gets 403 `AccessDenied` and never reaches the backend; an allowed one reaches it and the client gets the backend's answer. The expected decision comes from the rule spec (`rules/`) through `harness/s3ops.py`. Bypass spellings are judged by their effect on the backend state | `tests/test_rules.py`, `harness/rulecat.py` |
+| split routing (`-m split`) | reads routed to another node: the backend-side taps prove the routing; stale reads and the staleness window are measured (fail only with `MB_EXPECT_CONSISTENCY=strong`) | `tests/test_split_routing.py` |
 | fault behaviour | under upstream latency, throttling, cut connections, resets, stale pooled connections and an unreachable backend: complete bodies, never a success the client cannot tell from a good one, no partial objects, recovery | `tests/test_faults.py`, `harness/faults.py` |
 
 Verdict per cell: `PASS`; `BACKEND-DEFECT` (fails direct too: a backend finding, xfail); `MB-DEFECT`
@@ -30,13 +32,53 @@ errors compare by status (the middlebox answers authentication failures itself),
 fails a scenario's own check while the middlebox gets it right is a backend finding. Ambiguous
 messages (P13 CL+TE) are judged on the via outcome alone in both modes (normalizing is allowed).
 
+## Firewall rules (decisions 18-22)
+
+s3firewall's rules decide per request. The suite holds a neutral spec of them and checks any firewall
+against it:
+
+- `rules/taxonomy.json`: every S3 operation → **level** (`object`, `bucket`, `admin`) and **action**
+  (`read`, `write`, `delete`); admin covers every configuration sub-resource (policy, ACL, lifecycle,
+  CORS, tagging, ...). Disputed entries are flagged (QUESTIONS.md).
+- `rules/scenarios/*.json`: first-match rules over `listeners`, `identities`, `source_cidrs`,
+  `buckets` / `key_prefixes` (globs), `levels`, `actions`, `ops`, `auth`, with a default, and the
+  options `anonymous: allow|deny`, `presigned: allow|deny`, `enforce_expiry: on|off` (reject-only:
+  expired or out-of-range presigned URLs, SigV2 `Expires`, POST policy expiration, header-signed
+  skew over 15 min). Copy sources, every multi-object-delete key and the POST-policy form key are
+  checked as their own object operations.
+- `harness/s3ops.py`: `classify(request bytes)` (operation, level, action, auth form
+  `header-v4|header-v2|presigned-v4|presigned-v2|post-policy|sigv4a|anonymous`, identity, bucket,
+  key, expiry fields) and `evaluate(scenario, info)`: the oracle.
+
+Scenarios: allow-all, read-only, write-no-delete, delete-only, no-admin, admin-only, no-bucket-mgmt,
+no-presigned, presigned-get-only, no-anonymous, bucket-scoped, prefix-scoped, identity-scoped,
+network-scoped (requests from 127.0.0.2, `Endpoint.source`), expiry-enforced.
+
+`tests/test_rules.py` runs scenario × scope variant × 37 operations (incl. presigned v4/v2, POST
+policy, SigV2, SigV4a, anonymous, expired/7d+/skewed) × path/vhost, a bypass catalog
+(`?delete` spellings, method override, vhost key that looks like a bucket, dot segments, copy from an
+unreadable bucket, multi-delete keys and POST-policy key outside the allowed prefix), and the deny
+connection handling (pipelined deny + allow, Expect on a denied PUT).
+
+The reference firewall is `MUTANT=firewall` (`MB_RULES=<scenario>`); its control API on 23999
+(`POST /scenario?name=`) lets the suite switch scenarios. For a product: configure it with one
+scenario translated from `rules/scenarios/<name>.json` and run with `MB_RULES=<name>`; the other
+scenarios skip. A pure forwarder fails exactly the deny cells.
+
+Read/write split routing: `MUTANT=split` sends reads to a second node (`ceph-rados-b`, a second
+radosgw on the same RADOS cluster) and the rest to the first; `tests/test_split_routing.py` measures
+staleness (`reports/split-routing.md`). Client retries under throttling (503 SlowDown with and
+without `x-amz-retry-after`, 429 + Retry-After): `MUTANT=throttle`, `tests/test_throttle.py`
+(`reports/throttle-retries.md`).
+
 ## Layout
 
 ```
 harness/        signer (SigV4/V2, aws-chunked, POST policy), raw HTTP, tap, oracles, corpora, clients, echo, probes
 tests/          test_00_topology, test_dialects, test_payload_modes, test_http_framing, test_concurrency,
                 test_client_matrix, test_parse_differential, test_faults, test_tls, test_warp, test_large,
-                test_policy
+                test_policy, test_rules, test_split_routing, test_throttle
+rules/          taxonomy.json (operation -> level/action), scenarios/*.json (firewall rule sets)
 tools/          report.py (matrix), compare.py (middlebox swap diff), mutation.py (mutation score),
                 s3tests.py (ceph/s3-tests direct vs via), mint.py (storj gateway-mint direct vs via),
                 baseline.py (per-backend expected failures)
@@ -61,17 +103,21 @@ baselines/      per-backend expected-failure lists (tools/baseline.py)
 | middlebox faults listener (null / haproxy / mutant) | 26000+k / 27000+k / 28000+k | 26001 |
 | toxiproxy (faults) | 24000+k | 24001 |
 | client-side tap | dynamic per run (`POST /listen` on the tap control API) | |
+| reference firewall scenario API (`MUTANT=firewall`) | 23999 | |
 | tap control API | 29999 | |
 
 Backends: minio 0, silo 1, ceph-rgw 2 (dbstore), garage 3, seaweedfs 4, rustfs 5, versitygw 6,
 cloudserver 7, s3proxy 8 (virtual-host domain), `echo` 9 (not S3, port 9900, tests marked `echo`),
-ceph-rados 10 (RADOS RGW, port 7490), s3proxy-path 11 (no virtual-host domain, port 8081).
+ceph-rados 10 (RADOS RGW, port 7490), s3proxy-path 11 (no virtual-host domain, port 8081),
+ceph-rados-b 12 (second radosgw of the ceph-rados cluster, port 7491, split routing).
 
 Reference middleboxes: `null` (byte forwarder, the self-test), `haproxy` (transport optimizer, tuned:
 `tune.http.maxhdr 1024`), `haproxy-tls` (the same with TLS offload), `haproxy-default` (haproxy's
 default limits, kept as the example of what an untuned proxy breaks), `mutant` (injected defects;
 `MUTANT=resign` is the re-signing reference: it authenticates the client with the lab keys and
-re-signs with its own identity, `RESIGN_AS=client` to use the client's key).
+re-signs with its own identity, `RESIGN_AS=client` to use the client's key; `MUTANT=firewall` is
+the reference firewall, `MUTANT=split` the reference read/write split router, `MUTANT=throttle` the
+throttling limiter).
 
 To test a real middlebox, give each backend's VIP in `mbtest.config.yaml` (see
 `mbtest.config.example.yaml`) or `MB_VIA_<BACKEND>=host:port`, and point the VIP at the
@@ -92,6 +138,12 @@ MB_IMPL=null pytest -m "not policy"                                      # pure 
 MB_IMPL=haproxy-tls MB_BACKENDS=silo,ceph-rgw pytest                     # TLS client leg incl. the client matrix
 MUTANT=resign docker compose -f lab/docker-compose.yml --profile mutant up -d --force-recreate mb-mutant
 MB_IMPL=mutant MB_WIRE_MODE=resign pytest -m "not policy and not clients"  # re-signing reference
+MUTANT=firewall docker compose -f lab/docker-compose.yml --profile mutant up -d --force-recreate mb-mutant
+MB_IMPL=mutant MB_BACKENDS=silo pytest tests/test_rules.py              # every scenario (control API)
+MB_IMPL=<product> MB_RULES=read-only pytest tests/test_rules.py          # a product configured with one scenario
+MB_IMPL=mutant MB_SPLIT_NODES=lab MB_BACKENDS=ceph-rados,ceph-rados-b pytest -m split   # with MUTANT=split
+MB_IMPL=mutant MB_THROTTLE=slowdown pytest -m throttle                   # with MUTANT=throttle THROTTLE_STYLE=slowdown
+python tools/mutation.py --policy --docker                               # policy mutation score (fw-* variants)
 pytest -m faults        # toxiproxy; one run at a time (shared toxics)
 pytest -m load          # warp, MB_WARP_DURATION=8s per run
 pytest -m slow          # large objects, MB_LARGE_MIB / MB_LARGE_PARTS

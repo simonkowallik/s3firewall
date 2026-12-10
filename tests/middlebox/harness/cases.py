@@ -96,6 +96,10 @@ def _backend_alive(s3d, wait=90):
 
 
 def run_case(case, backend, s3d, s3v, new_bucket, tap=None, wire=None, findings=None):
+    missing = case.needs - set(backend.features)
+    if missing:
+        import pytest
+        pytest.skip(f"{backend.name} lacks {', '.join(sorted(missing))}")
     bd = new_bucket("d") if case.bucket else None
     bv = new_bucket("v") if case.bucket else None
     try:

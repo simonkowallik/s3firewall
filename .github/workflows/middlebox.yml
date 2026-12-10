@@ -4,7 +4,8 @@
 #        smoke subset, against the null reference middlebox (harness self-test, must be green) and
 #        haproxy (reference transport optimizer; known findings, reported but not gating).
 # full   (nightly / manual): all backends, every client, direct + null + haproxy, the swap
-#        comparison, the mutation score and ceph/s3-tests direct vs via.
+#        comparison, the mutation score, ceph/s3-tests direct vs via, the firewall rules against the
+#        reference firewall with the policy mutation score, split-routing and throttling measurements.
 name: middlebox-suite
 
 on:
@@ -98,6 +99,32 @@ jobs:
           sudo -E env "PATH=$PATH" MB_IMPL=mutant MB_WIRE_MODE=resign MB_LABEL=resign \
             python -m pytest -m "not load and not policy and not clients" \
               tests/test_00_topology.py tests/test_dialects.py tests/test_payload_modes.py || true
+      - name: firewall rules against the reference firewall (every scenario)
+        run: |
+          MUTANT=firewall docker compose -f lab/docker-compose.yml --profile mutant up -d --force-recreate mb-mutant
+          sleep 3
+          sudo -E env "PATH=$PATH" MB_IMPL=mutant MB_BACKENDS=silo MB_LABEL=firewall \
+            python -m pytest tests/test_rules.py
+      - name: policy mutation score (faulty firewall variants; gating)
+        run: python tools/mutation.py --policy --docker -o results/mutation-policy.md
+      - name: read/write split routing (reference router, measured)
+        if: always()
+        run: |
+          MUTANT=split docker compose -f lab/docker-compose.yml --profile mutant up -d --force-recreate mb-mutant
+          sleep 3
+          sudo -E env "PATH=$PATH" MB_IMPL=mutant MB_SPLIT_NODES=lab MB_BACKENDS=ceph-rados,ceph-rados-b \
+            MB_LABEL=split python -m pytest -m split || true
+          cat results/split-*.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: client retries under throttling (measured)
+        if: always()
+        run: |
+          for st in slowdown slowdown-retry-after 429; do
+            MUTANT=throttle THROTTLE_STYLE=$st docker compose -f lab/docker-compose.yml --profile mutant up -d --force-recreate mb-mutant
+            sleep 3
+            sudo -E env "PATH=$PATH" MB_IMPL=mutant MB_THROTTLE=$st MB_BACKENDS=silo MB_LABEL=throttle-$st \
+              python -m pytest -m throttle || true
+          done
+          cat results/throttle-*.md >> "$GITHUB_STEP_SUMMARY" || true
       - name: swap comparison and baselines
         if: always()
         run: |

@@ -54,10 +54,20 @@ def test_probe(probe, backend, direct, via, cfg, findings):
             diffs.append(f"smuggled request reached the origin via the middlebox: {v['smuggled']}")
         elif d["smuggled"]:
             verdict = "BACKEND-DEFECT"
+    elif v["smuggled"] and not d["smuggled"]:
+        verdict = "MB-DEFECT"
+        diffs.append(f"smuggled request reached the origin via the middlebox: {v['smuggled']}")
+    elif kind == probes.REJECT_OK and not v["forwarded"] and v["statuses"] and not any(v["from_echo"]) \
+            and all(400 <= st < 500 for st in v["statuses"]):
+        pass                                    # rejected by the middlebox: allowed for this kind
     else:
         dv = [_view(r) for r in d["parsed"]]
         vv = [_view(r).copy() for r in v["parsed"]]
+        import hashlib
+        side_body = {hashlib.sha256(probes.smuggled(tok + "d", direct.host_header)).hexdigest(): "SMUGGLE-BODY",
+                     hashlib.sha256(probes.smuggled(tok + "v", via.host_header)).hexdigest(): "SMUGGLE-BODY"}
         for x in dv + vv:
+            x["body"] = side_body.get(x["body"], x["body"])   # bodies embedding the per-side token/Host
             x["target"] = x["target"].replace(tok + "d", "T").replace(tok + "v", "T")
             x["headers"] = [(n, val.replace(direct.host_header, "{H}").replace(via.host_header, "{H}"))
                             for n, val in x["headers"]]

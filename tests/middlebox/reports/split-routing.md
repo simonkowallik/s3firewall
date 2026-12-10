@@ -56,7 +56,7 @@ the other node.
 
 ```bash
 MUTANT=split docker compose -f lab/docker-compose.yml --profile mutant up -d --force-recreate mb-mutant
-MB_IMPL=mutant MB_BACKENDS=ceph-rados,ceph-rados-b pytest -m split tests/test_split_routing.py
+MB_IMPL=mutant MB_SPLIT_NODES=lab MB_BACKENDS=ceph-rados,ceph-rados-b pytest -m split tests/test_split_routing.py
 ```
 
 For a product: configure its read/write split, set `MB_SPLIT_NODES=<backend>:<read-node backend>` so

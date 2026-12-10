@@ -38,6 +38,10 @@
 | 10 | backend `s3proxy-path` (k=11, 8081) |
 | 13 | `boto3-unsigned`, `awscli1-unsigned`, `awscli2-unsigned` |
 | 14 | `test_tls_close_notify_after_request`, `rawhttp.tls_close_notify_request` |
+| 18, 19 | scenario options `anonymous`, `presigned` (`rules/scenarios/no-anonymous.json`, `no-presigned.json`, `presigned-get-only.json`); every auth form in `harness/rulecat.py` OPS, so `no-anonymous` also proves there are no false positives |
+| 20 | option `enforce_expiry` (reject-only, `s3ops.expiry_problem`); scenario `expiry-enforced`; ops `presigned-expired`, `presigned-7d-plus`, `header-skewed`; faulty variant `fw-expiry-extend` |
+| 21 | `rules/taxonomy.json`, `harness/s3ops.py`, 15 scenarios, `tests/test_rules.py`; reference `MUTANT=firewall`; policy mutation score `tools/mutation.py --policy` (`reports/mutation-policy.md`) |
+| 22 | backend `ceph-rados-b` (second radosgw, 7491), `MUTANT=split`, `tests/test_split_routing.py`, `reports/split-routing.md` |
 
 ## New open questions
 
@@ -53,6 +57,37 @@
 17. **HTTP/1.0 + Transfer-Encoding.** haproxy forwards it after removing Content-Length (policy
     failure `a-te-http10`). Is rejecting HTTP/1.0 requests with Transfer-Encoding the expected
     s3firewall behaviour (RFC 9112 6.1 says treat as faulty framing)?
+
+18. **Taxonomy: disputed classes.** The defaults in `rules/taxonomy.json` (entries with `disputed`):
+    - `AbortMultipartUpload` is **object delete** (it discards uploaded data). Could be write.
+    - `RestoreObject` (`POST ?restore`) is **object write** (it creates a temporary copy). Could be read.
+    - object tagging (`?tagging` on a key) is **admin**, like every other sub-resource. Some
+      deployments treat tags as object data (write). `PutObject` with `x-amz-tagging` stays object write.
+    - `ListMultipartUploads` is **bucket read**, `ListParts` **object read**; `CreateMultipartUpload`,
+      `UploadPart`, `CompleteMultipartUpload` are object write.
+    - `HeadBucket` / `GetBucketLocation` are **bucket read**, `ListBuckets` is its own service-level
+      operation (rules allow it with `ops: ["ListBuckets"]`).
+    Which of these should s3firewall use? The suite follows whatever the JSON says.
+
+19. **Copy source scope.** `CopyObject` / `UploadPartCopy` need object read on the source (checked as
+    `GetObject` against the rules) and write on the target. Should a firewall also require read on
+    the source *version* (`?versionId=` in `x-amz-copy-source`), or is the key enough?
+
+20. **Deny response.** The suite requires S3 XML `403 AccessDenied` (HEAD: 403 without a body).
+    The reference firewall closes the connection when it denies a request whose body was held back
+    by `Expect: 100-continue`, and otherwise drains the body and keeps the connection. Is closing
+    always acceptable for s3firewall, or must it keep the connection when it can?
+
+21. **Network-scoped rules behind NAT.** `source_cidrs` matches the TCP peer address. Should
+    s3firewall trust `X-Forwarded-For` / PROXY protocol from a configured upstream instead?
+
+22. **Throttling response.** `reports/throttle-retries.md` measures which clients retry 503 SlowDown
+    (with and without `x-amz-retry-after`) and 429 + Retry-After. Which form should s3firewall's own
+    limiter use?
+
+23. **Split routing consistency.** Over two gateways of one RADOS cluster the suite measured 0 stale
+    reads (`reports/split-routing.md`). Should s3firewall's split routing guarantee read-after-write
+    (then `MB_EXPECT_CONSISTENCY=strong` gates), or route reads only to nodes known to be consistent?
 
 ## Original questions
 

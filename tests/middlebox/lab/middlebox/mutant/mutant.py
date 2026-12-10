@@ -32,6 +32,10 @@ Mutations:
 Modes (not defects):
   firewall          reference firewall: rules/scenarios (MB_RULES, control API --fw-control)
   resign            reference re-signing middlebox (RESIGN_AS=own|client)
+  throttle          answer every THROTTLE_EVERY-th request (1st, 1+N-th, ...) per listener with a throttle
+                    response instead of forwarding it. THROTTLE_STYLE: slowdown (503 S3 XML SlowDown),
+                    slowdown-retry-after (plus x-amz-retry-after: THROTTLE_RETRY_MS), 429 (Too Many
+                    Requests + Retry-After: 1). Measures client retry behaviour (research report 3.2)
   split             reference read/write split router: requests the taxonomy classifies as reads go to
                     the listener's --read-upstream (a second node of the cluster), all others to its
                     upstream; one backend connection at a time, reopened when the node changes
@@ -418,6 +422,25 @@ async def pipe_response(br, cw, method, conn_id):
     return keep, status
 
 
+THROTTLE = {"every": int(os.environ.get("THROTTLE_EVERY", "2")), "style": os.environ.get("THROTTLE_STYLE", "slowdown"),
+            "retry_ms": os.environ.get("THROTTLE_RETRY_MS", "100")}
+
+
+def throttle_response(close, head=False):
+    st = THROTTLE["style"]
+    if st == "429":
+        x = b"Too Many Requests\n"
+        h = "HTTP/1.1 429 Too Many Requests\r\nContent-Type: text/plain\r\nRetry-After: 1\r\n"
+    else:
+        x = (b'<?xml version="1.0" encoding="UTF-8"?><Error><Code>SlowDown</Code>'
+             b'<Message>Please reduce your request rate.</Message><RequestId>THROTTLE</RequestId></Error>')
+        h = "HTTP/1.1 503 Slow Down\r\nContent-Type: application/xml\r\n"
+        if st == "slowdown-retry-after":
+            h += f"x-amz-retry-after: {THROTTLE['retry_ms']}\r\n"
+    h += f"Content-Length: {len(x)}\r\nx-mbtest-throttle: {st}\r\n" + ("Connection: close\r\n" if close else "")
+    return (h + "\r\n").encode() + (b"" if head else x)
+
+
 def split_target(req, upstream, read_upstream):
     """MUTANT=split: the node for this request (reads -> read_upstream)."""
     if not read_upstream:
@@ -430,6 +453,7 @@ class Proxy:
     def __init__(self, name, upstream, read_upstream=None):
         self.name, self.upstream, self.read_upstream = name, upstream, read_upstream
         self.ids = 0
+        self.count = 0                              # requests seen (MUTANT=throttle)
 
     async def handle(self, cr, cw):
         self.ids += 1
@@ -463,6 +487,22 @@ class Proxy:
                         if prebody is None:
                             await read_body(cr, te0, cl0)     # drain, keep the connection usable
                         cw.write(fw_deny_response(d.reason, close=False, head=req.start.startswith("HEAD ")))
+                        await cw.drain()
+                        continue
+                if "throttle" in MUT:
+                    self.count += 1
+                    if (self.count - 1) % max(THROTTLE["every"], 1) == 0:
+                        te0 = (req.get("transfer-encoding") or "").lower()
+                        cl0 = req.get("content-length")
+                        exp0 = (req.get("expect") or "").lower() == "100-continue"
+                        head = req.start.startswith("HEAD ")
+                        if prebody is None and exp0:      # body never sent: answer and close
+                            cw.write(throttle_response(True, head))
+                            await cw.drain()
+                            break
+                        if prebody is None:
+                            await read_body(cr, te0, cl0)
+                        cw.write(throttle_response(False, head))
                         await cw.drain()
                         continue
                 up = split_target(req, self.upstream, self.read_upstream) if "split" in MUT else self.upstream

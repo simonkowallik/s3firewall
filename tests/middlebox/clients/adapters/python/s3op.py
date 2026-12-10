@@ -29,11 +29,15 @@ def main():
     p.add_argument("--expires", type=int, default=300)
     p.add_argument("--v1", action="store_true")
     p.add_argument("--insecure", action="store_true")
+    p.add_argument("--retries", default="one", choices=["one", "default"],
+                   help="one: at most one retry (matrix); default: botocore's configured defaults")
     a = p.parse_args()
 
     kw = {"s3": {"addressing_style": "path" if a.addr == "path" else "virtual",
                  **({"payload_signing_enabled": False} if a.payload_signing == "off" else {})},
-          "proxies": {}, "retries": {"max_attempts": 1, "mode": "standard"}}
+          "proxies": {}}
+    if a.retries == "one":          # botocore: max_attempts counts retries, so this is 2 attempts in total
+        kw["retries"] = {"max_attempts": 1, "mode": "standard"}
     if a.sig == "v2":
         kw["signature_version"] = "s3"
     if a.checksum == "required":

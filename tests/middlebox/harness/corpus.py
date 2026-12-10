@@ -390,6 +390,28 @@ def _all_cases():
     add(Case("put-unicode-meta", lambda s, b, c: s.build_at("PUT", b, "k", body=DATA,
                                                             headers=[("x-amz-meta-uni", "äöü-値")]),
              check=stored("k", DATA), source="clients sending raw UTF-8 metadata", desc="non-ASCII x-amz-meta value"))
+    def meta_roundtrip(key, name, value):
+        """Post-state: object stored and its user metadata reads back byte-identical (HEAD, direct)."""
+        def chk(resp, s3d, b, ctx):
+            ok, why = stored(key, DATA)(resp, s3d, b, ctx)
+            if not ok:
+                return ok, why
+            h = s3d.req("HEAD", f"/{b}/{key}").header(name)
+            return h == value, f"{why}; {name}: {h!r}"
+        return chk
+    for cid, val, desc in [
+            ("put-meta-xss-script", "<script>alert(1)</script>", "script tag in x-amz-meta (stored-XSS demo)"),
+            ("put-meta-xss-attr", "\"'><img src=x onerror=alert(1)>", "quotes and an event-handler attribute"),
+            ("put-meta-rfc2047", "=?UTF-8?B?PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==?=", "RFC 2047 encoded word")]:
+        add(Case(cid, lambda s, b, c, v=val: s.build_at("PUT", b, "k", body=DATA, headers=[("x-amz-meta-x", v)]),
+                 check=meta_roundtrip("k", "x-amz-meta-x", val), desc=desc,
+                 source="F5 lab poisoning demo (research report 3.4): a signed header a WAF must not alter"))
+    for path in ("live", "ready", "cluster", "cluster/read"):
+        add(Case(f"minio-health-{path.replace('/', '-')}",
+                 lambda s, b, c, p=path: s.build("GET", f"/minio/health/{p}", sign=False),
+                 check=status_in(200), bucket=False, needs={"minio-ext"},
+                 source="MinIO/SILO health endpoints (BIG-IP monitors in the F5 lab)",
+                 desc=f"unsigned GET /minio/health/{path}"))
     add(Case("put-meta-120-headers", lambda s, b, c: s.build_at(
                  "PUT", b, "k", body=DATA, headers=[(f"x-amz-meta-m{i:03d}", "1") for i in range(120)]),
              check=stored("k", DATA), source="many small user-metadata fields (S3 limits bytes, not count)",
