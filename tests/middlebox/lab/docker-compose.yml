@@ -69,6 +69,7 @@ services:
       MUTANT: ${MUTANT:-none}
       RESIGN_AS: ${RESIGN_AS:-own}
       MB_RULES: ${MB_RULES:-allow-all}
+      SPLIT_NODES: ${SPLIT_NODES:-}           # MUTANT=split read nodes, e.g. ceph-rados:ceph-rgw (default: config.SPLIT_NODES)
 
   toxiproxy:
     image: ghcr.io/shopify/toxiproxy:2.12.0

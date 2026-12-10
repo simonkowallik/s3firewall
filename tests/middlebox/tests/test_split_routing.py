@@ -161,7 +161,8 @@ def sc_delete_get(p, s3, s3d, b, i):
     assert s3d.put(b, k, b"x").status == 200
     p.send(_tagged(s3.build_at("DELETE", b, k), t := _tok()), "write", t)
     r = p.send(_tagged(s3.build_at("GET", b, k), t := _tok()), "read", t)
-    p.check(r.status != 404, lambda: s3.get(b, k).status == 404)
+    gone = lambda x: x.status == 404 and x.code() == "NoSuchKey"     # not NoSuchBucket: wrong cluster
+    p.check(not gone(r), lambda: gone(s3.get(b, k)))
 
 
 def sc_mpu_listparts(p, s3, s3d, b, i):

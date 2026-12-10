@@ -42,7 +42,8 @@ elif mode == "mutant":
     for name, (k, _, _, _) in LAB_BACKENDS.items():
         args += ["--listen", f"mm-{name}={bind}:{base + k}=127.0.0.1:{20000 + k}"]
         args += ["--listen", f"mmf-{name}={bind}:{fbase + k}=127.0.0.1:{24000 + k}"]
-    for name, node_b in SPLIT_NODES.items():      # MUTANT=split: reads to the second node's tapB
+    split = dict(x.split(":", 1) for x in os.environ.get("SPLIT_NODES", "").split(",") if ":" in x) or SPLIT_NODES
+    for name, node_b in split.items():            # MUTANT=split: reads to the second node's tapB
         args += ["--read-upstream", f"mm-{name}=127.0.0.1:{20000 + LAB_BACKENDS[node_b][0]}"]
     args += ["--fw-control", f"{bind}:23999"]        # scenario API of the reference firewall (MUTANT=firewall)
 else:
