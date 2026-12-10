@@ -25,6 +25,13 @@ def mask(body, subst=None):
     for t in VOLATILE_TAGS:
         s = re.sub(rf"<{t}>[^<]*</{t}>", f"<{t}/>", s)
     s = re.sub(r">\s+<", "><", s.strip())
+    # DeleteObjects results come in processing order, which is not defined (RADOS deletes in
+    # parallel): compare the <Deleted>/<Error> entries as a set
+    if "<DeleteResult" in s:
+        items = re.findall(r"<Deleted>.*?</Deleted>|<Error>.*?</Error>", s)
+        if items:
+            rest = re.sub(r"<Deleted>.*?</Deleted>|<Error>.*?</Error>", "", s)
+            s = rest.replace("</DeleteResult>", "".join(sorted(items)) + "</DeleteResult>")
     return s
 
 

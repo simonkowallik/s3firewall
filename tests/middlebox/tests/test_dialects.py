@@ -27,6 +27,8 @@ pytestmark = [pytest.mark.core]
 @pytest.mark.parametrize("style", STYLES)
 @pytest.mark.parametrize("case", CASES, ids=[c.id for c in CASES])
 def test_dialect(case, style, backend, s3d, s3v, bucket_factory, tap, wire, findings, request):
+    if style in addressing.VHOST_STYLES and "no-vhost" in backend.features:
+        pytest.skip(f"{backend.name} has no virtual-hosted addressing (a vhost request would address another bucket)")
     out = run_case(case, backend, s3d, s3v.with_style(style), bucket_factory, tap, wire,
                    findings=lambda d: findings(dict(d, style=style, suite="dialects")))
     text = out.failure_text()

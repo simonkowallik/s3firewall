@@ -51,7 +51,7 @@ LAB_BACKENDS = {
     # Ceph RGW on RADOS (mon+mgr+1 OSD), next to the dbstore RGW above (decision Q5)
     "ceph-rados":  (10, 7490, "us-east-1", {"versioning", "object-lock", "sigv2", "alt"}),
     # s3proxy without a virtual-host domain: path style by IP works (decision Q10)
-    "s3proxy-path": (11, 8081, "us-east-1", {"sigv2"}),
+    "s3proxy-path": (11, 8081, "us-east-1", {"sigv2", "no-vhost"}),
 }
 # impl -> (first port of the per-backend "via" listeners, first port of the faults listeners).
 # "direct" = no middlebox: via is the backend itself, reached only through the recording tapB

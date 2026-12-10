@@ -155,6 +155,8 @@ def _mode_check(client, op, modes, tls=False):
 def test_client(client, backend, direct, via_tapped, s3d, bucket_factory, tap, cfg, findings):
     if not client.available():
         pytest.skip(f"{client.tool} not installed (run clients/install.sh)")
+    if client.addr == "virtual" and "no-vhost" in backend.features:
+        pytest.skip(f"{backend.name} has no virtual-hosted addressing")
     if client.name.endswith("sigv2") and "sigv2" not in backend.features:
         pytest.skip(f"{backend.name} has no SigV2")
     bd, bv = bucket_factory("cd"), bucket_factory("cv")
