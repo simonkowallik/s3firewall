@@ -67,6 +67,33 @@ lies (P9) into stored objects: a re-signing s3firewall must authenticate before 
 suite checks this in resign mode. On ceph-rgw (dbstore, `RESIGN_AS=client`) the dialect corpus gives
 410 passed / 42 backend xfails in resign mode.
 
+## Firewall rules, split routing, throttling (decisions 18-22)
+
+- **Rule matrix against the reference firewall** (`MUTANT=firewall`, silo): 1492 cells (20 scenario
+  variants × 37 operations × path/vhost, 10 bypass cases, pipelined deny+allow, Expect deny) pass.
+- **Policy mutation score 9/9** (`reports/mutation-policy.md`): every faulty firewall variant is
+  killed, among them the presigned PUT/DELETE leak, header-only anonymous detection, multi-delete
+  treated as write, ignored copy source, vhost bucket ignored, and expiry extension.
+  `fw-path-normalize` is only observable on backends that store dot-segment keys literally:
+  ceph-rgw, ceph-rados and garage store `../x`; silo, seaweedfs, rustfs and versitygw reject it.
+- **Transparency through the firewall with allow-all:** the self-test set on silo + echo gives 216
+  passed and 6 known silo backend xfails; the firewall hook changes nothing for allowed traffic.
+- **Split routing** (`reports/split-routing.md`): two radosgw nodes of one RADOS cluster, reads on
+  node B, writes on node A, 11 scenarios × 20 repetitions: 0 stale reads. Negative control (reads
+  from a different cluster): every read is stale and `MB_EXPECT_CONSISTENCY=strong` fails, which
+  proves the oracle can see staleness.
+- **Client retries under throttling** (`reports/throttle-retries.md`, 30 client configurations):
+  - 503 SlowDown is retried by every client except three: js-v3 with a streamed body (not
+    replayable), minio-go with trailer checksums, and s5cmd.
+  - 429 + Retry-After makes AWS CLI v2 fail put and delete. aws-sdk-go-v2 legacy and AWS CLI v2
+    legacy fail every throttled operation.
+  - `x-amz-retry-after` made no measurable difference.
+- **New probes** (obfuscated Expect, 0.CL/CL.0 shapes): haproxy passes all 14. null passes the
+  transparency probes and, as expected, fails the obs-folded Expect policy probe, since it forwards
+  verbatim.
+- **XSS and RFC 2047 metadata:** round-trips byte-exact via haproxy on silo and ceph-rgw.
+- Independent research on S3 firewall criteria: `reports/research-s3-firewall-criteria.md`.
+
 ## Harness defects found and fixed on the way
 
 - direct requests ignored the addressing style (always path style);
@@ -80,4 +107,10 @@ suite checks this in resign mode. On ceph-rgw (dbstore, `RESIGN_AS=client`) the 
 - the null/haproxy/mutant comparison masked too little in error bodies (StringToSign,
   CanonicalRequest, DeleteMarkerVersionId) and too much in one place (a backend that died was
   reported as DIVERGENT instead of a backend crash);
-- the reference mutant parsed chunk sizes leniently, so its "benign" re-chunking smuggled requests.
+- the reference mutant parsed chunk sizes leniently, so its "benign" re-chunking smuggled requests;
+- case `needs` (backend features) was declared but never applied;
+- the client drivers limit retries for the matrix (botocore `max_attempts: 1` still allows one
+  retry: it counts retries, not attempts); retry measurements now use each client's defaults;
+- the reference firewall wrote an error body on a denied HEAD (keep-alive desync), fixed;
+- the dot-segment bypass oracle used HEAD, which silo answers with 400 for such keys; it lists now
+  and skips where the backend cannot store the key.
