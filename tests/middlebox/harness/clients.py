@@ -137,6 +137,7 @@ class Adapter(Client):
 class AwsCli(Client):
     family = "awscli"
     crt = False
+    unsigned = False
     checksum = "default"
 
     def _config(self, ctx):
@@ -146,6 +147,8 @@ class AwsCli(Client):
                  "  multipart_threshold = 5MB", "  multipart_chunksize = 5MB"]
         if self.crt:
             lines.append("  preferred_transfer_client = crt")
+        if self.unsigned:   # Q13: deployments that disable payload signing (UNSIGNED-PAYLOAD over HTTP)
+            lines.append("  payload_signing_enabled = false")
         if self.checksum == "required":
             lines += ["request_checksum_calculation = when_required", "response_checksum_validation = when_required"]
         open(path, "w").write("\n".join(lines) + "\n")
@@ -382,6 +385,8 @@ def catalog():
         A("boto3", family="boto3", tool="s3op-py", expect={"put_sha": "hex"}),
         A("boto3-required", family="boto3", tool="s3op-py", args=["--checksum", "required"], expect={"put_sha": "hex"}),
         A("boto3-virtual", family="boto3", tool="s3op-py", addr="virtual", expect={"vhost": True}),
+        A("boto3-unsigned", family="boto3", tool="s3op-py", args=["--payload-signing", "off"],
+          expect={"put_sha": "UNSIGNED-PAYLOAD"}),
         A("boto3-sigv2", family="boto3", tool="s3op-py", args=["--sig", "v2"], expect={"auth": "AWS "},
           unsupported=("presign-get",)),
         # aws-sdk-go-v2 and minio-go
@@ -411,6 +416,9 @@ def catalog():
         AwsCli("awscli2", tool="aws2"),
         AwsCli("awscli2-crt", tool="aws2", crt=True, expect={"upload_sha": "STREAMING-UNSIGNED-PAYLOAD-TRAILER"}),
         AwsCli("awscli2-virtual", tool="aws2", addr="virtual", expect={"vhost": True}),
+        AwsCli("awscli1-unsigned", tool="aws1", unsigned=True, expect={"put_sha": "UNSIGNED-PAYLOAD"}),
+        AwsCli("awscli2-unsigned", tool="aws2", unsigned=True,   # v2 then streams an unsigned checksum trailer
+               expect={"put_sha": "STREAMING-UNSIGNED-PAYLOAD-TRAILER"}),
         S3cmd("s3cmd", expect={"get_slash": False}),
         S3cmd("s3cmd-virtual", addr="virtual", expect={"vhost": True}),
         S3cmd("s3cmd-sigv2", sigv2=True, expect={"auth": "AWS "}),

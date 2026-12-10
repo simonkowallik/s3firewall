@@ -24,13 +24,15 @@ def main():
     p.add_argument("--addr", default="path")
     p.add_argument("--checksum", default="default")
     p.add_argument("--sig", default="v4")
+    p.add_argument("--payload-signing", default="default", choices=["default", "off"])
     p.add_argument("--part-size", type=int, default=8 * 1024 * 1024)
     p.add_argument("--expires", type=int, default=300)
     p.add_argument("--v1", action="store_true")
     p.add_argument("--insecure", action="store_true")
     a = p.parse_args()
 
-    kw = {"s3": {"addressing_style": "path" if a.addr == "path" else "virtual"},
+    kw = {"s3": {"addressing_style": "path" if a.addr == "path" else "virtual",
+                 **({"payload_signing_enabled": False} if a.payload_signing == "off" else {})},
           "proxies": {}, "retries": {"max_attempts": 1, "mode": "standard"}}
     if a.sig == "v2":
         kw["signature_version"] = "s3"

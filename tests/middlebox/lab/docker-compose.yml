@@ -51,6 +51,15 @@ services:
     volumes: ["./middlebox/haproxy:/usr/local/etc/haproxy:ro"]
     restart: unless-stopped
 
+  mb-haproxy-default:                         # haproxy's default limits (maxhdr 101): MB_IMPL=haproxy-default
+    image: haproxy:3.2
+    container_name: mb-haproxy-default
+    network_mode: host
+    profiles: [full, haproxy]
+    volumes: ["./middlebox/haproxy:/usr/local/etc/haproxy:ro"]
+    command: ["haproxy", "-f", "/usr/local/etc/haproxy/haproxy-default.cfg"]
+    restart: unless-stopped
+
   mb-mutant:
     <<: *py
     container_name: mb-mutant

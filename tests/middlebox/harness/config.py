@@ -53,7 +53,9 @@ LAB_BACKENDS = {
 IMPL_BASE = {"direct": (20000, 24000), "null": (21000, 26000), "haproxy": (22000, 27000),
              "mutant": (23000, 28000),
              # TLS client leg (TLS offload): haproxy 22100+k, lab CA from lab/tls/gen.sh; no faults listener
-             "haproxy-tls": (22100, None)}
+             "haproxy-tls": (22100, None),
+             # reference haproxy with default limits (tune.http.maxhdr 101); "haproxy" is tuned
+             "haproxy-default": (22200, None)}
 LAB_CA = os.path.join(HERE, "lab", "tls", "out", "ca.crt")
 DEFAULT_SMOKE = ["silo", "ceph-rgw"]
 # Host header template per backend ({port} = the port the client connects to). s3proxy with a

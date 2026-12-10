@@ -66,7 +66,7 @@ backend's tapB port. Set `MB_IMPL=direct` to run the identical suite with no mid
 cd tests/middlebox
 docker compose -f lab/docker-compose.yml --profile smoke up -d   # silo, ceph-rgw, taps, echo, null MB
 lab/seed.sh
-lab/tls/gen.sh && python lab/middlebox/haproxy/gen.py > lab/middlebox/haproxy/haproxy.cfg   # TLS listeners
+lab/tls/gen.sh && python lab/middlebox/haproxy/gen.py   # haproxy.cfg (tuned, TLS) + haproxy-default.cfg
 clients/install.sh                                               # pinned clients, legacy SDKs, s3-tests
 pip install -r requirements.txt
 MB_IMPL=null MB_BACKENDS=silo,ceph-rgw,echo pytest
